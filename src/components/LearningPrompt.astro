@@ -1,0 +1,54 @@
+---
+import { pullRequest as pr } from "../data/pullRequest";
+---
+
+<section aria-labelledby="question" class="flex gap-4">
+  <div class="hidden w-11 shrink-0 flex-col items-center sm:flex" aria-hidden="true">
+    <span class="h-6 w-0.5 bg-line"></span>
+    <span class="grid size-11 place-items-center rounded-full bg-accent text-white">
+      <svg class="size-6" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="2.5" />
+        <circle cx="6" cy="19" r="2.5" />
+        <circle cx="18" cy="15" r="2.5" />
+        <path d="M6 7.5v9M6 7.5Q7 15 15.5 15" />
+      </svg>
+    </span>
+  </div>
+  <div class="flex min-w-0 grow flex-col justify-between gap-4 rounded-lg border border-[#b6d7ff] bg-[#f2f8ff] p-4 sm:py-6 md:flex-row md:items-center lg:px-6">
+    <div>
+      <h2 id="question" class="text-xl leading-snug font-semibold text-balance sm:text-2xl">{pr.question}</h2>
+      <p class="mt-2 text-[15px] leading-relaxed text-muted md:max-lg:text-sm">
+        {pr.description.replace("PDD Kit", "PDD\u00a0Kit")}
+      </p>
+    </div>
+    <div class="flex flex-col items-center md:shrink-0">
+      <button type="button" id="start" class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-md border border-black/15 bg-success px-3.5 font-semibold text-white shadow-xs hover:bg-[#166d30] active:bg-[#125b28] lg:px-5">
+        PDD&nbsp;Kitで検証を始める
+        <svg class="size-5" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+      </button>
+      <div class="mt-2 flex flex-wrap items-center justify-center text-sm">
+        <span class="inline-flex items-center gap-1.5 text-[13px] text-muted">
+          <svg class="size-4" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M12 6.5V12l4 2.5" />
+          </svg>
+          約5分
+        </span>
+        <p id="notice" role="status" class="scroll-mb-5 font-medium not-empty:ml-2.5 not-empty:border-l not-empty:border-line not-empty:pl-2.5"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const button = document.getElementById("start");
+  const notice = document.getElementById("notice");
+
+  button?.addEventListener("click", () => {
+    if (!notice) return;
+    notice.textContent = "次の演習は準備中です";
+    notice.scrollIntoView({ block: "nearest" });
+  });
+</script>
