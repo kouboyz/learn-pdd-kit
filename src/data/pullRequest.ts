@@ -20,5 +20,5 @@ export const pullRequest = {
     { user: "sota", time: "たった今", body: "……確かに。" },
   ],
   question: "このPR、マージしていい？",
-  description: "ログイン機能を題材に、PDD Kitの使い方を学びます。",
+  description: "PDD Kitで、ログインの仕様に抜けがないか確かめましょう。",
 } as const;
