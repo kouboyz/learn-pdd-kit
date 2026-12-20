@@ -39,9 +39,18 @@ RejectAlternatives(e, target) ==
   /\ ~ENABLED Agrees(e, [target EXCEPT !.stored = Other(@)])
   /\ ~ENABLED Agrees(e, [target EXCEPT !.access = IF @ = "clean" THEN "dirty" ELSE "clean"])
 
+\* Use the longest observed successful path as the length boundary. The
+\* external reset models invalidating a reader with a writable baseline.
+MatchesProtocol ==
+  /\ (Before.actions = <<>> /\ Before.access = "clean" => Start)
+  /\ (ENABLED OtherReset) = (Before.access \in {"clean", "dirty"})
+  /\ WithinLimit(Before.actions)
+  /\ WithinLimit(Append(Before.actions, "send")) = (Len(Before.actions) < Longest)
+
 \* The JS runner requires the final cursor for EVERY trial in the state dump.
 ReplayNext ==
   \/ /\ cursor < Len(Trial) - 1
+     /\ MatchesProtocol
      /\ cursor = 0 => Restorable(Before, Event[1])
      /\ \E e \in {Event}, target \in {After} :
            /\ Agrees(e, target)

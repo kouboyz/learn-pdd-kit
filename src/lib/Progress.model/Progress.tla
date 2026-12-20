@@ -11,9 +11,10 @@ Move(s, a) ==                                                          \* synth:
     IF a = "restart" THEN Initial                                      \* synth: An explicit confirmed reset can start over mid-lesson.
     ELSE IF s.step = "reflection" THEN s ELSE Apply(s, a)               \* synth: Completed attempts only support reading or reset.
 
-Third(p, a) ==                                                         \* synth: Detect three consecutive toggles.
-    a = "toggle" /\ Len(p) >= 2                                        \* synth: Check the bounds before indexing.
-    /\ p[Len(p)] = "toggle" /\ p[Len(p)-1] = "toggle"                  \* synth: The previous two were also toggles.
+\* synth: In a valid prefix comparisons are consecutive and occur only in records.
+Third(p, a) ==                                                         \* synth: A third comparison is redundant.
+    a = "toggle" /\ SelectSeq(p, LAMBDA x : x = "toggle") = <<"toggle", "toggle">>  \* synth: Two flips already represented.
+WithinLimit(p) == Len(p) <= 12                                         \* synth: Bound even malformed input before replay.
 Encode(p, a) ==                                                        \* synth: Only called on accepted actions.
     CASE a = "restart" -> <<>>                                         \* synth: Clear the entire attempt.
       [] a = "reconsider" -> <<"send">>                                \* synth: Keep the request only.
@@ -24,7 +25,7 @@ Invalid == [Initial EXCEPT !.step = "invalid"]                         \* synth:
 RECURSIVE Replay(_)                                                    \* synth: Replay each saved prefix in order.
 Replay(p) ==                                                           \* synth: Any bad step invalidates the entire path.
     IF p = <<>> THEN Initial                                           \* synth: An empty attempt is valid.
-    ELSE IF Len(p) > 12 THEN Invalid                                   \* synth: Maximum length of a normalized attempt.
+    ELSE IF ~WithinLimit(p) THEN Invalid                                   \* synth: Maximum length of a normalized attempt.
     ELSE LET prior == SubSeq(p, 1, Len(p)-1)                           \* synth: Previous prefix.
              s == Replay(prior)                                        \* synth: Retain any earlier rejection.
              a == p[Len(p)]                                            \* synth: Last input.
@@ -49,16 +50,16 @@ Edit(s, p, d, mode, a, ok) ==                                          \* synth:
 Start == Init /\ path = <<>> /\ saved = <<>> /\ status = "clean"       \* synth: Empty durable slot.
 Update(a, ok) ==                                                       \* synth: One serialized submission.
     LET result == Edit(state, path, saved, status, a, ok)              \* synth: A waiting reader may already be stale.
-    IN /\ state' = result.screen /\ path' = result.actions             \* synth: New in-memory attempt.
-       /\ saved' = result.stored /\ status' = result.access            \* synth: New durable attempt and reader status.
+    IN (state' = result.screen /\ path' = result.actions)             \* synth: New in-memory attempt.
+       /\ (saved' = result.stored /\ status' = result.access)          \* synth: New durable attempt and reader status.
 Reload ==                                                              \* synth: Reopen the latest readable attempt.
-    /\ state' = Decode(saved) /\ path' = saved                         \* synth: All writes emit valid paths.
-    /\ status' = "clean" /\ UNCHANGED saved                            \* synth: Reading does not write.
+    (state' = Decode(saved) /\ path' = saved)                          \* synth: All writes emit valid paths.
+    /\ (status' = "clean" /\ UNCHANGED saved)                          \* synth: Reading does not write.
 Denied ==                                                              \* synth: Opening the key failed.
-    /\ state' = Initial /\ path' = <<>>                                \* synth: Start without a trusted baseline.
-    /\ status' = "denied" /\ UNCHANGED saved                           \* synth: Existing storage is preserved.
+    (state' = Initial /\ path' = <<>>)                                 \* synth: Start without a trusted baseline.
+    /\ (status' = "denied" /\ UNCHANGED saved)                         \* synth: Existing storage is preserved.
 OtherReset ==                                                          \* synth: Another tab committed a fresh empty attempt.
-    /\ status \in {"clean", "dirty"}                                   \* synth: Invalidate a reader with an earlier revision.
-    /\ saved' = <<>> /\ status' = "stale"                              \* synth: A stale tab cannot rewrite that attempt.
+    status \in {"clean", "dirty"}                                      \* synth: Invalidate a reader with an earlier revision.
+    /\ (saved' = <<>> /\ status' = "stale")                           \* synth: A stale tab cannot rewrite that attempt.
     /\ UNCHANGED <<state, path>>                                       \* synth: Consider a tab before its next refresh.
 ======================================================================== \* synth: End of the proposed protocol.

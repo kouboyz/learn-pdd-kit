@@ -138,6 +138,7 @@ function replay(dir) {
     ", stored |-> " + tuple(stored.map(literal)) + ", access |-> " + literal(access) + "]");
   writeFileSync(join(dir, "Observed.tla"), [
     "---- MODULE Observed ----",
+    "Longest == " + Math.max(...rows.map(({ actions }) => actions.length)),
     "Samples == " + tuple(observed),
     "Restored == " + tuple(rows.map(({ restored }) => screen(restored))),
     "Trials == " + tuple(trials.map((trace) => tuple(trace.map((step) => tuple(step.map(literal)))))),
