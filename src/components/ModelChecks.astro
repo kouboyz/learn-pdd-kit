@@ -1,0 +1,101 @@
+---
+import { checking, checks, counterexample, predictions } from "../data/checks";
+import { answers, originalRequest } from "../data/exercise";
+import ReviewButton from "./ReviewButton.astro";
+import ReviewStep from "./ReviewStep.astro";
+---
+
+<ReviewStep step="predict" title="検査結果を予想する">
+  <div class="rounded-lg border border-line">
+    <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm font-semibold sm:px-5">検査する判定</h2>
+    <div class="space-y-2 p-4 leading-7 sm:px-5">
+      <p class="text-lg font-semibold">パスワードが一致しても、しなくても、全員を拒否します。</p>
+      <p>この判定は、次の仕様を満たすでしょうか？</p>
+    </div>
+    <ul class="list-disc rounded-b-lg border-t border-line bg-[#f2f8ff] py-3 pr-4 pl-9 leading-7">
+      <li>{originalRequest.split(/(?<=、)/).map((part) => <span class="inline-block">{part}</span>)}</li>
+      <li data-intent="required" hidden>
+        {answers.required.meaning.split(/(?<=、)/).map((part) => <span class="inline-block">{part}</span>)}
+      </li>
+    </ul>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2">
+    <ReviewButton action="pass" kind="choice">{predictions.pass}</ReviewButton>
+    <ReviewButton action="violation" kind="choice">{predictions.violation}</ReviewButton>
+  </div>
+</ReviewStep>
+
+<ReviewStep step="records">
+  <Fragment slot="title">
+    <span data-mode="first" hidden>モデル検査の記録を読む</span>
+    <span data-mode="compare" hidden>仕様だけを変えて比べる</span>
+    <span data-mode="fixed" hidden>判定を直した結果を読む</span>
+  </Fragment>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-3 text-sm leading-6 sm:grid-cols-[auto_auto_auto_1fr]">
+    <dt class="text-muted">最初の回答</dt>
+    <dd class="font-semibold sm:mr-3">
+      {Object.entries(answers).map(([intent, answer]) => (
+        <span data-intent={intent} hidden>{answer.label}</span>
+      ))}
+    </dd>
+    <dt class="text-muted">予想</dt>
+    <dd class="font-semibold">
+      {Object.entries(predictions).map(([prediction, label]) => (
+        <span data-prediction={prediction} hidden>{label}</span>
+      ))}
+    </dd>
+  </dl>
+  <div>
+    <h2 class="font-semibold">{checking.source}</h2>
+    <p class="mt-1 text-sm leading-6 text-muted">{checking.scope}</p>
+    <div aria-hidden="true" class="mt-3 hidden grid-cols-[1fr_1.65fr_auto] gap-x-3 rounded-t-lg border border-b-0 border-line bg-subtle px-4 py-2 text-sm font-semibold text-muted sm:grid">
+      <span>判定</span><span>仕様</span><span class="w-32">結果</span>
+    </div>
+    <ol class="divide-y divide-line rounded-lg border border-line max-sm:mt-3 sm:rounded-t-none" role="list">
+      {Object.entries(checks).map(([key, record]) => (
+        <li data-record={key} hidden class="grid items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[1fr_1.65fr_auto]">
+          <span class="font-semibold">
+            <span class="mr-2 text-xs font-normal text-muted sm:sr-only">判定</span>{record.decision}
+          </span>
+          <span class="text-sm leading-6">
+            <span class="mr-2 text-xs text-muted sm:sr-only">仕様</span>{record.conditions}
+            <span data-current={key} hidden class="ml-1 inline-block rounded bg-[#ddf4ff] px-1.5 text-xs leading-5 font-semibold text-[#0550ae]">比較中</span>
+          </span>
+          <span class="sm:w-32">
+            <span class="mr-2 text-xs text-muted sm:sr-only">結果</span>
+            <code class:list={["text-sm font-semibold", record.result === "PASS" ? "text-success" : "text-[#b62324]"]}>{record.result}</code>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <div data-record="required" hidden class="mt-3 border-l-4 border-[#cf222e] pl-3 text-sm leading-6">
+      <h3 class="font-semibold">反例 <span class="font-normal">（条件に違反する例）</span></h3>
+      <p><code>{counterexample.input}</code>、<code>{counterexample.output}</code></p>
+      <p>{counterexample.explanation}</p>
+    </div>
+    <p data-record="unspecified" hidden class="mt-3 leading-7">{checking.gap}</p>
+    <details class="mt-1 text-sm leading-6 text-muted open:[&>summary]:mb-2">
+      <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">PASS の意味と検査の範囲</summary>
+      <p>{checking.pass}</p>
+      <p>{checking.limits}</p>
+    </details>
+  </div>
+  <div class="space-y-2 rounded-lg border border-[#b6d7ff] bg-[#f2f8ff] p-4 leading-7 sm:px-5">
+    <p data-mode="first" hidden>判定を変えずに、仕様だけを変えて比べましょう。最初の回答は残ります。</p>
+    <p data-mode="compare fixed" hidden>{checking.comparison}</p>
+    <p data-mode="compare" hidden>{checking.goal}</p>
+    <p data-mode="fixed" hidden>{checking.fix}</p>
+    <div data-mode="first compare" hidden>
+      <div data-toggle="add" hidden>
+        <ReviewButton action="toggle">「正しければ許可」を加えて比較</ReviewButton>
+      </div>
+      <div data-toggle="remove" hidden>
+        <ReviewButton action="toggle">「正しければ許可」を外して比較</ReviewButton>
+      </div>
+      <div data-fix hidden>
+        <ReviewButton action="fix">両条件を保ち、一致時だけ許可に直す</ReviewButton>
+        <div><ReviewButton action="toggle" kind="link">「正しければ許可」を外して比較</ReviewButton></div>
+      </div>
+    </div>
+  </div>
+</ReviewStep>

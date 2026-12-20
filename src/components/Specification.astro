@@ -3,6 +3,7 @@ import {
   answers, assumptions, comparisonMeaning, decisionScope, originalRequest,
 } from "../data/exercise";
 import ReviewStep from "./ReviewStep.astro";
+import ReviewButton from "./ReviewButton.astro";
 ---
 
 <ReviewStep step="spec" title="仕様の差分を確認する">
@@ -45,9 +46,5 @@ import ReviewStep from "./ReviewStep.astro";
       </ul>
     </div>
   </div>
-  <div class="border-t border-line pt-3">
-    <button type="button" id="reconsider" class="min-h-11 cursor-pointer font-medium text-accent hover:underline">
-      回答を選び直す
-    </button>
-  </div>
+  <ReviewButton action="confirm">この仕様で検査に進む</ReviewButton>
 </ReviewStep>
