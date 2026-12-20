@@ -1,0 +1,117 @@
+---
+import { checks } from "../data/checks";
+import { assumptions } from "../data/exercise";
+import { decisions, matchingTests, review } from "../data/mergeReview";
+import { pullRequest as pr } from "../data/pullRequest";
+import ReviewButton from "./ReviewButton.astro";
+import ReviewStep from "./ReviewStep.astro";
+---
+
+<ReviewStep step="review" title={pr.question}>
+  <div class="rounded-lg border border-line">
+    <h2 class="flex flex-wrap items-center gap-x-4 rounded-t-lg border-b border-line bg-subtle px-4 py-3 font-semibold sm:px-5">
+      {pr.title} #{pr.number}
+      <span class="text-sm text-success">{pr.tests}</span>
+    </h2>
+    <dl class="divide-y divide-line leading-7">
+      <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
+        <dt class="font-semibold">修正後のモデル検査</dt>
+        <dd>
+          <p>「{checks.fixed.decision}」の判定で、{checks.fixed.conditions}。</p>
+          <p class="text-sm text-muted">事前の検査結果 <code class="font-semibold text-success">{checks.fixed.result}</code></p>
+        </dd>
+      </div>
+      <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
+        <dt class="font-semibold">検査で置いた仮定</dt>
+        <dd>
+          <ul class="list-disc pl-5 marker:text-muted">
+            {assumptions.map((assumption) => <li>{assumption}</li>)}
+          </ul>
+        </dd>
+      </div>
+      <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
+        <dt class="font-semibold">既存のテスト</dt>
+        <dd>{review.existing}</dd>
+      </div>
+    </dl>
+  </div>
+  <div>
+    <p class="mb-3 text-sm leading-6 text-muted">{review.simulation}</p>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <ReviewButton action="earlyMerge" kind="choice">既存のテストを信じてマージ</ReviewButton>
+      <ReviewButton action="ask" kind="choice">照合テストを追加で依頼する</ReviewButton>
+    </div>
+  </div>
+</ReviewStep>
+
+<ReviewStep step="gap" title="照合はまだ未確認です">
+  <div class="rounded-lg border border-line">
+    <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm font-semibold sm:px-5">yui</h2>
+    <div class="space-y-2 p-4 leading-7 sm:px-5">
+      <p>ちょっと待って。照合結果が正しいって、私たちが仮定したんだよね？</p>
+      <p>{review.gap}</p>
+    </div>
+  </div>
+  <div>
+    <p class="mb-3 text-sm leading-6 text-muted">{review.simulation}</p>
+    <ReviewButton action="ask">照合テストを追加で依頼する</ReviewButton>
+  </div>
+</ReviewStep>
+
+<ReviewStep step="tests" title="照合テストの結果を読む">
+  <div class="rounded-lg border border-line">
+    <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm font-semibold sm:px-5">
+      あなたからエージェントへの追加依頼 <span class="font-normal text-muted">（模擬）</span>
+    </h2>
+    <p class="p-4 leading-7 sm:px-5">{review.request}</p>
+  </div>
+  <div class="space-y-2 leading-7">
+    <h2 class="text-lg font-semibold">模擬テストの結果</h2>
+    <p>{review.example}</p>
+    <div class="rounded-lg border border-line">
+      <table class="w-full text-left text-sm sm:text-base">
+        <thead class="bg-subtle">
+          <tr>
+            <th scope="col" class="rounded-tl-lg px-3 py-2">入力</th>
+            <th scope="col" class="px-2 py-2">期待</th>
+            <th scope="col" class="rounded-tr-lg px-2 py-2">結果（模擬）</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line border-t border-line">
+          {matchingTests.map((example) => (
+            <tr>
+              <th scope="row" class="px-3 py-3 font-normal"><code>{example.input}</code></th>
+              <td class="px-2 py-3">{example.expected}</td>
+              <td class="px-2 py-3 font-medium text-success">{example.actual}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm leading-6 text-muted">{review.boundary}</p>
+  </div>
+  <ReviewButton action="read">2例を確認して再判断する</ReviewButton>
+</ReviewStep>
+
+<ReviewStep step="decide" title="マージを再判断する">
+  <div class="space-y-3 rounded-lg border border-line p-4 leading-7 sm:p-5">
+    <p>{review.summary}</p>
+    <p>{review.limits}</p>
+  </div>
+  <div>
+    <p class="mb-3 text-sm leading-6 text-muted">{review.simulation}</p>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <ReviewButton action="merge" kind="choice">{decisions.merge}</ReviewButton>
+      <ReviewButton action="hold" kind="choice">{decisions.hold}</ReviewButton>
+    </div>
+  </div>
+</ReviewStep>
+
+<ReviewStep step="decision" title="模擬PRでのあなたの判断">
+  <div class="space-y-2 rounded-lg border border-line p-4 sm:px-5">
+    {Object.entries(decisions).map(([choice, label]) => (
+      <p data-decision={choice} hidden class="text-lg font-semibold">{label}</p>
+    ))}
+    <p class="text-sm leading-6 text-muted">{review.simulation}</p>
+  </div>
+</ReviewStep>
