@@ -1,0 +1,120 @@
+2026-12-20 JST　npm run test:model -- --quality（終了0）の出力抜粋
+モデル・テストのコミット 644fea9c08b297fb332446e4391c1226ae3eb886
+ローカルパスを含む行や途中の状態は省略。反例の1件目は全状態、以降は最終状態のみ掲載。
+
+MCReview.tla
+PASS: TLC explored all 62 distinct reachable states (142 generated, depth 13) and found no violation. This holds for the configuration's constants and constraints only.
+exit 0
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+142 states generated, 62 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+
+ReviewSpots.tla
+PASS: TLC explored all 62 distinct reachable states (142 generated, depth 13) and found no violation. This holds for the configuration's constants and constraints only.
+exit 0
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+142 states generated, 62 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+
+一時コピーの検査
+
+Review.tla: !.condition = condition] -> !.condition = condition, !.initialIntent = condition]
+COUNTEREXAMPLE: invariant KeepChoices is violated, by this trace:
+  1. Initial predicate: state = [ step |-> "request", prediction |-> "-", mode |-> "-", condition |-> "-", initialIntent |-> "-", earlyMerge |-> "-", decision |-> "-" ], history = {}
+  2. Step (line 8, col 28 to line 8, col 81 of module MCReview): state = [ step |-> "intent", prediction |-> "-", mode |-> "-", condition |-> "-", initialIntent |-> "-", earlyMerge |-> "-", decision |-> "-" ], history = {"send"}
+  3. Step (line 8, col 28 to line 8, col 81 of module MCReview): state = [ step |-> "spec", prediction |-> "-", mode |-> "-", condition |-> "-", initialIntent |-> "required", earlyMerge |-> "-", decision |-> "-" ], history = {"send", "required"}
+  4. Step (line 8, col 28 to line 8, col 81 of module MCReview): state = [ step |-> "predict", prediction |-> "-", mode |-> "-", condition |-> "-", initialIntent |-> "required", earlyMerge |-> "-", decision |-> "-" ], history = {"send", "required", "confirm"}
+  5. Step (line 8, col 28 to line 8, col 81 of module MCReview): state = [ step |-> "records", prediction |-> "pass", mode |-> "first", condition |-> "required", initialIntent |-> "required", earlyMerge |-> "-", decision |-> "-" ], history = {"send", "required", "confirm", "pass"}
+  6. Step (line 8, col 28 to line 8, col 81 of module MCReview): state = [ step |-> "records", prediction |-> "pass", mode |-> "compare", condition |-> "unspecified", initialIntent |-> "unspecified", earlyMerge |-> "-", decision |-> "-" ], history = {"send", "required", "confirm", "pass", "toggle"}
+CLI 1, TLC 12
+
+Review.tla: a = "fix" /\ CanFix(s) -> a = "fix" /\ s.condition = "required"
+COUNTEREXAMPLE: invariant StageActions is violated, by this trace:
+  5. Step (line 8, col 28 to line 8, col 81 of module MCReview): state = [ step |-> "records", prediction |-> "pass", mode |-> "first", condition |-> "required", initialIntent |-> "required", earlyMerge |-> "-", decision |-> "-" ], history = {"send", "required", "confirm", "pass"}
+CLI 1, TLC 12
+
+Review.tla: !.step = "tests", -> !.step = "decide",
+COUNTEREXAMPLE: invariant DecisionOrder is violated, by this trace:
+  9. Step (line 8, col 28 to line 8, col 81 of module MCReview): state = [ step |-> "decide", prediction |-> "pass", mode |-> "-", condition |-> "-", initialIntent |-> "unspecified", earlyMerge |-> "direct", decision |-> "-" ], history = {"send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask"}
+CLI 1, TLC 12
+
+Review.tla: THEN Initial  -> THEN [Initial EXCEPT !.initialIntent = s.initialIntent]
+COUNTEREXAMPLE: invariant CleanStart is violated, by this trace:
+  11. Step (line 8, col 28 to line 8, col 81 of module MCReview): state = [ step |-> "reflection", prediction |-> "pass", mode |-> "-", condition |-> "-", initialIntent |-> "unspecified", earlyMerge |-> "direct", decision |-> "merge" ], history = { "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "read", "merge" }
+CLI 1, TLC 12
+
+Review.tla: s.step = "decide" -> s.step = "decide" /\ ~(s.initialIntent = "required" /\ s.prediction = "violation" /\ s.earlyMerge = "direct" /\ a = "hold")
+COUNTEREXAMPLE: invariant CanFinish is violated by an initial state, by this trace:
+  1. Initial predicate: state = [ step |-> "request", mode |-> "-", initialIntent |-> "-", prediction |-> "-", condition |-> "-", decision |-> "-", earlyMerge |-> "-" ]
+CLI 1, TLC 12
+
+ReviewSpots.tla: SpotRequiredFirst == RequiredFirst => MustCompare -> SpotRequiredFirst == RequiredFirst => ~MustCompare
+COUNTEREXAMPLE: invariant SpotRequiredFirst is violated, by this trace:
+  5. Take (line 65, col 12 to line 65, col 53 of module Review): state = [ step |-> "records", mode |-> "first", initialIntent |-> "required", prediction |-> "pass", condition |-> "required", decision |-> "-", earlyMerge |-> "-" ]
+CLI 1, TLC 12
+
+ReviewSpots.tla: SpotAddedRequirement == AddedRequirement => KeepBothConditions -> SpotAddedRequirement == AddedRequirement => ~KeepBothConditions
+COUNTEREXAMPLE: invariant SpotAddedRequirement is violated, by this trace:
+  6. Take (line 65, col 12 to line 65, col 53 of module Review): state = [ step |-> "records", mode |-> "compare", initialIntent |-> "unspecified", prediction |-> "violation", condition |-> "required", decision |-> "-", earlyMerge |-> "-" ]
+CLI 1, TLC 12
+
+ReviewSpots.tla: SpotEarlyAttempt == EarlyAttempt => AskBeforeDeciding -> SpotEarlyAttempt == EarlyAttempt => ~AskBeforeDeciding
+COUNTEREXAMPLE: invariant SpotEarlyAttempt is violated, by this trace:
+  10. Take (line 65, col 12 to line 65, col 53 of module Review): state = [ step |-> "gap", mode |-> "-", initialIntent |-> "required", prediction |-> "pass", condition |-> "-", decision |-> "-", earlyMerge |-> "-" ]
+CLI 1, TLC 12
+
+ReviewSpots.tla: SpotDirectRequest == DirectRequest => ConfirmBeforeMerging -> SpotDirectRequest == DirectRequest => ~ConfirmBeforeMerging
+COUNTEREXAMPLE: invariant SpotDirectRequest is violated, by this trace:
+  8. Take (line 65, col 12 to line 65, col 53 of module Review): state = [ step |-> "review", mode |-> "-", initialIntent |-> "unspecified", prediction |-> "violation", condition |-> "-", decision |-> "-", earlyMerge |-> "-" ]
+CLI 1, TLC 12
+
+ReviewSpots.tla: SpotChangedMind == ChangedMind => ClearAttempt -> SpotChangedMind == ChangedMind => ~ClearAttempt
+COUNTEREXAMPLE: invariant SpotChangedMind is violated, by this trace:
+  13. Take (line 65, col 12 to line 65, col 53 of module Review): state = [ step |-> "reflection", mode |-> "-", initialIntent |-> "required", prediction |-> "pass", condition |-> "-", decision |-> "hold", earlyMerge |-> "early" ]
+CLI 1, TLC 12
+
+再生と変異検査
+DIFFERENTIAL replay: 100 generated traces and 992 edge cases, seed phase4a: 0 disagreements; 100% line coverage of the real code.
+MUTATION spec: 83 mutants of 83 sites, 65 killed, 0 survived, 18 unviable; score 100% before any equivalent is confirmed.
+MUTATION model: 69 mutants of 69 sites, 46 killed, 0 survived, 23 unviable; score 100% before any equivalent is confirmed.
+SPEC QUALITY PASS: Review, planning, model.
+  Review: spec mutants: 65 of 65 killed, 18 unviable and never judged, score 100%; model mutants: 46 of 46 killed, 23 unviable and never judged, score 100%; differential: 100 generated traces and 992 edge cases, 0 disagreements, seed phase4a, 100% coverage
+
+diff.json 抜粋（絶対パスと実行時刻を省略）
+{
+  "schema": "pdd-kit/differential-report/v1",
+  "manifest": {
+    "path": "src/lib/Review.model/crosscheck/manifest.json",
+    "sha256": "a2741299935552d17466eda158b9b9d9aeb1ea3d8bf0bf54071e7cfec8c0d66d"
+  },
+  "files": [
+    {
+      "path": "src/lib/review.ts",
+      "sha256": "415b66d580781f458a4ea4be61ecf1a605fd384d516b23d55e056b895b26fd21"
+    },
+    {
+      "path": "src/lib/Review.model/Review.tla",
+      "sha256": "5d756a6bbaeb7a8805477ae633fa425e1ba9f4bc9c7ceb6a815b7cb5dd2a3c5e"
+    },
+    {
+      "path": "src/lib/Review.model/crosscheck/Replay.tla",
+      "sha256": "ac193c7886e77566e1ca27ff4c1f62ad683e2a14540fca4ee374d362123dae99"
+    },
+    {
+      "path": "src/lib/Review.model/crosscheck/replay.mjs",
+      "sha256": "07bda8b4e5af5374e7bdda781bb114d28fa39d9f5258364aaad94f60ca8fc675"
+    },
+    {
+      "path": "src/lib/Review.model/crosscheck/coverage.mjs",
+      "sha256": "df36f6c8c358018090a548efc5004e000b6c9d5a6ec6b2f254961022e4dd1521"
+    }
+  ],
+  "mode": "replay",
+  "seed": "phase4a",
+  "cases": 100,
+  "edge_cases": 992,
+  "disagreements": 0,
+  "examples": [],
+  "coverage": 100,
+  "errors": []
+}

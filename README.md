@@ -56,3 +56,7 @@ npm run preview
 公開先のドメインとパスは [astro.config.mjs](astro.config.mjs) の `site` と `base` に設定しています。
 
 ビルド後に `npm run test:browser` を実行すると、Playwright がローカルプレビューを起動し、Chromium でCLIの切り替えとコピー、コピーを許可しない場合の手動選択を検査します。初回は `npx playwright install --only-shell chromium` で検査用ブラウザを用意してください。
+
+## 開発者向け　演習の状態遷移を検査する
+
+演習自体の「比較前に修正できない」「確認前に最終判断できない」といった条件を TLA+ で調べます。[Phase 4-A の検証記録と再現手順](docs/phase4a/README.md)に沿って PDD Kit を用意し、`npm run test:model` を実行してください。サイトのビルドと通常のテストには PDD Kit は不要です。

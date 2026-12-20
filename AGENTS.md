@@ -41,6 +41,12 @@ experience, and design direction.
 
 ## Verification
 
+- For changes to the review flow, use PDD Kit's
+  pdd-plan and tla skills. Update plans/ and research/
+  from learning intent, then check Review.model and
+  replay TypeScript traces with `npm run test:model`.
+- Keep plans in draft until the required reviews pass.
+  Never infer an implementation proof from a TLC pass.
 - Run relevant checks and builds when available.
 - Verify UI changes on desktop and mobile.
 - Provide screenshots for visual changes.
