@@ -55,7 +55,7 @@ if (quality) {
   row("計画段階の品質判定", "gate.json", (gate) => {
     if (gate.pass === true && gate.status === "pass") return "合格";
     invalid = true;
-    return gate.pending?.length ? "レビュー待ち" : "不合格";
+    return gate.status === "pending-review" ? "レビュー待ち" : "不合格";
   });
 }
 

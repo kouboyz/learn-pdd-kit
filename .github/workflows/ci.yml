@@ -58,8 +58,9 @@ jobs:
           `learn-pdd-kit` の親フォルダーで次のコマンドを実行し、<http://127.0.0.1:8000/learn-pdd-kit/> を開いてください。
 
           ```bash
-          python3 -m http.server 8000 --bind 127.0.0.1
+          python3 -I -m http.server 8000 --bind 127.0.0.1
           ```
+          ポートが使用中ならコマンドと URL の `8000` を同じ空きポートに変更してください。
           MD
 
       - id: pages
