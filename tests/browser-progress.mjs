@@ -4,7 +4,7 @@ import { preview } from "astro";
 import { chromium } from "playwright";
 import { progressKey } from "../src/lib/progress.ts";
 import { answers } from "../src/data/exercise.ts";
-import { predictions } from "../src/data/checks.ts";
+import { checks, predictions } from "../src/data/checks.ts";
 import { decisions } from "../src/data/mergeReview.ts";
 import { reflection } from "../src/data/reflection.ts";
 
@@ -60,14 +60,27 @@ for (const [width, intent, prediction, route, decision] of [
     const page = await open(t, width);
     await page.goto(home);
     assert.match(await page.locator("#start").innerText(), /検証を始める/);
+    assert.match(await page.locator("#introduction").innerText(), /AIエージェント.*仕様.*検証.*PC.*ハンズオン/s);
+    assert.match(await page.locator("#duration").innerText(), /模擬.*約5分/);
     await page.locator("#start").click();
-    await act(page, "send", intent, "confirm", prediction);
+    await act(page, "send", intent);
+    await screen(page, "spec");
+    assert.match(await page.locator("#spec").innerText(), /pdd-plan.*意図.*検証計画.*仮定/s);
+    await act(page, "confirm", prediction);
     await screen(page, "records");
     await page.reload();
+    await screen(page, "records");
+    const rows = page.locator("li[data-record]:visible");
+    const records = page.locator("#records");
+    assert.equal(await rows.count(), 1);
+    assert.ok((await rows.innerText()).includes(checks[intent].label));
+    assert.equal((await records.innerText()).includes("AllowMatch"), intent === "required");
     assert.equal(await button(page, "fix").count(), 0);
+    if (intent === "required") assert.match(await records.innerText(), /元の依頼だけ.*外し/s);
     await act(page, "toggle");
     if (intent === "required") {
-      await page.locator("[data-current=unspecified]:visible").waitFor();
+      await page.locator("li [data-current=unspecified]:visible").waitFor();
+      assert.match(await button(page, "toggle").innerText(), /02.*戻す/);
       await act(page, "toggle");
     }
     await button(page, "fix").waitFor();
@@ -81,10 +94,15 @@ for (const [width, intent, prediction, route, decision] of [
     await page.locator("#start").click();
     await screen(page, "records");
     await button(page, "fix").waitFor();
-    assert.equal(await page.locator("li[data-record]:visible").count(), 2);
-    assert.equal(await page.locator("[data-current=required]:visible").count(), 1);
+    assert.equal(await rows.count(), 2);
+    assert.equal(await rows.locator("[data-current=required]:visible").count(), 1);
+    assert.match(await records.innerText(), /02の反例.*AllowMatch.*matches = TRUE.*allowed = FALSE/s);
     await capture(page, width + "-compare");
-    await act(page, "fix", "review");
+    await act(page, "fix");
+    await button(page, "review").waitFor();
+    assert.deepEqual(await rows.locator("strong").allTextContents(), Object.values(checks).map(({ label }) => label));
+    assert.match(await records.innerText(), /DenyAll.*全員を拒否.*一致時だけ許可/s);
+    await act(page, "review");
     if (route === "early") {
       await act(page, "earlyMerge");
       await screen(page, "gap");
@@ -94,7 +112,16 @@ for (const [width, intent, prediction, route, decision] of [
     await page.reload();
     await screen(page, "tests");
     assert.equal(await button(page, "merge").count(), 0);
-    await act(page, "read", decision);
+    await act(page, "read");
+    await screen(page, "decide");
+    const evidence = await page.locator("#decide dd").allInnerTexts();
+    assert.equal(evidence.length, 3);
+    assert.match(evidence[0], /違えば拒否.*正しければ許可.*違反/);
+    assert.match(evidence[1], /一致.*不一致.*2例/);
+    assert.match(evidence[2], /モデル.*未確認/);
+    assert.match(await page.locator("#decide").innerText(), /自分の言葉/);
+    for (const choice of ["merge", "hold"]) assert.ok(await button(page, choice).isEnabled());
+    await act(page, decision);
     await screen(page, "reflection");
     const completed = await value(page);
     await page.goto(home);
@@ -109,6 +136,9 @@ for (const [width, intent, prediction, route, decision] of [
     }
     await summary.locator("summary").filter({ hasText: "モデル検査" }).click();
     assert.match(await summary.innerText(), /PASS[\s\S]*COUNTEREXAMPLE[\s\S]*PASS/);
+    const chosen = summary.getByRole("listitem").filter({ has: page.locator("[data-intent]:visible") });
+    assert.match(await chosen.innerText(), /あなたが選んだ仕様/);
+    assert.ok((await chosen.innerText()).includes(checks[intent].label));
     await capture(page, width + "-reflection");
     await summary.locator("summary").filter({ hasText: "コメント例" }).click();
     await page.reload();
@@ -214,7 +244,7 @@ test("choosing again needs confirmation and persists only the request", async (t
   const page = await open(t);
   await page.goto(home + "review/");
   await act(page, "send", "required", "confirm", "violation", "toggle");
-  await page.locator("[data-current=unspecified]:visible").waitFor();
+  await page.locator("li [data-current=unspecified]:visible").waitFor();
   const before = await value(page);
   page.once("dialog", (dialog) => dialog.dismiss());
   await act(page, "reconsider");

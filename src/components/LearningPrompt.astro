@@ -19,6 +19,7 @@ import { pullRequest as pr } from "../data/pullRequest";
       <h2 id="question" class="text-xl leading-snug font-semibold text-balance sm:text-2xl">{pr.question}</h2>
       <p id="introduction" class="mt-2 text-[15px] leading-relaxed text-muted md:max-lg:text-sm">
         {pr.description.replace("PDD Kit", "PDD\u00a0Kit")}
+        <span class="mt-1 block">{pr.handsOn}</span>
       </p>
       <p id="saved-progress" hidden class="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <span class="rounded-full border border-line bg-white px-2 py-0.5 font-medium text-muted">保存済み</span>
@@ -39,7 +40,7 @@ import { pullRequest as pr } from "../data/pullRequest";
             <circle cx="12" cy="12" r="9.5" />
             <path d="M12 6.5V12l4 2.5" />
           </svg>
-          約5分
+          ブラウザで模擬体験・約5分
         </span>
       </div>
       <button id="restart" type="button" hidden class="min-h-11 cursor-pointer text-sm font-medium text-accent hover:underline">

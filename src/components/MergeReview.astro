@@ -90,19 +90,24 @@ import ReviewStep from "./ReviewStep.astro";
     </div>
     <p class="text-sm leading-6 text-muted">{review.boundary}</p>
   </div>
-  <ReviewButton action="read">2例を確認して再判断する</ReviewButton>
+  <ReviewButton action="read">2例を確認して判断に進む</ReviewButton>
 </ReviewStep>
 
-<ReviewStep step="decide" title="マージを再判断する">
-  <div class="space-y-3 rounded-lg border border-line p-4 leading-7 sm:p-5">
-    <p>{review.summary}</p>
-    <p>{review.limits}</p>
-  </div>
+<ReviewStep step="decide" title="このPRをマージしますか？">
+  <dl class="divide-y divide-line rounded-lg border border-line leading-7">
+    {review.evidence.map(({ label, detail }) => (
+      <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
+        <dt class="font-semibold">{label}</dt>
+        <dd>{detail}</dd>
+      </div>
+    ))}
+  </dl>
   <div>
-    <p class="mb-3 text-sm leading-6 text-muted">{review.simulation}</p>
+    <p class="mb-3 font-medium leading-7">{review.question}</p>
     <div class="grid gap-3 sm:grid-cols-2">
       <ReviewButton action="merge" kind="choice">{decisions.merge}</ReviewButton>
       <ReviewButton action="hold" kind="choice">{decisions.hold}</ReviewButton>
     </div>
+    <p class="mt-2 text-sm leading-6 text-muted">{review.simulation}</p>
   </div>
 </ReviewStep>

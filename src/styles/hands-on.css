@@ -68,6 +68,36 @@
   margin-top: 8px;
   color: var(--color-muted);
 }
+.lesson .intro .handoff .message pre {
+  font: 14px/1.6 ui-monospace, monospace;
+  padding: 10px 16px;
+}
+.lesson .handoff p {
+  font-size: 14px;
+}
+@media (min-width: 80rem) and (pointer: fine) and (hover: hover) {
+  .lesson .handoff {
+    display: none;
+  }
+}
+@media (min-width: 46rem) {
+  .lesson .handoff .snippet {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .lesson .handoff .message-title {
+    padding-right: 14px;
+    border-bottom: 0;
+  }
+  .lesson .intro .handoff .message pre {
+    padding-right: 98px;
+    background: transparent;
+  }
+  .lesson .handoff .feedback {
+    grid-column: 1 / -1;
+  }
+}
 .lesson .tools {
   padding: 14px 18px;
   background: var(--color-subtle);
@@ -149,6 +179,21 @@
   background: var(--soft-blue);
   color: #0550ae;
 }
+.lesson #own-pr {
+  margin-top: 24px;
+  border-top: var(--border);
+  padding-top: 24px;
+}
+.lesson #own-pr h2 {
+  margin-left: 0;
+}
+.lesson #own-pr h2 span {
+  width: auto;
+  height: auto;
+  padding: 2px 8px;
+  font-size: 13px;
+  border-radius: 6px;
+}
 .lesson .file {
   border: var(--border);
   border-radius: 8px;
@@ -219,6 +264,9 @@
 .lesson .verdicts h3 {
   margin-top: 14px;
   font-weight: 600;
+}
+.lesson .install .inset > h3:first-child {
+  margin-top: 0;
 }
 .lesson .verdicts {
   font-size: 15px;

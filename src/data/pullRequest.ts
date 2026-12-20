@@ -20,5 +20,6 @@ export const pullRequest = {
     { user: "sota", time: "たった今", body: "……確かに。" },
   ],
   question: "このPR、マージしていい？",
-  description: "PDD Kitで、ログインの仕様に抜けがないか確かめましょう。",
+  description: "PDD Kitは、AIエージェントと仕様を決め、動作が仕様に合うか検証するツールです。",
+  handsOn: "続きはPCで実際に検査するハンズオンです。",
 } as const;

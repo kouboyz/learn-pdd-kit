@@ -2,10 +2,18 @@
 
 [調査一覧](__research__.md) · [検証計画](../../../plans/lib/review/visible_records.md) · [用語と前提](../../../plans/lib/review/glossary.md) · [実行記録](../../../docs/phase4a/README.md)
 
-[教材の3件](../../../src/data/checks.ts)では前の2件が全員拒否で、後ろの2件は同じ強い仕様。最初の回答に対応する1件を読んでから、条件だけを変えた2件、判定を直した3件の順に見せる。必須から始めた場合も、比較表では未指定を先に置く。
+[教材の3件](../../../src/data/checks.ts)と[手元で検査する設定](../../../docs/phase3/model/)を対応させる。「最初の仕様」と呼ぶと、必須を選んだ人が最初に読む 02 と、手元で最初に検査する 01 を取り違える。
+
+| キー | 設定 | 比較で確かめること |
+| --- | --- | --- |
+| `unspecified` | `01-weak.cfg` | 「違えば拒否」だけでは、全員拒否でも通る。 |
+| `required` | `02-strong.cfg` | 同じ判定に `AllowMatch` を課すと、一致しても拒否する反例が出る。 |
+| `fixed` | `03-fixed.cfg` | 両条件を保ち、`DenyAll` だけを偽に切り替える。 |
 
 ## Proof strategy
 
 [実装](../../../src/lib/review.ts)の `visibleRecords` に対し、[RecordList](../../../src/lib/Review.model/ReviewSpec.tla) は受理した操作の履歴を使う。比較前は初回の1件、比較後は `unspecified, required`、修正後は末尾に `fixed` が加わる。記録の段階を離れたら空にする。繰り返し条件を外しても比較済みの記録は減らない。
 
 [再生](advance.md#proof-strategy)では到達62状態でキーの並びも照合した。`SpotRequiredFirst` と `SpotAddedRequirement` が具体例。[テスト](../../../tests/review.test.mjs)は記録の内容も調べる。ブラウザが実際に何行表示したかや、ログイン判定の再検査は含まない。
+
+`RecordList` が正しくても、別の行に反例を付けたり、振り返りで最初の回答を取り違えたりする表示上の誤りは残り得る。[ブラウザテスト](../../../tests/browser-progress.mjs)で両方の回答から進み、比較前後と復習時の表示を確かめる。判断に使うモデル検査の記録、照合の模擬テスト2例、実装との未確認の対応も画面で区別する。判断理由は入力や保存を求めず、既存の操作列で復習できる。

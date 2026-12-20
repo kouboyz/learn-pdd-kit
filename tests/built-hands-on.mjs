@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { unzipSync } from "fflate";
+import { checks } from "../src/data/checks.ts";
 
 const page = (path) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), "utf8");
 const lesson = page("hands-on/");
@@ -28,7 +29,7 @@ test("only the reflection links to the hands-on page under the project base", ()
 
 test("Copilot is selected and only its instructions are visible initially", () => {
   const options = [...lesson.matchAll(/<option\b[^>]*\svalue=["']([^"']+)["'][^>]*>/g)];
-  assert.deepEqual(options.map(([, id]) => id).sort(), ["claude", "codex", "copilot"]);
+  assert.deepEqual(options.map(([, id]) => id).sort(), ["claude", "codex", "copilot", "manual"]);
   const selected = options.find(([tag]) => /\sselected\b/.test(tag)) ?? options[0];
   assert.equal(selected[1], "copilot");
   for (const [, id] of options) {
@@ -90,6 +91,9 @@ test("learners get clues before the question and see the actual changes only in 
   assert.match(outsideDetails, /\.cfg.*?1行.*?INVARIANT.*?DenyAll.*?どちらで仕様/s);
   const rows = record[2].match(/<li\b.*?<\/li>/gs);
   assert.equal(rows.length, 3);
+  Object.values(checks).forEach(({ label, result }, index) => {
+    assert.ok(rows[index].includes(label) && rows[index].includes(result), label);
+  });
   assert.match(rows[1], /02-strong\.cfg.*?仕様.*?INVARIANT AllowMatch.*?matches = TRUE/s);
   assert.match(rows[2], /03-fixed\.cfg.*?判定.*?DenyAll = TRUE → FALSE/s);
   assert.doesNotMatch(lesson.replace(record[2], ""), /AllowMatch|DenyAll\s*=|matches\s*=|allowed\s*=/);
@@ -100,7 +104,7 @@ test("setup targets one CLI at a time and also offers agent-free installation", 
   assert.equal(installs.length, 4);
   const setup = details.find(([, attrs]) => attrs.includes('class="install"'))[2];
   const groups = setup.split(/(?=<div\b[^>]*\sdata-for=)/).slice(1);
-  assert.equal(groups.length, 3);
+  assert.equal(groups.length, 4);
   for (const id of ["copilot", "codex", "claude"]) {
     const group = groups.find((html) => html.includes(`data-for="${id}"`));
     assert.ok(group, id);
@@ -109,7 +113,9 @@ test("setup targets one CLI at a time and also offers agent-free installation", 
     assert.ok(commands[0].startsWith("curl -fsSL ") && commands[0].endsWith(`--version 0.0.12 --agents ${id}`));
     assert.equal(commands[1], `pdd-kit setup --agents ${id}`);
   }
-  assert.ok(installs.some((line) => line.endsWith("--version 0.0.12 --minimal")));
+  const manual = groups.find((html) => html.includes('data-for="manual"'));
+  assert.ok(codeBlocks(manual).some((line) => line.endsWith("--version 0.0.12 --minimal")));
+  assert.doesNotMatch(manual, /--agents/);
 });
 
 test("check GitHub authentication before separate tool installation and readiness commands", () => {
