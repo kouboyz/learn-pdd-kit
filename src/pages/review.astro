@@ -13,9 +13,13 @@ import Site from "../layouts/Site.astro";
 <Site title="ログイン判定の演習">
   <div class="mx-auto max-w-3xl">
     <div class="flex flex-wrap items-center justify-between gap-x-4 border-b border-line py-2 text-sm text-muted sm:py-4">
-      <span><strong class="text-ink">{pr.repository}</strong> / 模擬PR #{pr.number}</span>
+      <span>
+        <strong class="text-ink">{pr.repository}</strong> / 模擬PR #{pr.number}
+        <span id="saved" hidden class="ml-2 inline-block rounded-full bg-subtle px-2 py-0.5 text-xs">保存済み</span>
+      </span>
       <a class="inline-flex min-h-11 items-center text-accent hover:underline" href={import.meta.env.BASE_URL}>トップに戻る</a>
     </div>
+    <p id="progress-status" role="status" tabindex="-1" class="mt-3 rounded-md border border-[#d4a72c] bg-[#fff8c5] px-4 py-2 text-sm leading-6 empty:hidden"></p>
     <ReviewStep step="request" title="エージェントに検証を依頼する">
       <div>
         <h2 class="text-sm font-medium text-muted">元の依頼</h2>
@@ -28,7 +32,10 @@ import Site from "../layouts/Site.astro";
         <p class="p-4 leading-7 sm:px-5 sm:text-[17px]">{request.prompt.replace("PDD Kit", "PDD\u00a0Kit")}</p>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#b6d7ff] bg-[#f2f8ff] p-4 sm:px-5">
-        <p class="text-sm leading-6 text-muted">模擬対話です。実際の送信やツールの実行はありません。</p>
+        <p class="text-sm leading-6 text-muted">
+          模擬対話です。実際の送信やツールの実行はありません。
+          <span id="autosave" hidden class="block">進捗はこのブラウザに自動保存します。</span>
+        </p>
         <ReviewButton action="send">この依頼文で対話を始める</ReviewButton>
       </div>
     </ReviewStep>

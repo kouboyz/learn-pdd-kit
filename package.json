@@ -7,8 +7,9 @@
     "check": "astro check",
     "test": "node --test tests/*.test.mjs",
     "test:model": "bash tests/review-model.sh",
+    "test:progress": "bash tests/progress-model.sh",
     "test:built": "node --test tests/built-*.mjs",
-    "test:browser": "node --test tests/browser-hands-on.mjs",
+    "test:browser": "node --test tests/browser-*.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },

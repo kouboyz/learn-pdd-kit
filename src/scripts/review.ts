@@ -1,6 +1,10 @@
-import { advance, canFix, initialState, visibleRecords, type Action, type State } from "../lib/review";
+import { confirmLocalRestart, confirmReconsider, confirmRestart, progressMessages } from "../data/progress";
+import { progressKey, readProgress, updateProgress, type Progress } from "../lib/progress";
+import { canFix, visibleRecords, type Action, type State } from "../lib/review";
 
-let state = initialState;
+const notice = document.getElementById("progress-status")!;
+let progress = readProgress();
+let pending = false;
 
 function show(attribute: string, ...values: string[]) {
   document.querySelectorAll<HTMLElement>(`main [data-${attribute}]`).forEach((part) => {
@@ -9,8 +13,16 @@ function show(attribute: string, ...values: string[]) {
   });
 }
 
-function render(next: State) {
-  document.getElementById(state.step)!.hidden = true;
+function render(previous?: State) {
+  const { state: next, status } = progress;
+  notice.textContent = progressMessages[status];
+  document.getElementById("saved")!.hidden = status !== "ready" || next.step === "request";
+  document.getElementById("autosave")!.hidden = status !== "ready";
+  if (next === previous) {
+    if (status === "conflict" || status === "resetFailed") notice.focus();
+    return;
+  }
+  document.getElementById(previous?.step ?? "request")!.hidden = true;
   document.querySelectorAll("main details[open]").forEach((detail) => detail.removeAttribute("open"));
   show("intent", "initialIntent" in next ? next.initialIntent : "");
   show("prediction", "prediction" in next ? next.prediction : "");
@@ -26,15 +38,42 @@ function render(next: State) {
 
   const section = document.getElementById(next.step)!;
   section.hidden = false;
-  section.querySelector("h1")?.focus();
-  window.scrollTo(0, 0);
+  if (previous) {
+    section.querySelector("h1")?.focus();
+    window.scrollTo(0, 0);
+  }
+}
+
+function display(result: Progress) {
+  const previous = progress.state;
+  progress = result;
+  render(previous);
 }
 
 document.querySelectorAll<HTMLButtonElement>("main button[data-action]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const next = advance(state, button.dataset.action as Action);
-    if (next === state) return;
-    render(next);
-    state = next;
+  button.addEventListener("click", async () => {
+    if (pending || button.closest("[hidden]")) return;
+    const action = button.dataset.action as Action;
+    if (action === "restart" || action === "reconsider") {
+      const message = action === "restart" ? confirmRestart : confirmReconsider;
+      if (!window.confirm(progress.status === "unavailable" ? confirmLocalRestart : message)) return;
+    }
+    pending = true;
+    const previous = progress;
+    const result = await updateProgress(previous, action);
+    pending = false;
+    if (previous === progress) display(result);
   });
 });
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) display(readProgress());
+});
+window.addEventListener("storage", (event) => {
+  if (event.key !== progressKey && event.key !== null) return;
+  if (progress.raw !== undefined && progress.raw !== readProgress().raw) {
+    // Leave the learner's answers in view until they choose to reload.
+    display({ ...progress, status: "conflict" });
+  }
+});
+render();

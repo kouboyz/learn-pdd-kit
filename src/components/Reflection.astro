@@ -1,5 +1,5 @@
 ---
-import { checks, counterexample, predictions } from "../data/checks";
+import { checking, checks, counterexample, predictions } from "../data/checks";
 import { answers } from "../data/exercise";
 import { decisions } from "../data/mergeReview";
 import { reflection } from "../data/reflection";
@@ -47,6 +47,37 @@ import ReviewStep from "./ReviewStep.astro";
       </dd>
     </div>
   </dl>
+  <details class="text-sm leading-6 open:[&>summary]:mb-2">
+    <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">事前のモデル検査結果を見比べる</summary>
+    <p class="text-muted">{checking.scope}</p>
+    <div class="mt-3 rounded-lg border border-line">
+      <div aria-hidden="true" class="hidden grid-cols-[1fr_1.6fr_8rem] gap-3 rounded-t-lg border-b border-line bg-subtle px-4 py-2 font-semibold sm:grid">
+        <span>判定</span><span>仕様</span><span>結果</span>
+      </div>
+      <ol role="list" class="divide-y divide-line">
+        {Object.entries(checks).map(([key, check]) => (
+          <li class="grid items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[1fr_1.6fr_8rem]">
+            <span class="font-semibold">
+              <span class="mr-2 font-normal text-muted sm:sr-only">判定</span>{check.decision}
+            </span>
+            <span>
+              <span class="mr-2 text-muted sm:sr-only">仕様</span>{check.conditions}
+              {key !== "fixed" && (
+                <span data-intent={key} hidden class="ml-1 inline-block rounded bg-[#ddf4ff] px-1.5 text-xs leading-5 font-semibold text-[#0550ae]">
+                  最初の仕様
+                </span>
+              )}
+            </span>
+            <span>
+              <span class="mr-2 text-muted sm:sr-only">結果</span>
+              <code class:list={["font-semibold", check.result === "PASS" ? "text-success" : "text-[#b62324]"]}>{check.result}</code>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <p class="mt-2 text-muted">{checking.pass}{checking.limits}</p>
+  </details>
   <div>
     <h2 class="mb-1 font-semibold">次の変更に向けた提案</h2>
     <p class="leading-7">{reflection.ci}</p>
