@@ -1,0 +1,308 @@
+.lesson {
+  max-width: 48rem;
+  margin: auto;
+  line-height: 1.75;
+  --border: 1px solid var(--color-line);
+  --soft-blue: #ddf4ff;
+}
+.lesson p {
+  text-wrap: pretty;
+}
+.lesson a,
+.lesson summary {
+  color: var(--color-accent);
+}
+.lesson a:hover,
+.lesson summary:hover {
+  text-decoration: underline;
+}
+.lesson .crumb,
+.lesson .tools > div,
+.lesson .file,
+.lesson .file-name,
+.lesson .primary,
+.lesson h2,
+.lesson .select,
+.lesson li div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lesson .crumb,
+.lesson .tools > div,
+.lesson .file,
+.lesson li div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.lesson .crumb {
+  border-bottom: var(--border);
+  color: var(--color-muted);
+  padding: 8px 0;
+  font-size: 14px;
+  gap: 4px;
+}
+.lesson .crumb strong {
+  color: var(--color-ink);
+}
+.lesson .crumb i {
+  margin-inline: 5px;
+  color: #818b98;
+  font-style: normal;
+}
+.lesson .crumb a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.lesson .intro {
+  padding: 24px 0 20px;
+}
+.lesson h1 {
+  font-size: clamp(1.4rem, 4.6vw, 1.875rem);
+  letter-spacing: 0.008em;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.lesson .intro p {
+  margin-top: 8px;
+  color: var(--color-muted);
+}
+.lesson .tools {
+  padding: 14px 18px;
+  background: var(--color-subtle);
+  border: var(--border);
+  border-radius: 9px;
+}
+.lesson .tools > div {
+  justify-content: start;
+  gap: 8px 18px;
+}
+.lesson .tools label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.lesson .tools > span {
+  display: block;
+  color: var(--color-muted);
+  font-size: 14px;
+  margin-top: 6px;
+}
+.lesson [hidden] {
+  display: none !important;
+}
+.lesson .select {
+  position: relative;
+  background: white;
+  border: var(--border);
+  border-radius: 7px;
+  box-shadow: 0 1px 1px #1f23280c;
+}
+.lesson .select svg {
+  pointer-events: none;
+  position: absolute;
+  left: 13px;
+}
+.lesson .select svg:last-child {
+  left: auto;
+  right: 13px;
+}
+.lesson select {
+  appearance: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 40px;
+  width: 100%;
+  cursor: pointer;
+}
+.lesson section {
+  margin-top: 28px;
+  position: relative;
+  padding-left: 44px;
+}
+.lesson section:not(:last-of-type)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 39px;
+  bottom: -21px;
+  width: 1px;
+  background: var(--color-line);
+}
+.lesson h2 {
+  margin-left: -44px;
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.lesson h2 span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  border-radius: 50%;
+  background: var(--soft-blue);
+  color: #0550ae;
+}
+.lesson .file {
+  border: var(--border);
+  border-radius: 8px;
+  padding: 15px 16px;
+  margin-bottom: 12px;
+  gap: 14px;
+}
+.lesson .file-name svg {
+  color: var(--color-muted);
+  stroke-width: 1.5;
+}
+.lesson .file-name strong {
+  font:
+    600 16px/1.5 ui-monospace,
+    monospace;
+}
+.lesson small {
+  display: block;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.lesson a.primary {
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 16px;
+  background: var(--color-success);
+  color: white;
+  box-shadow: 0 1px 1px #1f23281e;
+  border-radius: 7px;
+  border: 1px solid #1f23282e;
+}
+.lesson .primary:hover {
+  background: #166d30;
+  text-decoration: none;
+}
+.lesson p code {
+  font-size: 0.92em;
+  padding: 2px 5px;
+  background: var(--color-subtle);
+  border-radius: 4px;
+}
+.lesson .muted {
+  font-size: 14px;
+  color: var(--color-muted);
+  margin: 10px 0 0;
+}
+.lesson summary {
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 15px;
+  min-height: 44px;
+  padding-block: 9px;
+}
+.lesson details {
+  margin-top: 4px;
+}
+.lesson .inset {
+  border: var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 5px;
+  font-size: 15px;
+}
+.lesson .inset h3 {
+  margin-top: 14px;
+  font-weight: 600;
+}
+.lesson .inset a {
+  display: inline-block;
+  min-height: 44px;
+  padding-top: 8px;
+}
+.lesson .inset p a {
+  display: inline;
+  padding: 0;
+}
+.lesson .inset p {
+  margin-block: 6px;
+}
+.lesson .snippet {
+  margin-top: 10px;
+}
+.lesson li {
+  padding: 14px 0;
+  border-bottom: var(--border);
+}
+.lesson li strong {
+  font: 600 14px/1.7 monospace;
+  color: var(--color-success);
+}
+.lesson li strong.alert {
+  color: #9a4700;
+}
+.lesson li pre {
+  background: #fff8c5;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .lesson .crumb {
+    font-size: 12px;
+  }
+  .lesson .crumb i {
+    margin: 0 2px;
+  }
+  .lesson .intro {
+    padding-block: 18px;
+  }
+  .lesson .intro p {
+    font-size: 15px;
+  }
+  .lesson section {
+    margin-top: 22px;
+    padding-left: 0;
+  }
+  .lesson section::before {
+    display: none;
+  }
+  .lesson h2 {
+    margin-left: 0;
+    font-size: 18px;
+    gap: 9px;
+  }
+  .lesson h2 span {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .lesson .tools {
+    padding: 12px 14px;
+  }
+  .lesson .tools label,
+  .lesson .select,
+  .lesson a.primary {
+    width: 100%;
+  }
+  .lesson .tools > span {
+    font-size: 13px;
+    text-wrap: pretty;
+  }
+  .lesson .file {
+    padding: 14px;
+  }
+  .lesson .inset {
+    padding: 12px;
+  }
+  .lesson .inset a {
+    overflow-wrap: anywhere;
+  }
+  .lesson summary {
+    font-size: 14px;
+  }
+}

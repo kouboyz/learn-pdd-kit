@@ -1,0 +1,109 @@
+---
+interface Props {
+  value: string;
+  label?: string;
+}
+const { value, label } = Astro.props;
+---
+<div class:list={["snippet", { message: label }]} data-snippet>
+  {label && <div class="message-title">{label}</div>}
+  <pre><code>{value}</code></pre>
+  <button type="button" class="copy" hidden aria-label={label ? "依頼文をコピー" : "コマンドをコピー"}>
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
+    {label && <span>コピー</span>}
+  </button>
+  <span role="status" class="feedback"></span>
+</div>
+<style>
+  .snippet {
+    position: relative;
+    background: var(--color-subtle);
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  pre {
+    padding: 11px 48px 11px 14px;
+    line-height: 1.65;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .message-title {
+    padding: 11px 100px 11px 16px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+  .message pre {
+    background: white;
+    padding: 16px;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.85;
+  }
+  .message code {
+    font: inherit;
+  }
+  .copy {
+    position: absolute;
+    right: 0;
+    top: 0;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+  .copy:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .copy:hover {
+    color: var(--color-accent);
+  }
+  .copy:focus-visible {
+    outline-offset: -4px;
+  }
+  .message .copy {
+    right: 7px;
+    padding-inline: 7px;
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  .feedback:not(:empty) {
+    display: block;
+    padding: 6px 14px;
+    background: #ddf4ff;
+    font-size: 13px;
+    color: #0550ae;
+  }
+</style>
+<script>
+  for (const parent of document.querySelectorAll<HTMLElement>("[data-snippet]")) {
+    const button = parent.querySelector("button")!;
+    const code = parent.querySelector("code")!;
+    const feedback = parent.querySelector<HTMLElement>('[role="status"]')!;
+    button.hidden = false;
+    let timer: number;
+    button.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? "");
+        feedback.textContent = "コピーしました";
+        timer = window.setTimeout(() => { feedback.textContent = ""; }, 2200);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        feedback.textContent = "自動コピーができませんでした。選択したテキストを手動でコピーしてください。";
+      }
+    });
+  }
+</script>

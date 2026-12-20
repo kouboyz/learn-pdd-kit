@@ -1,0 +1,119 @@
+---
+import { strToU8, zipSync } from "fflate";
+import "../styles/hands-on.css";
+import Site from "../layouts/Site.astro";
+import CopyText from "../components/CopyText.astro";
+import HandsOnSetup from "../components/HandsOnSetup.astro";
+import { agents, commands, installCommand, installer, model, prompt, runs, version } from "../data/handsOn";
+import { pullRequest as pr } from "../data/pullRequest";
+
+const files = [model, ...runs.map(({ file }) => file)];
+const sources = import.meta.glob<string>("../../docs/phase3/model/*.{cfg,tla}", {
+  query: "?raw", import: "default", eager: true,
+});
+// Package the four lesson files at build time, with a stable ZIP timestamp.
+const entries = files.map((file) => {
+  const source = sources[`../../docs/phase3/model/${file}`];
+  if (!source) throw new Error(`Missing model file: ${file}`);
+  return [file, strToU8(source)];
+});
+const archive = zipSync(Object.fromEntries(entries), { mtime: new Date(2020, 0, 1) });
+const download = "data:application/zip;base64," + btoa(String.fromCharCode(...archive));
+---
+<Site title="手元でログイン判定を検査する">
+  <article class="lesson">
+    <div class="crumb">
+      <span><strong>{pr.repository}</strong> <i>/</i> 模擬PR #{pr.number} <i>/</i> ハンズオン</span>
+      <a href={import.meta.env.BASE_URL}>トップに戻る</a>
+    </div>
+    <header class="intro">
+      <h1>ログイン判定を手元で検査する</h1>
+      <p>全員を拒否しても、なぜ検査に通るのでしょう？<br class="sm:hidden"/>同じモデルを使い、3つの設定で確かめます。</p>
+    </header>
+    <div class="tools">
+      <div>
+        <label for="agent">使うエージェント</label>
+        <div class="select">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
+          <select id="agent" disabled>{agents.map((agent) => <option value={agent.id}>{agent.label}</option>)}</select>
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        </div>
+      </div>
+      {agents.map((agent, index) => <span data-for={agent.id} hidden={index !== 0}>{agent.note}</span>)}
+    </div>
+    <section>
+      <h2><span>1</span>演習ファイルを準備する</h2>
+      <div class="file">
+        <div class="file-name">
+          <svg width="28" height="32" viewBox="0 0 24 28" aria-hidden="true">
+            <path d="M14 2H5a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9zM14 2v7h7m-11-7v2m2 0v2m-2 0v2m2 0v2m-2 0v2"/><rect x="9" y="13" width="4" height="5" rx="1"/>
+          </svg>
+          <div><strong>login-model.zip</strong><small>ログイン判定のモデル 1件・設定 3件</small></div>
+        </div>
+        <a download="login-model.zip" href={download} class="primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          ZIPをダウンロード
+        </a>
+      </div>
+      <p>PCでZIPを展開し、<code>{model}</code> と3つの <code>.cfg</code> があるフォルダーでターミナルを開きます。</p>
+      <HandsOnSetup />
+    </section>
+    <section>
+      <h2><span>2</span>3回の検査をまとめて依頼する</h2>
+      {agents.map((agent, index) => (
+        <div data-for={agent.id} hidden={index !== 0}>
+          <p>ターミナルで <code>{agent.id}</code> を実行します。{agent.login}</p>
+          <CopyText value={prompt} label={`${agent.label} への依頼文`} />
+        </div>
+      ))}
+      <p class="muted">依頼文をCLIに貼り付け、実行するコマンドを確認します。検査は手元のPCで行います。</p>
+      <details>
+        <summary>AIを使わず、同じ検査を実行する</summary>
+        <div class="inset">
+          <p>展開したフォルダーで1行ずつ実行します。AIの利用枠は消費しません。</p>
+          <p>エージェントを使わずに初めて導入する場合は、<a href={installer} target="_blank" rel="noreferrer">公式スクリプト</a>を確認し、次のコマンドでPDD Kitだけを入れます。続けて手順1の「モデル検査の準備」を行います。</p>
+          <CopyText value={installCommand()} />
+          <h3>手元で実行するコマンド</h3>
+          {commands.map((line) => <CopyText value={line} />)}
+          <p>反例が見つかると終了値は1です。<code>COUNTEREXAMPLE</code> なら反例を読み、次へ進んでください。<code>ERROR</code> や <code>UNCHECKED</code> は検査結果として扱いません。</p>
+        </div>
+      </details>
+    </section>
+    <section>
+      <h2><span>3</span>手元の結果を読み解く</h2>
+      <p>1回目と2回目、2回目と3回目を比べてみましょう。どちらで仕様を変え、どちらで判定を直しましたか？</p>
+      <details class="results">
+        <summary>事前の検査記録と見比べる</summary>
+        <div class="inset">
+          <p class="muted">PDD Kit {version} とTLCで取得した記録です。手元の実行結果はこのページには送信されません。</p>
+          <ol>
+            {runs.map((run) => (
+              <li>
+                <div>
+                  <code>{run.file}</code>
+                  <strong class:list={{ alert: run.result === "COUNTEREXAMPLE" }}>{run.result}</strong>
+                </div>
+                <p><b>{run.change}。</b>{run.explanation}</p>
+                {run.trace && <pre>{run.trace}</pre>}
+              </li>
+            ))}
+          </ol>
+          <h3>PRで、どこまで説明できますか？</h3>
+          <p>確認したのは、登録済みの利用者について照合結果が正しいと仮定したモデルです。実際のパスワード照合やログイン実装の正しさは、別に確認する必要があります。</p>
+        </div>
+      </details>
+    </section>
+  </article>
+</Site>
+<script>
+  const agent = document.querySelector<HTMLSelectElement>("#agent")!;
+  agent.disabled = false;
+  function update() {
+    for (const el of document.querySelectorAll<HTMLElement>("[data-for]")) {
+      el.hidden = el.dataset.for !== agent.value;
+    }
+  }
+  agent.addEventListener("change", update);
+  window.addEventListener("pageshow", update);
+  update();
+</script>

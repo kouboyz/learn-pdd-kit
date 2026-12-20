@@ -1,0 +1,44 @@
+---
+import { agents, guide, installCommand, installer, version } from "../data/handsOn";
+import CopyText from "./CopyText.astro";
+---
+
+<details class="install">
+  <summary>初めての方へ　CLIとPDD Kitの導入手順</summary>
+  <div class="inset">
+    <p>
+      macOS・Linux向けです。Node.js 24.20以上、npm、Git、curl、インターネット接続を用意します。
+      導入済みの手順は飛ばせます。
+    </p>
+    {agents.map((agent, index) => (
+      <div data-for={agent.id} hidden={index !== 0} class="steps">
+        <h3>{agent.label} を入れる</h3>
+        {agent.install && <CopyText value={agent.install} />}
+        <a href={agent.guide} target="_blank" rel="noreferrer">{agent.label} の公式ガイド ↗</a>
+        <h3>PDD Kitと連携する</h3>
+        <p>
+          初めて導入するときは、<a href={installer} target="_blank" rel="noreferrer">公式スクリプト</a>の内容を確認してから実行します。
+          選んだCLIのユーザー設定にプラグインが加わります。
+        </p>
+        <CopyText value={installCommand(agent.id)} />
+        <p>すでにPDD Kitをお使いなら、未連携の場合だけこちらを実行します。</p>
+        <CopyText value={`pdd-kit setup --agents ${agent.id}`} />
+        <h3>連携を確かめる</h3>
+        <p>起動中のCLIは再起動します。教材で使用した版は {version} です。{agent.expected}</p>
+        <CopyText value={`pdd-kit --version\n${agent.check}`} />
+      </div>
+    ))}
+    <p><code>pdd-kit</code> が見つからない場合は、次の1行を実行してからもう一度確認します。</p>
+    <CopyText value={'export PATH="$HOME/.local/bin:$PATH"'} />
+
+    <h3>モデル検査の準備</h3>
+    <p>
+      モデル検査に使うTLCと、実行に必要なJavaを用意します。
+      取得時にGitHub認証を求められたら、<a href="https://cli.github.com/" target="_blank" rel="noreferrer">GitHub CLI</a> で
+      <code>gh auth login</code> を実行します。エージェントへのログインとは別の操作です。
+    </p>
+    <CopyText value={"pdd-kit tool tla install\npdd-kit tool tla ready"} />
+    <p><code>ready</code> は動作確認用のモデルを検査します。ログイン判定は次の手順で検査します。</p>
+    <a href={guide} target="_blank" rel="noreferrer">PDD Kit の公式導入ガイド ↗</a>
+  </div>
+</details>
