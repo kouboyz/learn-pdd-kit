@@ -5,21 +5,31 @@ type Intent = keyof typeof answers;
 type Prediction = keyof typeof predictions;
 type RecordKey = keyof typeof checks;
 
-type Records = {
-  step: "records";
+type Session = {
   initialIntent: Intent;
   prediction: Prediction;
+};
+
+type Records = Session & {
+  step: "records";
   mode: "first" | "compare" | "fixed";
   condition: Intent;
 };
+
+type Review = Session & { earlyMerge: boolean };
 
 export type State =
   | { step: "request" }
   | { step: "intent" }
   | { step: "spec" | "predict"; initialIntent: Intent }
-  | Records;
+  | Records
+  | (Session & { step: "review" | "gap" })
+  | (Review & { step: "tests" | "decide" })
+  | (Review & { step: "decision"; decision: "merge" | "hold" });
 
-export type Action = "send" | Intent | "reconsider" | "confirm" | Prediction | "toggle" | "fix";
+export type Action =
+  | "send" | Intent | "reconsider" | "confirm" | Prediction | "toggle" | "fix"
+  | "review" | "earlyMerge" | "ask" | "read" | "merge" | "hold";
 
 export const initialState: State = { step: "request" };
 
@@ -64,6 +74,21 @@ export function advance(state: State, action: Action): State {
     if (action === "fix" && canFix(state)) {
       return { ...state, mode: "fixed" };
     }
+    if (action === "review" && state.mode === "fixed") {
+      return { step: "review", initialIntent: state.initialIntent, prediction: state.prediction };
+    }
+  }
+  if (state.step === "review" && action === "earlyMerge") {
+    return { ...state, step: "gap" };
+  }
+  if ((state.step === "review" || state.step === "gap") && action === "ask") {
+    return { ...state, step: "tests", earlyMerge: state.step === "gap" };
+  }
+  if (state.step === "tests" && action === "read") {
+    return { ...state, step: "decide" };
+  }
+  if (state.step === "decide" && (action === "merge" || action === "hold")) {
+    return { ...state, step: "decision", decision: action };
   }
   return state;
 }

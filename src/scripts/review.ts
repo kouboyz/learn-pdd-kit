@@ -13,6 +13,7 @@ function render(next: State) {
   document.getElementById(state.step)!.hidden = true;
   document.querySelectorAll("main details[open]").forEach((detail) => detail.removeAttribute("open"));
   show("intent", "initialIntent" in next ? next.initialIntent : "");
+  show("decision", next.step === "decision" ? next.decision : "");
   show("record", ...visibleRecords(next));
   if (next.step === "records") {
     show("mode", next.mode);

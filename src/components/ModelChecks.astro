@@ -85,6 +85,9 @@ import ReviewStep from "./ReviewStep.astro";
     <p data-mode="compare fixed" hidden>{checking.comparison}</p>
     <p data-mode="compare" hidden>{checking.goal}</p>
     <p data-mode="fixed" hidden>{checking.fix}</p>
+    <div data-mode="fixed" hidden>
+      <ReviewButton action="review">模擬PRに戻る</ReviewButton>
+    </div>
     <div data-mode="first compare" hidden>
       <div data-toggle="add" hidden>
         <ReviewButton action="toggle">「正しければ許可」を加えて比較</ReviewButton>
