@@ -1,0 +1,56 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+}
+
+const logo = `${import.meta.env.BASE_URL}book.svg`;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="テストに合格したログイン機能の模擬PRをレビューしながら、GitHub NextのPDD Kitを学ぶ非公式の日本語教材です。"
+    />
+    <link rel="icon" href={logo} type="image/svg+xml" />
+    <title>Learn PDD Kit | {Astro.props.title}</title>
+  </head>
+  <body class="bg-white text-ink">
+    <header class="border-b border-line bg-subtle">
+      <div class="page-width flex min-h-16 flex-wrap items-center justify-between gap-x-4 max-[28rem]:pt-2.5">
+        <div class="flex items-center gap-2 text-lg font-semibold tracking-tight sm:gap-2.5 sm:text-xl">
+          <img src={logo} alt="" width="32" height="32" class="size-7 sm:size-8" />
+          Learn PDD&nbsp;Kit
+        </div>
+        <nav aria-label="公式情報" class="flex flex-wrap gap-x-5 text-[13px] font-medium max-[28rem]:w-full sm:gap-x-6 sm:text-sm">
+          <a
+            class="inline-flex min-h-11 items-center hover:text-accent hover:underline"
+            href="https://github.com/githubnext/pdd-kit"
+          >
+            PDD&nbsp;Kitとは
+          </a>
+          <a
+            class="inline-flex min-h-11 items-center gap-1.5 hover:text-accent hover:underline"
+            href="https://githubnext.com/projects/pdd-kit/"
+          >
+            GitHub Nextの解説
+            <svg class="size-4 text-muted" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 4h6v6M20 4 10 14m9-1v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+            </svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main class="page-width">
+      <slot />
+    </main>
+    <footer class="page-width mt-6 border-t border-line py-6 text-center text-[13px] leading-6 text-muted sm:mt-10">
+      <span class="inline-block">Learn PDD&nbsp;Kitは、GitHub NextのPDD&nbsp;Kitを</span><span class="inline-block">学ぶための非公式の日本語学習コンテンツです。</span>
+    </footer>
+  </body>
+</html>
