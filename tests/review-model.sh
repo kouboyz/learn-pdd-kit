@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 unit=src/lib/Review.model
-lab=$(mktemp -d "${TMPDIR:-/tmp}/review-model.XXXXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/review-model.XXXXXXXX")
+lab=${PDD_REPORT_DIR:-$work}
+mkdir -p "$lab"
 echo "Reports: $lab"
 
 for name in MCReview ReviewSpots; do
-  pdd-kit tool tla tlc "$unit/$name.tla" | tee "$lab/$name.log"
+  pdd-kit tool tla tlc "$unit/$name.tla" 2>&1 | tee "$lab/$name.log"
+  grep -q '^PASS: TLC explored all ' "$lab/$name.log"
+  grep -q ', 0 states left on queue' "$lab/$name.log"
 done
-node "$unit/negative.mjs" | tee "$lab/negative.log"
+node "$unit/negative.mjs" 2>&1 | tee "$lab/negative.log"
 
 pdd-kit tool tla differential "$unit/crosscheck" --seed phase4a --cases 100 --out "$lab/diff.json"
 # differential can exit zero with disagreements. Require a complete, clean replay.
@@ -24,12 +28,12 @@ JS
 
 if [[ ${1:-} != --quality ]]; then exit 0; fi
 
-pdd-kit tool tla mutate --kind spec --max 200 --jobs 3 --work "$lab/spec-work" --out "$lab/spec.json" \
+pdd-kit tool tla mutate --kind spec --max 200 --jobs 3 --work "$work/spec-work" --out "$lab/spec.json" \
   --input "$unit/Review.tla" --input "$unit/ReviewClients.tla" \
   --input "$unit/ReviewSpots.tla" --input "$unit/ReviewSpots.cfg" \
   --input "$unit/MCReview.tla" --input "$unit/MCReview.cfg" "$unit/ReviewSpec.tla"
 
-pdd-kit tool tla mutate --kind model --max 200 --jobs 3 --work "$lab/model-work" --out "$lab/model.json" \
+pdd-kit tool tla mutate --kind model --max 200 --jobs 3 --work "$work/model-work" --out "$lab/model.json" \
   --check 'node src/lib/Review.model/crosscheck/replay.mjs' \
   --input src/lib/review.ts --input "$unit/crosscheck/manifest.json" \
   --input "$unit/crosscheck/coverage.mjs" \
