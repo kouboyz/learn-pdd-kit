@@ -69,7 +69,7 @@ flowchart TD
 
 ## 手元で再現する
 
-検証環境は macOS 27.0.1 arm64、Node.js 24.21.0、npm 11.19.0、GitHub CLI 2.102.0、Codex CLI 0.162.1。[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) が導入した tla2tools.jar 1.7.4、TLC 2.19、Temurin 21.0.13.1+2 を使いました。ハンズオンで使う 0.0.12 は変更していません。
+検証環境は macOS 27.0.1 arm64、Node.js 24.21.0、npm 11.19.0、GitHub CLI 2.102.0、Codex CLI 0.162.1。[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) が導入した tla2tools.jar 1.7.4、TLC 2.19、Temurin 21.0.13.1+2 を使いました。
 
 ### 初回の導入
 
@@ -109,7 +109,7 @@ pdd-kit tool plan check plans/lib/review/advance.md plans/lib/review/visible_rec
 npm run test:model -- --quality
 ```
 
-[実行スクリプト](../../tests/review-model.sh)は [`tla` スキル](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/tla/SKILL.md)の配置規約に合わせ、通常の2設定、故障注入と期待結果の反転、再生、全変異候補、品質評価の順で検査します。`--quality` を外すと最後の自動変異と品質評価を省けます。冒頭の `Reports` に出る一時フォルダーにログと JSON を残します。通常のサイトビルドや配布物に検査ツールは含みません。
+[実行スクリプト](../../tests/review-model.sh)は最初に[ハンズオンの3つの設定](../examples/login/README.md)で教材の検査結果を再現し、`login.log` に記録します。その後、[`tla` スキル](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/tla/SKILL.md)の配置規約に合わせ、通常の2設定、故障注入と期待結果の反転、再生、全変異候補、品質評価の順で検査します。`--quality` を外すと最後の自動変異と品質評価を省けます。冒頭の `Reports` に出る一時フォルダーにログと JSON を残します。通常のサイトビルドや配布物に検査ツールは含みません。
 
 最初の2設定だけを個別に確かめるには、次を実行します。
 

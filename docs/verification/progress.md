@@ -70,7 +70,7 @@
 
 ## 再現手順
 
-[開発用ツールの初回導入](review.md#初回の導入)に従い、[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) と TLA+ ツールを用意します。macOS の arm64 環境、Node.js 24.21.0、npm 11.19.0、TLC 2.19、tla2tools.jar 1.7.4、Temurin 21.0.13.1+2、Playwright 1.66.1 で実行しました。教材の 0.0.12 は維持します。
+[開発用ツールの初回導入](review.md#初回の導入)に従い、[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) と TLA+ ツールを用意します。macOS の arm64 環境、Node.js 24.21.0、npm 11.19.0、TLC 2.19、tla2tools.jar 1.7.4、Temurin 21.0.13.1+2、Playwright 1.66.1 で実行しました。
 
 リポジトリのルートで、相対シンボリックリンクが有効な状態で実行します。TLC には Java のローカル待受が必要です。
 

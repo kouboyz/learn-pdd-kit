@@ -16,13 +16,13 @@
 
 ## 手元で実行する
 
-macOS で Node.js 24.20 以上、npm、GitHub CLI（`gh`、github.com にログイン済み）、ネット接続を用意します。下のブロックをリポジトリのルートで実行します。括弧内だけ環境を切り替え、作業用のコピーに対して実行します。端末から再現するだけならエージェント連携は不要です。
+macOS または Linux で Node.js 24.20 以上、npm、GitHub CLI（`gh`、github.com にログイン済み）、ネット接続を用意します。下のブロックをリポジトリのルートで実行します。括弧内だけ環境を切り替え、作業用のコピーに対して実行します。端末から再現するだけならエージェント連携は不要です。
 
 ~~~bash
 (
   set -eu
   gh_dir="${GH_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/gh}"
-  lab=$(mktemp -d /private/tmp/learn-pdd-model.XXXXXXXX)
+  lab=$(mktemp -d "${TMPDIR:-/tmp}/learn-pdd-model.XXXXXXXX")
   echo "$lab"
   mkdir -p "$lab/home" "$lab/model"
   cp docs/examples/login/Login.tla docs/examples/login/*.cfg "$lab/model/"
@@ -32,8 +32,8 @@ macOS で Node.js 24.20 以上、npm、GitHub CLI（`gh`、github.com にログ�
   export XDG_DATA_HOME="$HOME/.local/share" XDG_STATE_HOME="$HOME/.local/state"
   export PATH="$HOME/.local/bin:$PATH" PDD_KIT_TOOLS_HOME="$HOME/.pdd-kit/tools"
   export PDD_KIT_NO_UPDATE_CHECK=1
-  curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/0.0.12/scripts/install.sh -o install.sh
-  bash install.sh --version 0.0.12 --minimal
+  curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/0.0.13/scripts/install.sh -o install.sh
+  bash install.sh --version 0.0.13 --minimal
   pdd-kit --version
   cd model
   GH_CONFIG_DIR="$gh_dir" pdd-kit tool tla install
@@ -42,7 +42,7 @@ macOS で Node.js 24.20 以上、npm、GitHub CLI（`gh`、github.com にログ�
   for cfg in 01-weak.cfg 02-strong.cfg 03-fixed.cfg; do
     echo "$cfg"
     code=0
-    /usr/bin/time -p pdd-kit tool tla tlc --config "$cfg" Login.tla || code=$?
+    pdd-kit tool tla tlc --config "$cfg" Login.tla || code=$?
     echo "pdd-kit exit=$code"
   done
   shasum -a 256 -c ../files.sha256
@@ -57,15 +57,15 @@ Codex に依頼するときは、一時フォルダーの `model` を開き、�
 
 ## 実行記録と読み方
 
-2026年12月20日、macOS 27.0.1 arm64、Node.js 26.11.1、npm 11.20.0、gh 2.102.0、PDD Kit 0.0.12 を使用。TLA+ ツールは `tla2tools.jar` 1.7.4（TLC2 2.19、rev 5a47802）、Java は Temurin 21.0.13.1+2 です。CLI 導入後の `tla install` は12.94秒、`tla ready` は1.41秒でいずれも終了0。後者は同梱の動作確認用モデルを検査します。
+2026年12月21日（日本時間）、[GitHub Actions](https://github.com/kouboyz/learn-pdd-kit/actions/runs/50690732650) で PDD Kit 0.0.13 を使い、3つの設定を順に検査しました。環境は Ubuntu 24.04、Node.js 24.21.0、[TLA+ ツールと Java](../../../.github/scripts/install-pdd.sh) です。
 
-| 回 | PDD Kit の判定 | PDD Kit の終了コード | TLC 自体の終了コード | 実時間 |
-| --- | --- | --- | --- | --- |
-| 1 | `PASS` | 0 | 0 | 0.91秒 |
-| 2 | `COUNTEREXAMPLE` | 1 | 12 | 0.90秒 |
-| 3 | `PASS` | 0 | 0 | 0.92秒 |
+| 設定 | PDD Kit の判定 | 終了コード |
+| --- | --- | ---: |
+| 01 | `PASS` | 0 |
+| 02 | `COUNTEREXAMPLE` | 1 |
+| 03 | `PASS` | 0 |
 
-各回の先頭出力を順に抜粋しました。表の実時間はツール導入後に `/usr/bin/time -p` で測った各1回の `real` です。別の空の一時フォルダーでも Node.js 24.21.0、npm 11.19.0 で上の手順を導入から通し、同じ判定と反例を確認しました（順に0.97秒、1.00秒、1.00秒）。どちらの実行でも4ファイルの SHA-256 は検査前後で一致しました。
+[自動テスト](../../../tests/login-model.mjs)では、教材の記録と判定が一致するかを確認します。02 では TLC の終了コードが 12 で、違反した条件が `AllowMatch` であることと、反例の入出力も確認します。以下は CI の成果物 `pdd-Review-1` に含まれる `login.log` からの抜粋です。
 
 ~~~text
 PASS: TLC explored all 2 distinct reachable states (4 generated, depth 1) and found no violation. This holds for the configuration's constants and constraints only.
@@ -80,7 +80,7 @@ PASS: TLC explored all 2 distinct reachable states (4 generated, depth 1) and fo
 
 ## 反例と環境エラーを区別する
 
-- 一時 HOME だけでは公式ツールの取得時に `gh isn't signed in` が出ました。上の手順では取得時に既存の GitHub CLI の設定場所を指定します。認証情報を一時フォルダーにコピーする必要はありません。
-- Java の待受が禁止された環境では、3回とも `ERROR`、`java.net.SocketException: Operation not permitted`、PDD Kit 終了1（TLC は255）でした。同じ一時フォルダーで Java のローカル待受を許可した実行が上の記録です。`ERROR` や探索未完了の `UNCHECKED` も終了1になり得るので、必ず判定語と反例の中身を確かめます。
+- 検査ツールの取得時に `gh isn't signed in` と表示されたら、GitHub CLI のサインイン状態を確認します。上の手順では `GH_CONFIG_DIR` に既存の設定場所を指定しています。
+- `ERROR` や探索未完了の `UNCHECKED` でも PDD Kit の終了コードは 1 になり得ます。反例が見つかったかどうかは、出力の先頭にある判定語と反例の内容で判断します。
 
-導入は [0.0.12 のリリース手順](https://github.com/githubnext/pdd-kit/releases/tag/0.0.12)、判定の意味は [同版のバックエンド資料](https://github.com/githubnext/pdd-kit/blob/0.0.12/docs/agent-guides/backends.md) と `pdd-kit tool tla tlc --help` に照らして確認しました。
+[導入手順](https://github.com/githubnext/pdd-kit/blob/0.0.13/docs/getting-started/installation.md) · [TLC の判定の意味](https://github.com/githubnext/pdd-kit/blob/0.0.13/docs/agent-guides/backends.md)

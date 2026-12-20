@@ -15,7 +15,7 @@ npm run test:browser
 
 ## アプリのモデル検査
 
-[開発用の PDD Kit 0.0.13 と TLA+ ツール](verification/review.md#初回の導入)を使用。ハンズオンは 0.0.12。詳細検証には各コマンドの末尾に `-- --quality` を追加。
+ハンズオンと CI では同じ [PDD Kit 0.0.13 と TLA+ ツール](verification/review.md#初回の導入)を使用。`test:model` は[教材の3つの検査](../tests/login-model.mjs)も再実行します。詳細検証には各コマンドの末尾に `-- --quality` を追加。
 
 | 対象 | 検査 | 計画・根拠 |
 | --- | --- | --- |
@@ -31,3 +31,4 @@ npm run test:browser
 - Pages の配信元は GitHub Actions。`github-pages` 環境は `main` のみ許可し、リポジトリ変数 `PAGES_ENABLED=true` で公開を有効化。
 - `main` への push でサイトと両モデルの検証が成功し、対象コミットが最新なら、検証済みの `dist/` をそのまま公開。
 - 手動実行は両モデルの詳細検証のみ。PR と手動実行では公開しない。
+- 初回公開後、README のクイックスタートと各節から模擬 PR（`/learn-pdd-kit/`）、ハンズオン（`hands-on/`）、依頼文（`hands-on/#own-pr`）にリンクする。

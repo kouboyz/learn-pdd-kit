@@ -4,7 +4,8 @@ import "../styles/hands-on.css";
 import Site from "../layouts/Site.astro";
 import CopyText from "../components/CopyText.astro";
 import HandsOnSetup from "../components/HandsOnSetup.astro";
-import { agents, checkCommand, model, prompt, prPrompt, runs, version } from "../data/handsOn";
+import { agents, checkCommand, model, prompt, prPrompt, runs } from "../data/handsOn";
+import { version } from "../data/pddKit";
 import { pullRequest as pr } from "../data/pullRequest";
 
 const files = [model, ...runs.map(({ file }) => file)];

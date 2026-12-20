@@ -6,13 +6,15 @@
 
 ## どこまで実行したか
 
-- **計画**　Codex サブエージェントが [PDD Kit 0.0.12 の Codex 用スキル](https://github.com/githubnext/pdd-kit/tree/0.0.12/apps/codex/.plugin-root/skills) を読み、CLI を実行しました。学習者役も Codex です。`pdd-plan` と `pdd-prove` はエージェント向けの手順です。新規セッションでの自動起動は試していません。[プラグインの登録確認](../codex.md)は別の実験です。
+2026年12月20日に PDD Kit 0.0.12 で行った実験です。下の手順では 0.0.13 を使います。
+
+- **計画**　Codex サブエージェントが [Codex 用スキル](https://github.com/githubnext/pdd-kit/tree/0.0.12/apps/codex/.plugin-root/skills) を読み、CLI を実行しました。学習者役も Codex です。`pdd-plan` と `pdd-prove` はエージェント向けの手順です。新規セッションでの自動起動は試していません。[プラグインの登録確認](../codex.md)は別の実験です。
 - **計画の承認前で停止**　`pdd-kit tool progress record canLogin` で `plan.intent` → `plan.backend --backend lemmascript` → `plan.spec` → `plan.check` を記録しました。実装前は `//@ extern` で関数を仮置きし、仕様から2つの具体例を導く Lean の証明をビルドできました。計画内のローカルリンク4件は `plan check` に拒否されました。後で完成版のコミットにリンクした[教材用ドラフト](sample/plans/canLogin.md)が書式検査に合格しました。下の追試はこの版です。
-- **単体での実装と証明**　[公式手順](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/skills/core/pdd-kit-manual/SKILL.md#choose-the-path)が示す小さな純粋関数の直接検証（inline）を別の作業場で実施。`//@ extern` を外し、実装・証明・意図的な変更・修正まで試しました。正式な [計画レビュー](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/skills/core/pdd-plan/SKILL.md#5-get-independent-review) に必要な、作者と異なる2系統のモデルを使えなかったため、[pdd-prove](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/skills/core/pdd-prove/SKILL.md) の開始条件を満たしていません。`ready to prove`、`approved`、`proved` は記録していません。
+- **単体での実装と証明**　[公式手順](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-kit-manual/SKILL.md#choose-the-path)が示す小さな純粋関数の直接検証（inline）を別の作業場で実施。`//@ extern` を外し、実装・証明・意図的な変更・修正まで試しました。正式な [計画レビュー](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-plan/SKILL.md#5-get-independent-review) に必要な、作者と異なる2系統のモデルを使えなかったため、[pdd-prove](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-prove/SKILL.md) の開始条件を満たしていません。`ready to prove`、`approved`、`proved` は記録していません。
 
 ## 手元で追試する
 
-検証日は2026年12月20日。macOS 27.0.1 arm64、Node.js 26.11.1、npm 11.20.0、GitHub CLI 2.102.0、PDD Kit 0.0.12、LemmaScript 0.6.19、Lean 4.34.0 を使いました。[公式の導入条件](https://github.com/githubnext/pdd-kit/blob/0.0.12/docs/getting-started/installation.md)では Node.js 24.20 以上。別の一時 HOME で Node.js 24.21.0、npm 11.19.0 でも検証器の取得から追試し、同じ成功・失敗・成功を確認しました。以下は macOS 用です。
+macOS 用の手順です。[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/blob/0.0.13/docs/getting-started/installation.md) には Node.js 24.20 以上が必要です。
 
 Git、curl、npm、ネット接続と、今回の環境では GitHub にサインイン済みの `gh` が必要でした。先に `gh auth status` で確認します。既存の GitHub CLI 設定は検証器の導入時だけ参照します。依存物は一時領域に取得し、既存アプリの設定やパッケージは変えません。
 
@@ -33,8 +35,8 @@ export XDG_DATA_HOME="$HOME/.local/share" XDG_STATE_HOME="$HOME/.local/state"
 export ELAN_HOME="$HOME/.elan" PATH="$HOME/.local/bin:$PATH"
 mkdir -p "$HOME" "$TMPDIR" "$lab/project"
 cd "$lab"
-curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/0.0.12/scripts/install.sh -o install.sh
-bash install.sh --version 0.0.12 --minimal
+curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/0.0.13/scripts/install.sh -o install.sh
+bash install.sh --version 0.0.13 --minimal
 pdd-kit --version
 cp -R "$sample"/. project/
 cd project
@@ -114,6 +116,8 @@ pdd-kit tool lemmascript spec-quality --unit canLogin --phase prove \
 
 ## 実測結果の読み方
 
+PDD Kit 0.0.12、macOS 27.0.1 arm64、Node.js 26.11.1、npm 11.20.0、GitHub CLI 2.102.0、LemmaScript 0.6.19、Lean 4.34.0 での記録です。別の一時 HOME で Node.js 24.21.0、npm 11.19.0 でも検証器の取得から追試し、同じ成功・失敗・成功を確認しました。
+
 各段階での1回分。`/usr/bin/time -p` の実時間を秒で示します。`trust` は初回と修正後が `ready` の直後、バグ時は事前ビルドなしです。ツールの初回取得 `pdd-kit tool lemmascript install` は112.63秒、`~/.pdd-kit/tools` は約4.1 GiB でした。CLI 自体の導入時間は含みません。
 
 | 段階 | `trust` の終了値・実時間 | `node --test` の終了値・実時間 | 実際のテスト結果 |
@@ -151,4 +155,4 @@ but is expected to have type
 - 未導入の状態で既存ファイルに `tool backend` を使うと、自動取得が始まり、一時 HOME では `gh isn't signed in to github.com here` で終了1でした。先に `GH_CONFIG_DIR` を指定して `tool lemmascript install` を実行します。
 - `matches` がそのまま Lean に出力され、最小例で `unexpected token 'matches'; expected '_' or identifier` を確認しました。`passwordMatches` に名前を変え、判定の意味を維持しています。
 - 計画時は `mutate --kind spec` が等号を不等号にした変更を1件生成し、具体例が検出しました。`spec-quality --phase plan` は `1 of 1 killed` で終了0。一方、実装の `return passwordMatches;` では `mutate --kind code` が `0 mutants of 0 sites` と出力し、`spec-quality --phase prove` は `SPEC QUALITY FAIL` で終了1でした。手で全員拒否を試した事実と、自動検査の成否を分けて評価します。
-- 形式検証には [LemmaScript の手順](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/skills/core/lemmascript-typescript/SKILL.md)に従い、Lean の証明ファイルと Lake の設定が必要でした。TypeScript の経験を生かせる一方、ビルドエラーと反例の区別に補足が必要です。
+- 形式検証には [LemmaScript の手順](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/lemmascript-typescript/SKILL.md)に従い、Lean の証明ファイルと Lake の設定が必要でした。TypeScript の経験を生かせる一方、ビルドエラーと反例の区別に補足が必要です。

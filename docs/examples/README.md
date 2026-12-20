@@ -11,11 +11,11 @@
 | TypeScript から生成した定義に対する Lean の証明を読む | [TypeScript と LemmaScript](typescript/README.md) |
 | 既存の設定を変えずにプラグインの登録を確認する | [Codex への導入](codex.md) |
 
-各手順は独立しています。対話から始める場合は言語別の依頼文を空の作業場所で使います。実行結果を追試する場合は完成したサンプルを一時フォルダーにコピーします。既存アプリの起動や変更は不要です。
+どの手順も [PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) を使い、個別に試せます。対話から始める場合は言語別の依頼文を空の作業場所で使います。実行結果を追試する場合は完成したサンプルを一時フォルダーにコピーします。既存アプリの起動や変更は不要です。
 
 ## 実際に何が分かったか
 
-2026年12月20日、macOS 27.0.1（Apple Silicon）で [ハンズオンと同じ PDD Kit 0.0.12](https://github.com/githubnext/pdd-kit/releases/tag/0.0.12) を使いました。登録済みの利用者に限り、外部サービスは正常で、パスワードの照合結果は正しいと仮定します。対象は真偽値を受け取って許可・拒否を返す判定だけです。
+以下の Rust と TypeScript の実験記録は2026年12月20日に macOS 27.0.1（Apple Silicon）で PDD Kit 0.0.12 を使ったときのものです。[ハンズオンのモデル検査](login/README.md#実行記録と読み方)は 0.0.13 で再実行しました。登録済みの利用者に限り、外部サービスは正常で、パスワードの照合結果は正しいと仮定します。対象は真偽値を受け取って許可・拒否を返す判定だけです。
 
 **Rust と TypeScript の両方で同じバグを検出し、修正後に再び証明できました。** 先に「違えば拒否」「正しければ許可」を合意し、実装だけを「全員を拒否」に変えました。表の数値は PDD Kit の `trust` コマンドの終了コードです。
 
@@ -46,11 +46,11 @@ TypeScript に慣れた人には、普段の関数にコメントで条件を添
 
 ## 公式資料と今回の検証範囲
 
-[GitHub Next のプロジェクト紹介](https://githubnext.com/projects/pdd-kit/) は、意図と前提を人がレビューし、仕様に沿った実装を証明とテストで確かめる研究試作として PDD Kit を説明しています。[公式リポジトリ](https://github.com/githubnext/pdd-kit) と [0.0.12 のガイド](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/skills/core/pdd-kit-manual/SKILL.md) では、単純な純粋関数の性質を直接調べる場合と、新規開発で計画を立てる場合を分けています。新規の依頼では対象言語も伝えます。指定も既存コードもなければ既定は Lean です。
+[GitHub Next のプロジェクト紹介](https://githubnext.com/projects/pdd-kit/) は、意図と前提を人がレビューし、仕様に沿った実装を証明とテストで確かめる研究試作として PDD Kit を説明しています。[公式リポジトリ](https://github.com/githubnext/pdd-kit) と [0.0.13 のガイド](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-kit-manual/SKILL.md) では、単純な純粋関数の性質を直接調べる場合と、新規開発で計画を立てる場合を分けています。新規の依頼では対象言語も伝えます。指定も既存コードもなければ既定は Lean です。
 
 - **実際に行ったこと**　学習者役の Codex と、公式のスキル文書を読んだ実行担当の Codex サブエージェントが依頼、意図確認、判断、修正のやり取りを行いました。各記録の判断は学習者が考える箇所を示しています。実在の学習者による回答ではありません。計画の草案と、実装に対する検証器の実行結果を区別しました。
 - **別に確かめたこと**　空の環境で Codex プラグインと MCP の登録、スキル本文の一致を確認しました。記録した対話はプラグイン導入後の新規 CLI セッションで自動的に進んだものではありません。
-- **完了していない工程**　この環境では、異なるモデル系統の2者による[計画のレビュー](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/skills/core/pdd-plan/SKILL.md)を満たせず、両計画は `draft` のままです。`ready to prove` に至らず、[正式な証明手順](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/skills/core/pdd-prove/SKILL.md)は開始条件の確認までで止めました。2者による反証の試行、進捗の `proved` 記録、CI への組み込みは未実施です。上の表は個別に実行した検証器の結果です。TypeScript では手動で入れたバグを検出できても、実装の自動変異候補がなく `spec-quality --phase prove` を通過できませんでした。
+- **完了していない工程**　この環境では、異なるモデル系統の2者による[計画のレビュー](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-plan/SKILL.md)を満たせず、両計画は `draft` のままです。`ready to prove` に至らず、[正式な証明手順](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-prove/SKILL.md)は開始条件の確認までで止めました。2者による反証の試行、進捗の `proved` 記録、CI への組み込みは未実施です。上の表は個別に実行した検証器の結果です。TypeScript では手動で入れたバグを検出できても、実装の自動変異候補がなく `spec-quality --phase prove` を通過できませんでした。
 
 ## 実装の検証まで試すときの確認事項
 
