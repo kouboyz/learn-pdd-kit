@@ -1,5 +1,6 @@
 ---
 import ReviewStep from "../components/ReviewStep.astro";
+import Specification from "../components/Specification.astro";
 import { answers, intentQuestion, originalRequest, request } from "../data/exercise";
 import { pullRequest as pr } from "../data/pullRequest";
 import Site from "../layouts/Site.astro";
@@ -49,19 +50,12 @@ import Site from "../layouts/Site.astro";
           ))}
         </div>
       </div>
-      <details class="border-t border-line text-sm leading-6">
+      <details class="border-t border-line text-sm leading-6 open:[&>summary]:mb-2">
         <summary class="min-h-11 cursor-pointer py-3 font-medium text-accent">pdd-plan とは？</summary>
         エージェントがあなたの意図を確かめ、何を検証するかを一緒に決める工程です。ここではそのやりとりを体験します。
       </details>
     </ReviewStep>
-    <ReviewStep step="answer" title="あなたが選んだ条件">
-      {Object.entries(answers).map(([intent, { label, meaning }]) => (
-        <div data-intent={intent} hidden class="rounded-lg border border-line">
-          <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-3 font-semibold sm:px-5">{label}</h2>
-          <p class="p-4 leading-7 sm:px-5">{meaning}</p>
-        </div>
-      ))}
-    </ReviewStep>
+    <Specification />
   </div>
 </Site>
 
@@ -74,11 +68,10 @@ import Site from "../layouts/Site.astro";
     const next = advance(state, action);
     if (next === state) return;
     document.getElementById(state.step)!.hidden = true;
-    if (next.step === "answer") {
-      document.querySelectorAll<HTMLElement>("[data-intent]").forEach((part) => {
-        part.hidden = part.dataset.intent !== next.initialIntent;
-      });
-    }
+    document.querySelectorAll("main details[open]").forEach((detail) => detail.removeAttribute("open"));
+    document.querySelectorAll<HTMLElement>("[data-intent]").forEach((part) => {
+      part.hidden = next.step !== "spec" || part.dataset.intent !== next.initialIntent;
+    });
     state = next;
     const section = document.getElementById(state.step)!;
     section.hidden = false;
@@ -86,7 +79,7 @@ import Site from "../layouts/Site.astro";
     window.scrollTo(0, 0);
   }
 
-  for (const action of ["send", "required", "unspecified"] as const) {
+  for (const action of ["send", "required", "unspecified", "reconsider"] as const) {
     document.getElementById(action)?.addEventListener("click", () => act(action));
   }
 </script>
