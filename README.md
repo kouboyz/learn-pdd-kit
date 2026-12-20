@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kouboyz/learn-pdd-kit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/kouboyz/learn-pdd-kit/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="#この教材で体験できること"><img alt="ハンズオン用 PDD Kit 0.0.12" src="https://img.shields.io/badge/PDD_Kit-Hands--on_0.0.12-0969da"></a>
+  <a href="#learn-pdd-kit-自体の検証"><img alt="CI 用 PDD Kit 0.0.13" src="https://img.shields.io/badge/PDD_Kit-CI_0.0.13-8250df"></a>
 </p>
 
 <p align="center">
@@ -36,10 +37,12 @@ npm run dev
 
 ローカルで開く　[模擬 PR](http://localhost:4321/learn-pdd-kit/) · [ハンズオン](http://localhost:4321/learn-pdd-kit/hands-on/)
 
-## 演習とハンズオン
+## この教材で体験できること
 
-- **ブラウザでレビュー**　仕様を決め、検査結果を予想し、マージか保留かを判断します。対話とテストは模擬体験で、モデル検査は事前の記録です。進捗はブラウザに保存されます。
-- **PC でハンズオン**　同じログイン判定を PDD Kit 0.0.12 で検査します。macOS・Linux で GitHub Copilot CLI、Codex CLI、Claude Code を使えます。AI を使わずにコマンドだけでも試せます。
+1. **ブラウザで模擬 PR をレビューする**　エージェントとの模擬対話でログインの条件を決めます。自分の予想と事前のモデル検査記録を比べ、模擬テストの結果も踏まえて、マージか保留かを判断します。
+2. **自分の PC で検査を再現する**　振り返り画面からハンズオンに進み、`login-model.zip` をダウンロードします。記録の取得時と同じ **PDD Kit 0.0.12** で、ログイン判定のモデルを3通りの設定で検査します。
+
+ハンズオンは macOS・Linux 向けです。GitHub Copilot CLI、Codex CLI、Claude Code を使う方法と、AI を使わずコマンドで進める方法を選べます。
 
 <details>
 <summary>検査例を開く（演習の結果を含みます）</summary>
@@ -57,11 +60,29 @@ npm run dev
 
 </details>
 
-## アプリ開発での活用例
+## 自分の PR に応用する
 
-「両方の仕様を比較するまで修正に進めない」という演習のルールを、[検証計画](plans/lib/review/can_fix.md)・[設計の根拠](research/lib/review/can_fix.md)・[TLA+ の仕様](src/lib/Review.model/ReviewSpec.tla)からたどれます。
+ハンズオンの最後にある[「自分のPRで試してみよう」](http://localhost:4321/learn-pdd-kit/hands-on/#own-pr)から依頼文をコピーします。自分のリポジトリで、PR 番号かブランチ名を添えて、PDD Kit と連携したエージェントに検証計画を依頼します。
 
-CI では PDD Kit 0.0.13 で[演習の遷移](docs/verification/review.md)と[進捗の保存・復元](docs/verification/progress.md)のモデルを検査し、同じ操作列を TypeScript で再生して照合します。実装全体の形式証明は行っていません。計画は `draft` です。
+返ってきた計画を読むときの問いは二つです。
+
+- 守るべき条件と、正しいと仮定した処理を区別できているか？
+- 見逃したくない不具合があったら、この検査で気づけるか？
+
+## Learn PDD Kit 自体の検証
+
+<a href="https://github.com/kouboyz/learn-pdd-kit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/kouboyz/learn-pdd-kit/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+
+このリポジトリの CI では **PDD Kit 0.0.13** を使い、教材アプリの動作を検証しています。
+
+| 検証対象 | 守りたいルール |
+| --- | --- |
+| [演習の進み方](docs/verification/review.md) | 両方の仕様を比較するまで修正に進めない |
+| [進捗の保存と復習](docs/verification/progress.md) | 再開しても比較した事実が残り、復習で元の回答が変わらない |
+
+演習のルールは[検証計画](plans/lib/review/can_fix.md)・[設計の根拠](research/lib/review/can_fix.md)・[TLA+ の仕様](src/lib/Review.model/ReviewSpec.tla)からたどれます。計画は `draft` です。
+
+CI の対象は有限モデルの検査と、同じ操作列を TypeScript で再生する照合テストです。実装全体の形式証明は行っていません。
 
 ## フィードバックと開発
 
