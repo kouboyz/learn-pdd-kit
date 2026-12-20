@@ -1,3 +1,5 @@
+export const predictionContext = "利用者が困る動作を今の仕様で見つけられるか試すため、この教材ではわざと全員を拒否する判定を用意しました。";
+
 export const predictions = {
   pass: "条件を満たす",
   violation: "条件に違反する",

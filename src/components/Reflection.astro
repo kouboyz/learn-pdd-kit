@@ -69,7 +69,7 @@ import ReviewStep from "./ReviewStep.astro";
     </details>
     <p class="text-sm text-muted">これは模擬PRです。GitHubへの投稿やマージは行いません。</p>
   </div>
-  <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+  <div slot="finish" class="flex flex-wrap items-center gap-x-6 gap-y-2">
     <ReviewButton action="restart">最初からやり直す</ReviewButton>
     <a class="inline-flex min-h-11 items-center font-medium text-accent hover:underline" href={import.meta.env.BASE_URL}>トップに戻る</a>
   </div>

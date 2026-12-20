@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { predictionContext } from "../src/data/checks.ts";
+import { guidance, stages } from "../src/data/guidance.ts";
+import { advance, initialState } from "../src/lib/review.ts";
+
+test("each screen has a request example and a versioned official reference", () => {
+  for (const [step, { prompt, explanation, source }] of Object.entries(guidance)) {
+    assert.ok(prompt.trim() && explanation.trim(), step);
+    assert.match(source, /^https:\/\/github\.com\/githubnext\/pdd-kit\/blob\/0\.0\.12\/[\w/-]+\.md#[\w-]+$/, step);
+  }
+});
+
+test("the exercise explains the deliberately flawed decision without disclosing results", () => {
+  assert.match(predictionContext, /困る動作.*仕様.*教材.*わざと全員を拒否/);
+  for (const step of ["request", "intent", "spec", "predict"]) {
+    const { prompt, explanation } = guidance[step];
+    const text = prompt + explanation + (step === "predict" ? predictionContext : "");
+    assert.doesNotMatch(text, /PASS|COUNTEREXAMPLE|反例|matches|allowed|条件を満たす|条件に違反/);
+    if (step !== "predict") assert.doesNotMatch(text, /全員/);
+  }
+});
+
+test("progress follows the active screen through comparison, early merge and retries", () => {
+  assert.deepEqual(stages, ["依頼", "意図", "仕様", "モデル検査", "PR判断", "振り返り"]);
+  let state = initialState;
+  const position = () => stages.indexOf(guidance[state.step].stage) + 1;
+  const move = (action, expected) => {
+    const next = advance(state, action);
+    assert.notEqual(next, state, action);
+    state = next;
+    assert.equal(position(), expected, action);
+  };
+
+  assert.equal(position(), 1);
+  move("send", 2);
+  move("required", 3);
+  move("confirm", 4);
+  move("pass", 4);
+  move("reconsider", 2);
+  move("unspecified", 3);
+  move("confirm", 4);
+  move("violation", 4);
+  move("toggle", 4);
+  move("fix", 4);
+  move("review", 5);
+  move("earlyMerge", 5);
+  move("ask", 5);
+  move("read", 5);
+  move("hold", 6);
+  move("restart", 1);
+});
