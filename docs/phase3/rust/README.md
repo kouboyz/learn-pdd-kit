@@ -121,7 +121,7 @@ cargo test --locked
 ### 2 回目に失敗箇所を読む
 
 ```bash
-cp src/lib.rs "$lab/original.rs"
+git show :src/lib.rs > "$lab/original.rs"
 sed 's/^    matches$/    false/' "$lab/original.rs" > src/lib.rs
 git diff -- src/lib.rs
 pdd-kit tool verus trust --crate . || echo "trust exit $?"
