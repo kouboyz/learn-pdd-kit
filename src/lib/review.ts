@@ -4,9 +4,9 @@ type Intent = keyof typeof answers;
 export type State =
   | { step: "request" }
   | { step: "intent" }
-  | { step: "answer"; initialIntent: Intent };
+  | { step: "spec"; initialIntent: Intent };
 
-export type Action = "send" | Intent;
+export type Action = "send" | Intent | "reconsider";
 
 export const initialState: State = { step: "request" };
 
@@ -15,7 +15,10 @@ export function advance(state: State, action: Action): State {
     return { step: "intent" };
   }
   if (state.step === "intent" && (action === "required" || action === "unspecified")) {
-    return { step: "answer", initialIntent: action };
+    return { step: "spec", initialIntent: action };
+  }
+  if (state.step === "spec" && action === "reconsider") {
+    return { step: "intent" };
   }
   return state;
 }
