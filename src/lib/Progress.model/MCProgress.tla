@@ -35,4 +35,39 @@ FailureSafety == Rules!FailureSafety
 LessonOrder ==
     /\ Lesson!KeepChoices /\ Lesson!RepairOrder /\ Lesson!DecisionOrder
     /\ Lesson!StageActions /\ Lesson!RecordList /\ Lesson!RepairOffer
+
+\* Test the specification against inconsistent observations as well as good runs.
+Rejects(p, d, revoked) == INSTANCE ProgressSpec WITH screen <- state, local <- p,
+    durable <- d, access <- status, invalidated <- revoked, Empty <- Initial,
+    Inputs <- Actions, Restore <- Decode, Accepted <- Valid, Submit <- Edit, Advance <- Apply
+RejectWrongRecord ==
+    /\ ~Rejects(path, saved, ~invalidated)!ResetBarrier
+    /\ ~Rejects(Append(path, "unknown"), saved, invalidated)!RoundTrip
+    /\ ~Rejects(path, Append(saved, "unknown"), invalidated)!Checkpoint
+    /\ (Len(path) = 12 => ~Rules!Fits(Append(path, "send")))
+    /\ (status = "clean" /\ path # <<>> =>
+        /\ ~Rejects(<<>>, saved, invalidated)!Checkpoint
+        /\ ~Rejects(<<>>, saved, invalidated)!RoundTrip)
+
+\* Try a writer ignoring the revision and storage errors and a reader that
+\* accepts every input. Each broken contract must be rejected separately.
+Blind(s, p, d, mode, a, ok) ==
+    IF mode = "stale" /\ ~ok THEN Snapshot(s, p, d, mode)
+    ELSE Edit(s, p, d, "clean", a, TRUE)
+Reject(s, p, d, mode, a, ok) == Snapshot(s, p, d, mode)
+Forget(s, p, d, mode, a, ok) ==
+    LET t == Edit(s, p, d, mode, a, ok)
+    IN IF ok THEN t ELSE [t EXCEPT !.actions = <<>>]
+AcceptAll(p) == TRUE
+Probe(Write(_, _, _, _, _, _)) == INSTANCE ProgressSpec WITH screen <- state, local <- path,
+    durable <- saved, access <- status, Empty <- Initial, Inputs <- Actions, Restore <- Decode,
+    Accepted <- AcceptAll, Submit <- Write, Advance <- Apply
+RejectWrongUpdates ==
+    /\ (status = "clean" /\ state.step = "intent" =>
+        /\ ~Probe(Blind)!RejectInvalid /\ ~Probe(Blind)!ResetBarrier
+        /\ ~Probe(Reject)!FreshAttempt /\ ~Probe(Blind)!FailureSafety
+        /\ ~Probe(Reject)!FailureSafety)
+    /\ (status = "stale" => ~Probe(Blind)!ResetBarrier)
+    /\ (status = "denied" /\ state.step = "request" =>
+        ~Probe(Reject)!FailureSafety /\ ~Probe(Forget)!FailureSafety)
 ========================================================================

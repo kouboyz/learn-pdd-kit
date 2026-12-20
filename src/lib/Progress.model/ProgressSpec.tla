@@ -8,13 +8,14 @@ Attempt(a, ok) == Submit(screen, local, durable, access, a, ok)
 
 \* The saved attempt restores the last successful checkpoint even after later write failures.
 Checkpoint ==
-    /\ Accepted(durable) /\ Restore(durable) = checkpoint
-    /\ (access = "clean" => local = durable /\ screen = checkpoint)
+    (Accepted(durable) /\ Restore(durable) = checkpoint)
+      /\ (access = "clean" => <<local, screen>> = <<durable, checkpoint>>)
+
+Fits(p) == Len(p) <= 12
 
 \* The in-memory path restores the exact page, including the first choices and comparison mode.
 RoundTrip ==
-    /\ Len(local) <= 12 /\ Accepted(local)
-    /\ Restore(local) = screen
+    (Fits(local) /\ Accepted(local)) /\ Restore(local) = screen
 
 \* Every accepted forward action saves the complete new attempt on a successful write.
 CommitForward ==
@@ -32,44 +33,43 @@ RejectInvalid ==
             LET bad == Append(local, a)
             IN (a \in {"restart", "reconsider"} \/ Advance(screen, a) = screen
                 \/ (a = "toggle" /\ screen.mode = "compare" /\ screen.condition = screen.initialIntent))
-               => /\ ~Accepted(bad) /\ Restore(bad) = Empty
-                  /\ \A b \in Inputs :
-                         ~Accepted(Append(bad, b)) /\ Restore(Append(bad, b)) = Empty
+               => \A p \in {bad} \cup {Append(bad, b) : b \in Inputs} :
+                         <<Accepted(p), Restore(p)>> = <<FALSE, Empty>>
 
 \* Reading a completed attempt cannot change it, even when a hidden reconsider action is submitted.
 ReadOnly ==
     screen.step = "reflection" =>
-        \A a \in Inputs \ {"restart"} : Attempt(a, TRUE) = Current
+        \A a \in Inputs \ {"restart"}, ok \in BOOLEAN : Attempt(a, ok) = Current
 
 \* Neither a stale reader nor a failed reset can overwrite an existing record.
 ResetBarrier ==
-    /\ (invalidated <=> access = "stale")
-    /\ (access = "stale" => \A a \in Inputs : Attempt(a, TRUE) = Current)
-    /\ (access # "denied" => \A a \in {"restart", "reconsider"} : Attempt(a, FALSE) = Current)
+    (invalidated <=> access = "stale")
+      /\ (access = "stale" => \A a \in Inputs, ok \in BOOLEAN : Attempt(a, ok) = Current)
+      /\ (access # "denied" => \A a \in {"restart", "reconsider"} : Attempt(a, FALSE) = Current)
 
 \* A confirmed restart saves only the initial page and reconsider keeps only the request.
 FreshAttempt ==
-    access \in {"clean", "dirty"} =>
-        /\ Attempt("restart", TRUE) =
-            [screen |-> Empty, actions |-> <<>>, stored |-> <<>>, access |-> "clean"]
-        /\ (screen.initialIntent # "-" /\ screen.step # "reflection" =>
-            Attempt("reconsider", TRUE) =
-                [screen |-> [Empty EXCEPT !.step = "intent"], actions |-> <<"send">>,
-                 stored |-> <<"send">>, access |-> "clean"])
+    LET restart == [screen |-> Empty, actions |-> <<>>, stored |-> <<>>, access |-> "clean"]
+        intent == [screen |-> [Empty EXCEPT !.step = "intent"], actions |-> <<"send">>,
+                   stored |-> <<"send">>, access |-> "clean"]
+    IN access \in {"clean", "dirty"} =>
+        Attempt("restart", TRUE) = restart
+          /\ (screen.initialIntent # "-" /\ screen.step # "reflection" =>
+                  Attempt("reconsider", TRUE) = intent)
 
 \* Storage failure preserves the durable path and leaves accepted forward actions usable in memory.
 FailureSafety ==
-    /\ (access = "denied" =>
-        \A a \in Inputs :
-            LET t == Attempt(a, TRUE)
+    (access = "denied" =>
+        \A a \in Inputs, ok \in BOOLEAN :
+            LET t == Attempt(a, ok)
                 goal == CASE a = "restart" -> Empty
                           [] screen.step = "reflection" -> screen
                           [] OTHER -> Advance(screen, a)
-            IN /\ t.stored = durable /\ t.access = "denied" /\ t.screen = goal
-               /\ t = Attempt(a, FALSE))
-    /\ (access \in {"clean", "dirty"} =>
+            IN <<t.stored, t.access, t.screen, t.actions>> =
+               <<durable, "denied", goal, Attempt(a, ~ok).actions>>)
+      /\ (access \in {"clean", "dirty"} =>
         \A a \in Inputs \ {"restart", "reconsider"} :
             LET t == Attempt(a, FALSE)
-            IN /\ t.stored = durable /\ t.screen = Advance(screen, a)
-               /\ (t.screen # screen => t.access = "dirty"))
+            IN <<t.stored, t.screen>> = <<durable, Advance(screen, a)>>
+                 /\ (t.screen # screen => t.access = "dirty"))
 ========================================================================

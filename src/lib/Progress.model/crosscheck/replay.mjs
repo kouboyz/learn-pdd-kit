@@ -30,8 +30,8 @@ function observe(progress, raw, access) {
   const { state, actions, status } = progress;
   const restored = from(raw);
   assert.equal(restored.status, "ready");
-  assert.equal(progress.raw, raw);
-  assert.ok(["ready", "unsaved", "resetFailed"].includes(status));
+  if (access !== "denied" && access !== "stale") assert.equal(progress.raw, raw);
+  assert.ok(["ready", "unsaved", "resetFailed", "unavailable", "conflict"].includes(status));
   const sample = { state, actions, access, stored: restored.actions, restored: restored.state };
   const key = JSON.stringify(sample);
   if (!samples.has(key)) samples.set(key, { ...sample, id: samples.size + 1 });
@@ -45,7 +45,7 @@ function trial(start) {
   let access = "clean";
   const trace = [];
   trials.push(trace);
-  return async (input, ok) => {
+  return async (input, ok = true) => {
     const before = observe(current, raw, access);
     const accepts = from(snapshot([...current.actions, input])).status === "ready";
     const getStorage = () => ({
@@ -56,8 +56,25 @@ function trial(start) {
         raw = value;
       },
     });
-    const next = await updateProgress(current, input, getStorage);
-    if (next.status !== "resetFailed") access = next.status === "unsaved" ? "dirty" : "clean";
+    let next;
+    if (input === "reload") {
+      next = readProgress(getStorage);
+      access = "clean";
+    } else if (input === "denied") {
+      next = readProgress(() => { throw new Error("denied"); });
+      assert.equal(next.status, "unavailable");
+      access = "denied";
+    } else if (input === "external") {
+      const reset = await updateProgress(from(raw), "restart", getStorage);
+      assert.equal(reset.state.step, "request");
+      next = current;
+      access = "stale";
+    } else {
+      next = await updateProgress(current, input, getStorage);
+      if (next.status !== "resetFailed") {
+        access = { ready: "clean", unsaved: "dirty", unavailable: "denied", conflict: "stale" }[next.status];
+      }
+    }
     trace.pop();
     trace.push([before, input, ok, accepts], [observe(next, raw, access)]);
     current = next;
@@ -76,9 +93,19 @@ for (const { actions, forward } of reachable.values()) {
     await trial(actions)(input, false);
   }
 }
-const edges = trials.length;
 assert.equal(reachable.size, 62);
 console.log(reachable.size + " restored paths x " + inputs.length + " inputs x 2 write outcomes");
+for (const { actions, forward } of reachable.values()) {
+  if (!actions.length) continue;
+  const step = trial(actions);
+  await step("denied");
+  await step("send");
+  await step("reload");
+  await step("external");
+  assert.equal((await step(forward[0])).status, "conflict");
+  await step("reload");
+}
+const edges = trials.length;
 for (let i = 0; i < cases; i++) {
   let current = pick([...reachable.values()]);
   const step = trial(current.actions);
