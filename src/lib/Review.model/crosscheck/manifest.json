@@ -1,0 +1,11 @@
+{
+  "replay": ["node", "replay.mjs"],
+  "coverage": ["node", "coverage.mjs"],
+  "files": [
+    "src/lib/review.ts",
+    "src/lib/Review.model/Review.tla",
+    "src/lib/Review.model/crosscheck/Replay.tla",
+    "src/lib/Review.model/crosscheck/replay.mjs",
+    "src/lib/Review.model/crosscheck/coverage.mjs"
+  ]
+}
