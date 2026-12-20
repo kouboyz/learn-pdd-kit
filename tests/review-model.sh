@@ -6,6 +6,8 @@ lab=${PDD_REPORT_DIR:-$work}
 mkdir -p "$lab"
 echo "Reports: $lab"
 
+node tests/login-model.mjs 2>&1 | tee "$lab/login.log"
+
 for name in MCReview ReviewSpots; do
   pdd-kit tool tla tlc "$unit/$name.tla" 2>&1 | tee "$lab/$name.log"
   grep -q '^PASS: TLC explored all ' "$lab/$name.log"
