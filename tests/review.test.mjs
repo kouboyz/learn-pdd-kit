@@ -116,8 +116,16 @@ for (const initialIntent of ["required", "unspecified"]) {
           assert.equal(advance(request, "read"), request);
           assert.equal(tests.step, "tests");
           assert.equal(decide.step, "decide");
-          assert.deepEqual(end, { step: "decision", initialIntent, prediction, earlyMerge, decision });
+          assert.deepEqual(end, { step: "reflection", initialIntent, prediction, earlyMerge, decision });
+          const reset = advance(end, "restart");
+          assert.deepEqual(reset, { step: "request" });
+          const otherIntent = initialIntent === "required" ? "unspecified" : "required";
+          assert.deepEqual(advance(advance(reset, "send"), otherIntent), {
+            step: "spec",
+            initialIntent: otherIntent,
+          });
           for (const before of [fixed, review, request, tests]) {
+            assert.equal(advance(before, "restart"), before);
             assert.equal(advance(before, "merge"), before);
             assert.equal(advance(before, "hold"), before);
           }

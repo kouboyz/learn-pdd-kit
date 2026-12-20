@@ -106,12 +106,3 @@ import ReviewStep from "./ReviewStep.astro";
     </div>
   </div>
 </ReviewStep>
-
-<ReviewStep step="decision" title="模擬PRでのあなたの判断">
-  <div class="space-y-2 rounded-lg border border-line p-4 sm:px-5">
-    {Object.entries(decisions).map(([choice, label]) => (
-      <p data-decision={choice} hidden class="text-lg font-semibold">{label}</p>
-    ))}
-    <p class="text-sm leading-6 text-muted">{review.simulation}</p>
-  </div>
-</ReviewStep>

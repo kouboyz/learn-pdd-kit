@@ -25,11 +25,11 @@ export type State =
   | Records
   | (Session & { step: "review" | "gap" })
   | (Review & { step: "tests" | "decide" })
-  | (Review & { step: "decision"; decision: "merge" | "hold" });
+  | (Review & { step: "reflection"; decision: "merge" | "hold" });
 
 export type Action =
   | "send" | Intent | "reconsider" | "confirm" | Prediction | "toggle" | "fix"
-  | "review" | "earlyMerge" | "ask" | "read" | "merge" | "hold";
+  | "review" | "earlyMerge" | "ask" | "read" | "merge" | "hold" | "restart";
 
 export const initialState: State = { step: "request" };
 
@@ -45,6 +45,9 @@ export function canFix(state: Records) {
 }
 
 export function advance(state: State, action: Action): State {
+  if (state.step === "reflection" && action === "restart") {
+    return initialState;
+  }
   if (action === "reconsider" && "initialIntent" in state) {
     return { step: "intent" };
   }
@@ -88,7 +91,7 @@ export function advance(state: State, action: Action): State {
     return { ...state, step: "decide" };
   }
   if (state.step === "decide" && (action === "merge" || action === "hold")) {
-    return { ...state, step: "decision", decision: action };
+    return { ...state, step: "reflection", decision: action };
   }
   return state;
 }

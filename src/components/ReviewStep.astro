@@ -15,7 +15,7 @@ const { step, title } = Astro.props;
     <slot name="title">{title}</slot>
   </h1>
   <slot />
-  {step !== "request" && step !== "intent" && (
+  {step !== "request" && step !== "intent" && step !== "reflection" && (
     <div class="border-t border-line pt-2">
       <ReviewButton action="reconsider" kind="link">最初の回答からやり直す</ReviewButton>
     </div>
