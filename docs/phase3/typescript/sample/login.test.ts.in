@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { canLogin } from "./login.ts";
+
+// pdd_spot: Reject mismatches.
+//@ ensures \result === false
+export function rejectMismatch(): boolean {
+  return canLogin(false);
+}
+test("rejectMismatch", () => assert.equal(rejectMismatch(), false));
+
+// pdd_spot: Allow matches.
+//@ ensures \result === true
+export function allowMatch(): boolean {
+  return canLogin(true);
+}
+test("allowMatch", () => assert.equal(allowMatch(), true));
+
+// pdd_refute: allow_mismatch
+//@ skip
+//@ ensures \result === true
+export function allowMismatch(): boolean {
+  return canLogin(false);
+}
+
+// pdd_refute: reject_match
+//@ skip
+//@ ensures \result === false
+export function rejectMatch(): boolean {
+  return canLogin(true);
+}
