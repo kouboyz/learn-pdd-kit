@@ -1,14 +1,15 @@
 ---
 interface Props {
   value: string;
+  copyLabel: string;
   label?: string;
 }
-const { value, label } = Astro.props;
+const { value, copyLabel, label } = Astro.props;
 ---
 <div class:list={["snippet", { message: label }]} data-snippet>
   {label && <div class="message-title">{label}</div>}
   <pre><code>{value}</code></pre>
-  <button type="button" class="copy" hidden aria-label={label ? "依頼文をコピー" : "コマンドをコピー"}>
+  <button type="button" class="copy" hidden aria-label={copyLabel}>
     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
     {label && <span>コピー</span>}
   </button>
@@ -84,24 +85,49 @@ const { value, label } = Astro.props;
   }
 </style>
 <script>
+  interface CopyRequest {
+    feedback: HTMLElement;
+    timer?: number;
+    selectedCode?: HTMLElement;
+  }
+
+  let active: CopyRequest | undefined;
+  function clearFeedback() {
+    if (!active) return;
+    clearTimeout(active.timer);
+    active.feedback.textContent = "";
+    active = undefined;
+  }
+
+  document.addEventListener("change", clearFeedback);
+  document.addEventListener("selectionchange", () => {
+    if (!active?.selectedCode) return;
+    const selection = window.getSelection();
+    if (selection?.isCollapsed || !selection?.containsNode(active.selectedCode, true)) clearFeedback();
+  });
+
   for (const parent of document.querySelectorAll<HTMLElement>("[data-snippet]")) {
     const button = parent.querySelector("button")!;
     const code = parent.querySelector("code")!;
     const feedback = parent.querySelector<HTMLElement>('[role="status"]')!;
     button.hidden = false;
-    let timer: number;
     button.addEventListener("click", async () => {
-      clearTimeout(timer);
+      clearFeedback();
+      const request: CopyRequest = { feedback };
+      active = request;
       try {
         await navigator.clipboard.writeText(code.textContent ?? "");
+        if (active !== request) return;
         feedback.textContent = "コピーしました";
-        timer = window.setTimeout(() => { feedback.textContent = ""; }, 2200);
+        request.timer = window.setTimeout(clearFeedback, 2200);
       } catch {
+        if (active !== request) return;
         const range = document.createRange();
         range.selectNodeContents(code);
         const selection = window.getSelection();
         selection?.removeAllRanges();
         selection?.addRange(range);
+        request.selectedCode = code;
         feedback.textContent = "自動コピーができませんでした。選択したテキストを手動でコピーしてください。";
       }
     });

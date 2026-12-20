@@ -4,7 +4,7 @@ import "../styles/hands-on.css";
 import Site from "../layouts/Site.astro";
 import CopyText from "../components/CopyText.astro";
 import HandsOnSetup from "../components/HandsOnSetup.astro";
-import { agents, commands, installCommand, installer, model, prompt, runs, version } from "../data/handsOn";
+import { agents, checkCommand, installCommand, installer, model, prompt, runs, version } from "../data/handsOn";
 import { pullRequest as pr } from "../data/pullRequest";
 
 const files = [model, ...runs.map(({ file }) => file)];
@@ -28,7 +28,7 @@ const download = "data:application/zip;base64," + btoa(String.fromCharCode(...ar
     </div>
     <header class="intro">
       <h1>ログイン判定を手元で検査する</h1>
-      <p>全員を拒否しても、なぜ検査に通るのでしょう？<br class="sm:hidden"/>同じモデルを使い、3つの設定で確かめます。</p>
+      <p>全員を拒否する判定は、検査に通るでしょうか？<br class="sm:hidden"/>同じモデルを使い、3つの設定で確かめます。</p>
     </header>
     <div class="tools">
       <div>
@@ -55,7 +55,7 @@ const download = "data:application/zip;base64," + btoa(String.fromCharCode(...ar
           ZIPをダウンロード
         </a>
       </div>
-      <p>PCでZIPを展開し、<code>{model}</code> と3つの <code>.cfg</code> があるフォルダーでターミナルを開きます。</p>
+      <p>PCでZIPを空の専用フォルダーに展開します。<code>{model}</code> と3つの <code>.cfg</code> だけがあることを確認し、そこでターミナルを開きます。</p>
       <HandsOnSetup />
     </section>
     <section>
@@ -63,7 +63,7 @@ const download = "data:application/zip;base64," + btoa(String.fromCharCode(...ar
       {agents.map((agent, index) => (
         <div data-for={agent.id} hidden={index !== 0}>
           <p>ターミナルで <code>{agent.id}</code> を実行します。{agent.login}</p>
-          <CopyText value={prompt} label={`${agent.label} への依頼文`} />
+          <CopyText value={prompt} label={`${agent.label} への依頼文`} copyLabel={`${agent.label} への依頼文をコピー`} />
         </div>
       ))}
       <p class="muted">依頼文をCLIに貼り付け、実行するコマンドを確認します。検査は手元のPCで行います。</p>
@@ -71,17 +71,25 @@ const download = "data:application/zip;base64," + btoa(String.fromCharCode(...ar
         <summary>AIを使わず、同じ検査を実行する</summary>
         <div class="inset">
           <p>展開したフォルダーで1行ずつ実行します。AIの利用枠は消費しません。</p>
-          <p>エージェントを使わずに初めて導入する場合は、<a href={installer} target="_blank" rel="noreferrer">公式スクリプト</a>を確認し、次のコマンドでPDD Kitだけを入れます。続けて手順1の「モデル検査の準備」を行います。</p>
-          <CopyText value={installCommand()} />
+          <p>PDD Kitが未導入なら、<a href={installer} target="_blank" rel="noreferrer">公式スクリプト</a>を確認して次のコマンドで導入します。初回は<a href="#model-setup">手順1の「モデル検査の準備」</a>も行います。</p>
+          <CopyText value={installCommand()} copyLabel="PDD Kitだけを導入するコマンドをコピー" />
           <h3>手元で実行するコマンド</h3>
-          {commands.map((line) => <CopyText value={line} />)}
-          <p>反例が見つかると終了値は1です。<code>COUNTEREXAMPLE</code> なら反例を読み、次へ進んでください。<code>ERROR</code> や <code>UNCHECKED</code> は検査結果として扱いません。</p>
+          {runs.map(({ file }) => <CopyText value={checkCommand(file)} copyLabel={`${file} の検査コマンドをコピー`} />)}
         </div>
       </details>
+      <div class="verdicts">
+        <h3>出力の先頭で判定語を確認しましょう</h3>
+        <p><code>PASS</code> この設定では違反が見つかりませんでした。</p>
+        <p><code>COUNTEREXAMPLE</code> 反例です。違反した条件と入出力を記録して次へ進みます。</p>
+        <p><code>ERROR</code>（実行エラー）や <code>UNCHECKED</code>（検査未完了）なら止めて原因を確認します。</p>
+        <p class="muted">PDD Kitの終了値1は反例以外でも返ります。この演習の反例で表示される <code>exit 12</code> はTLCの終了値です。</p>
+      </div>
     </section>
     <section>
       <h2><span>3</span>手元の結果を読み解く</h2>
-      <p>1回目と2回目、2回目と3回目を比べてみましょう。どちらで仕様を変え、どちらで判定を直しましたか？</p>
+      <p>3つの <code>.cfg</code> をテキストエディターで開き、01→02、02→03で変わった1行をそれぞれ探しましょう。</p>
+      <p class="muted"><code>INVARIANT</code> は守る条件、<code>DenyAll</code> は全員を拒否するかどうかの切り替えです。</p>
+      <p class="mt-3"><b>どちらで仕様を変え、どちらで判定を直しましたか？</b> 変わった行と手元の結果をもとに説明してみましょう。</p>
       <details class="results">
         <summary>事前の検査記録と見比べる</summary>
         <div class="inset">
@@ -93,7 +101,8 @@ const download = "data:application/zip;base64," + btoa(String.fromCharCode(...ar
                   <code>{run.file}</code>
                   <strong class:list={{ alert: run.result === "COUNTEREXAMPLE" }}>{run.result}</strong>
                 </div>
-                <p><b>{run.change}。</b>{run.explanation}</p>
+                <p><b>{run.change}</b> {run.diff && <code>{run.diff}</code>}</p>
+                <p>{run.explanation}</p>
                 {run.trace && <pre>{run.trace}</pre>}
               </li>
             ))}

@@ -215,9 +215,16 @@
   margin-top: 5px;
   font-size: 15px;
 }
-.lesson .inset h3 {
+.lesson .inset h3,
+.lesson .verdicts h3 {
   margin-top: 14px;
   font-weight: 600;
+}
+.lesson .verdicts {
+  font-size: 15px;
+}
+.lesson .verdicts p {
+  margin-top: 6px;
 }
 .lesson .inset a {
   display: inline-block;

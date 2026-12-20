@@ -7,9 +7,9 @@ export const agents = [
     install: "npm install -g @github/copilot",
     check: "copilot plugin list",
     expected: "pdd-kit@pdd-kit が enabled になっているか確認します。",
-    login: "初回は /login で GitHub にサインインします。",
+    login: "サインインを求められたら /login を入力します。",
     guide: "https://docs.github.com/en/copilot/get-started/cli-quickstart",
-    note: "Copilot Free でも試せます（月ごとに上限あり）。",
+    note: "Copilot Free の無料枠で3回とも検査できるかは未確認です。月の上限に達したら手順2の「AIを使わず」へ。",
   },
   {
     id: "codex",
@@ -47,29 +47,34 @@ export const runs = [
     file: "01-weak.cfg",
     result: checks.unspecified.result,
     change: "最初の仕様",
-    explanation: "「違えば拒否」だけなら、全員を拒否しても条件を満たします。",
+    explanation: "「違えば拒否」だけでは、一致したときの動作は未指定です。全員を拒否しても条件を満たします。",
   },
   {
     file: "02-strong.cfg",
     result: checks.required.result,
-    change: "仕様を変更",
-    explanation: "「正しければ許可」を加えると、正しいのに拒否される例が見つかりました。",
+    change: "1→2 で仕様を変更",
+    diff: "INVARIANT AllowMatch",
+    explanation: "全員を拒否する判定のまま「正しければ許可」を追加。正しいパスワードでも拒否される例が見つかりました。",
     trace: `${counterexample.input}\n${counterexample.output}`,
   },
   {
     file: "03-fixed.cfg",
     result: checks.fixed.result,
-    change: "判定を変更",
+    change: "2→3 で判定を変更",
+    diff: "DenyAll = TRUE → FALSE",
     explanation: "2つの条件を保ち、一致したときだけ許可すると違反は見つかりませんでした。",
   },
 ];
 
-export const commands = runs.map(({ file }) => `pdd-kit tool tla tlc --config ${file} ${model}`);
+export function checkCommand(file: string) {
+  return `pdd-kit tool tla tlc --config ${file} ${model}`;
+}
 
 export const prompt = `PDD Kit でログイン判定を検査してください。
 ファイルは変更せず、次のコマンドを1行ずつ順に実行してください。
 
-${commands.join("\n")}
+${runs.map(({ file }) => checkCommand(file)).join("\n")}
 
-各回の判定を示してください。反例が出たら入力と結果を記録し、終了値が1でも次へ進んでください。
+設定の違いは解説せず、各回の判定語を示してください。
+反例が出たら違反した条件と入出力を記録し、終了値が1でも次へ進んでください。
 実行エラーや検査未完了の場合は、そこで止めて理由を教えてください。`;
