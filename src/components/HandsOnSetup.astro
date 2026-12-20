@@ -1,0 +1,45 @@
+---
+import { agents, guide, installCommand, installer, version } from "../data/handsOn";
+import CopyText from "./CopyText.astro";
+---
+
+<details class="install">
+  <summary>初めての方へ　CLIとPDD Kitの導入手順</summary>
+  <div class="inset">
+    <p>
+      macOS・Linux向けです。Node.js 24.20以上、npm、Git、curl、<a href="https://cli.github.com/" target="_blank" rel="noreferrer">GitHub CLI（gh）</a>、インターネット接続を用意します。
+      導入済みの手順は飛ばせます。
+    </p>
+    {agents.map((agent, index) => (
+      <div data-for={agent.id} hidden={index !== 0} class="steps">
+        <h3>{agent.label} を入れる</h3>
+        {agent.install && <CopyText value={agent.install} copyLabel={`${agent.label} の導入コマンドをコピー`} />}
+        <a href={agent.guide} target="_blank" rel="noreferrer">{agent.label} の公式ガイド ↗</a>
+        <h3>PDD Kitと連携する</h3>
+        <p>
+          初めて導入するときは、<a href={installer} target="_blank" rel="noreferrer">公式スクリプト</a>の内容を確認してから実行します。
+          選んだCLIのユーザー設定にプラグインが加わります。
+        </p>
+        <CopyText value={installCommand(agent.id)} copyLabel={`${agent.label} 用のPDD Kit導入コマンドをコピー`} />
+        <p>すでにPDD Kitをお使いなら、未連携の場合だけこちらを実行します。</p>
+        <CopyText value={`pdd-kit setup --agents ${agent.id}`} copyLabel={`${agent.label} とPDD Kitの連携コマンドをコピー`} />
+        <h3>連携を確かめる</h3>
+        <p>起動中のCLIは再起動します。教材で使用した版は {version} です。{agent.expected}</p>
+        <CopyText value={`pdd-kit --version\n${agent.check}`} copyLabel={`PDD Kitのバージョンと ${agent.label} の連携を確認するコマンドをコピー`} />
+      </div>
+    ))}
+    <h3 id="model-setup">モデル検査の準備</h3>
+    <p><code>pdd-kit</code> が見つからない場合だけ、次の1行を実行してから再度試します。</p>
+    <CopyText value={'export PATH="$HOME/.local/bin:$PATH"'} copyLabel="PDD KitのPATH設定コマンドをコピー" />
+
+    <p>AIを使わない場合も、JavaとTLCの初回取得にはGitHub CLIの認証が必要です。次のコマンドで確認します。</p>
+    <CopyText value="gh auth status --hostname github.com" copyLabel="GitHub CLIの認証確認コマンドをコピー" />
+    <p>未認証なら <code>gh auth login</code> で github.com にサインインし、もう一度確認します。</p>
+    <p>認証できたら、モデル検査に使うTLCと、それを動かすJavaを取得します。</p>
+    <CopyText value="pdd-kit tool tla install" copyLabel="JavaとTLCの取得コマンドをコピー" />
+    <p>取得に成功したら、動作確認用のモデルを検査します。</p>
+    <CopyText value="pdd-kit tool tla ready" copyLabel="モデル検査の動作確認コマンドをコピー" />
+    <p><code>No error has been found.</code> と表示されたら、ログイン判定の検査に進みます。</p>
+    <a href={guide} target="_blank" rel="noreferrer">PDD Kit の公式導入ガイド ↗</a>
+  </div>
+</details>

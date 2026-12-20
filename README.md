@@ -20,6 +20,16 @@ Phase 2 では、ブラウザで pet-store の模擬 PR #12 をレビューし�
 
 3件の記録は、試作時に [PDD Kit 0.0.12](https://github.com/githubnext/pdd-kit/releases/tag/0.0.12) 経由で TLC を使い、TLA+ の有限モデルを調べた[事前のモデル検査結果の要約](docs/vision.md#2-反例を読みどこを直すか決める)です。登録済みの利用者に限り、外部サービスが正常で、照合結果が正しいと仮定して、ログインの許可・拒否を検査しました。ブラウザでは検査を実行しません。Rust 実装の証明や `pdd-prove` 全工程の結果は含みません。CI での再確認は今後の提案です。
 
+## 手元でモデルを検査する
+
+振り返り画面の「手元でPDD Kitを試す」から、同じログイン判定のハンズオンに進めます。ローカルでは [ハンズオンを直接開く](http://localhost:4321/learn-pdd-kit/hands-on/) こともできます。
+
+1. PCで `login-model.zip` を空の専用フォルダーに展開し、`Login.tla` と3つの設定ファイルだけがある場所でターミナルを開きます。JavaとTLCの初回取得前に、GitHub CLIの認証を `gh auth status --hostname github.com` で確認します。
+2. GitHub Copilot CLI、Codex CLI、Claude Code から選んで依頼文を貼り付けます。AIを使わずに PDD Kit のコマンドを1つずつ実行する手順もあります。出力の先頭が `COUNTEREXAMPLE` なら反例を記録して次へ進み、`ERROR` や `UNCHECKED` なら止めて原因を確認します。
+3. 隣り合う `.cfg` ファイルで変わった1行を探し、手元の結果と合わせて仕様と判定のどちらを変更したか説明します。最後に[事前の記録](docs/phase3/model/README.md)と見比べます。
+
+導入手順は macOS・Linux 向けです。検査は手元のPCで行います。サイトは検査結果や認証情報を受け取りません。ZIPはビルド時に [モデルと設定](docs/phase3/model/) から生成します。モデル検査の範囲と、実装の証明については[技術検証レポート](docs/phase3/README.md)を参照してください。
+
 ## ローカルで起動する
 
 Node.js と npm を用意し、リポジトリのルートで次のコマンドを実行します。動作確認には Node.js 24.21.0 と npm 11.19.0 を使いました。
@@ -37,9 +47,12 @@ npm run dev
 npm run check
 npm test
 npm run build
+npm run test:built
 npm run preview
 ```
 
-`npm run check` で型を確認し、`npm test` で教材の記録と演習の分岐・選び直し・再挑戦を検査します。`npm run build` で静的ファイルを `dist/` に生成します。プレビューも起動時に表示されたポートの `/learn-pdd-kit/` で確認できます。
+`npm run check` で型を確認し、`npm test` で教材の記録と演習の分岐・選び直し・再挑戦を検査します。`npm run build` で静的ファイルを `dist/` に生成します。`npm run test:built` で画面間のリンク、依頼文、事前の検査記録、ZIPの内容も確認します。プレビューも起動時に表示されたポートの `/learn-pdd-kit/` で確認できます。
 
 公開先のドメインとパスは [astro.config.mjs](astro.config.mjs) の `site` と `base` に設定しています。
+
+ビルド後に `npm run test:browser` を実行すると、Playwright がローカルプレビューを起動し、Chromium でCLIの切り替えとコピー、コピーを許可しない場合の手動選択を検査します。初回は `npx playwright install --only-shell chromium` で検査用ブラウザを用意してください。
