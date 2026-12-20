@@ -1,4 +1,4 @@
-# Phase 4-A　演習の状態遷移を検証する
+# 演習の状態遷移を検証する
 
 **最初の回答が「必ず許可する」なら、そのまま修正に進んでよいでしょうか。** 教材の狙いは、全員拒否の判定を固定して、仕様の違いだけで反例が見えるようになることを確かめることです。一度条件を外し、比較してから元に戻す必要があります。
 
@@ -18,11 +18,11 @@ flowchart TD
 
 **2026年12月20日の結果**　TLC が調べた62状態で違反と行き止まりは見つかりませんでした。実装との照合でも不一致は0件です。対象は [`main` の `3c0ee62` にある演習](https://github.com/kouboyz/learn-pdd-kit/blob/3c0ee623ff390da6ba393f0d7286526a90abf816/src/lib/review.ts#L1-L97)です。教材内のログイン判定とは別のモデルです。**TypeScript 実装の形式証明は行っていません。計画は `draft` です。**
 
-[検証計画](../../plans/__plan__.md) · [調査記録](../../research/__research__.md) · [操作と状態の対応表](../../research/lib/review/advance.md) · [モデル一式](../../src/lib/Review.model/) · [実行出力と反例の抜粋](results.txt)
+[検証計画](../../plans/__plan__.md) · [調査記録](../../research/__research__.md) · [操作と状態の対応表](../../research/lib/review/advance.md) · [モデル一式](../../src/lib/Review.model/) · [実行出力と反例の抜粋](review-results.txt)
 
 ## 何を仕様にしたか
 
-[教材の目標](../vision.md)と[Phase 3 の記録](../phase3/README.md)を読み、役割を分けました。仕様担当は実装と既存テストを読まずに、教材・文面・画面例から必須の経験と具体例を抽出しました。翻訳担当には検査する性質を渡さず、既存関数を [Review.tla](../../src/lib/Review.model/Review.tla) に写しました。別担当が実装の操作列を記録し、主担当が意図を [ReviewSpec.tla](../../src/lib/Review.model/ReviewSpec.tla) にまとめ、両者を結びました。
+[教材の目標](../vision.md)と[ログイン判定の検証例](../examples/README.md)を読み、役割を分けました。仕様担当は実装と既存テストを読まずに、教材・文面・画面例から必須の経験と具体例を抽出しました。翻訳担当には検査する性質を渡さず、既存関数を [Review.tla](../../src/lib/Review.model/Review.tla) に写しました。別担当が実装の操作列を記録し、主担当が意図を [ReviewSpec.tla](../../src/lib/Review.model/ReviewSpec.tla) にまとめ、両者を結びました。
 
 | 学習者に必要なこと | 検査した条件 |
 | --- | --- |
@@ -69,7 +69,7 @@ flowchart TD
 
 ## 手元で再現する
 
-検証環境は macOS 27.0.1 arm64、Node.js 24.21.0、npm 11.19.0、GitHub CLI 2.102.0、Codex CLI 0.162.1。[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) が導入した tla2tools.jar 1.7.4、TLC 2.19、Temurin 21.0.13.1+2 を使いました。Phase 3 の教材で使う 0.0.12 は変更していません。
+検証環境は macOS 27.0.1 arm64、Node.js 24.21.0、npm 11.19.0、GitHub CLI 2.102.0、Codex CLI 0.162.1。[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) が導入した tla2tools.jar 1.7.4、TLC 2.19、Temurin 21.0.13.1+2 を使いました。ハンズオンで使う 0.0.12 は変更していません。
 
 ### 初回の導入
 
@@ -120,12 +120,6 @@ pdd-kit tool tla tlc src/lib/Review.model/ReviewSpots.tla
 
 - 通常の検査では `PASS` と未探索0を確認します。`ERROR` や `UNCHECKED` は反例として数えません。今回も Java のローカル待受が禁止された環境では `SocketException`、TLC 終了255となり、待受可能な環境で再実行しました。
 - `differential` は相違があっても終了0を返す場合があります。スクリプトは `diff.json` の件数と `errors`、`disagreements` も確認します。`replayed` は再生プログラムの最終行に出ます。CLI がその値を照合します。
-- 通常の検査は `npm run check`、`npm test`、`npm run build`、`npm run test:built`、`npm run test:browser` の順です。[ブラウザの用意](../../README.md)も参照してください。
+- 通常の検査は `npm run check`、`npm test`、`npm run build`、`npm run test:built`、`npm run test:browser` の順です。[ブラウザの用意](../development.md#静的サイトをビルドして確認する)も参照してください。
 
-## Phase 4-B への提案
-
-1. **何を復元してよいかを先に決める。** 例えば、初回の記録なのに選択中の条件が初回回答と異なる値は型に収まっても到達不能です。保存形式の版、値の欠損や改変時の扱いと、古い保存値を破棄するかを合意します。
-2. **復元をモデルの操作に加える。** 正常な保存と復元で初回回答・予想・比較中の条件・経路・判断が保たれ、比較や `read` を飛び越せないことを調べます。やり直した直後に古い進捗が復活する故障も試します。
-3. **保存先の失敗と復習の意味を切り分ける。** 書き込み失敗や複数タブでの競合、復習が元の記録を上書きしてよいかを決めます。決めた範囲でモデルに加え、実ブラウザの再読み込みもテストします。
-
-この段階では進捗保存・復習機能を実装していません。
+中断や再開を含む操作は、[進捗の保存と復習](progress.md)で検査しています。

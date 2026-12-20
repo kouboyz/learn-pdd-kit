@@ -1,4 +1,4 @@
-# B　TypeScript のログイン判定を LemmaScript で証明する
+# TypeScript のログイン判定を LemmaScript で証明する
 
 「違えば拒否」に「正しければ許可」を加えると、真偽値で受け取った照合結果が、そのまま返すべき値になります。[判定](sample/login.ts)の条件は `//@ ensures \result === passwordMatches`。入力が `true` のときの許可も要求するため、全員拒否はこの条件を満たせません。
 
@@ -22,7 +22,7 @@ Git、curl、npm、ネット接続と、今回の環境では GitHub にサイ�
 
 ~~~bash
 set -eu
-sample="$PWD/docs/phase3/typescript/sample"
+sample="$PWD/docs/examples/typescript/sample"
 lab=$(mktemp -d /private/tmp/login-ts.XXXXXXXX)
 echo "$lab"
 ghdir=${GH_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/gh}

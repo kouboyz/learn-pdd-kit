@@ -1,8 +1,8 @@
-# Phase 4-B　進捗を保存し、判断を振り返る
+# 進捗を保存し、判断を振り返る
 
 **同じ「必ず許可する」でも、初めて結果を見た人と、条件を外して戻した人とでは、次にできることが違います。** 前者はもう一方の仕様を比較する必要があります。後者は判定を修正できます。途中でタブを閉じても、その違いと最初の回答を保つことが今回の目標です。
 
-[仕様と不変条件](spec.md) · [検証計画](../../plans/lib/progress/__plan__.md) · [設計と照合方法](../../research/lib/progress/__research__.md) · [TLA+ モデル](../../src/lib/Progress.model/) · [実行出力の抜粋](results.txt)
+[仕様と不変条件](progress-spec.md) · [検証計画](../../plans/lib/progress/__plan__.md) · [設計と照合方法](../../research/lib/progress/__research__.md) · [TLA+ モデル](../../src/lib/Progress.model/) · [実行出力の抜粋](progress-results.txt)
 
 ```text
 依頼 → 回答と予想 → 両仕様を比較 → 修正 → 照合の2例を確認 → マージか保留
@@ -16,14 +16,16 @@
 
 ## 画面で確認したこと
 
+以下は進捗機能の検証時に撮影した画面です。現在の教材とは一部の文言が異なります。
+
 | 場面 | PC 1,440px | モバイル 390px |
 | --- | --- | --- |
-| トップに保存した段階と再開ボタンが出る | [トップ](../screenshots/phase4b/1440-resume.png) | [トップ](../screenshots/phase4b/390-resume.png) |
-| 比較後の再開でも最初の回答と予想が残る | [必須から外して戻した例](../screenshots/phase4b/1440-compare.png) | [未指定から加えた例](../screenshots/phase4b/390-compare.png) |
-| 完了後は振り返りを開ける | [完了](../screenshots/phase4b/1440-completed.png) | [完了](../screenshots/phase4b/390-completed.png) |
-| 3件の結果を開いても保存文字列は変化しない | [早期マージ後に保留](../screenshots/phase4b/1440-reflection.png) | [直接依頼後にマージ](../screenshots/phase4b/390-reflection.png) |
+| トップに保存した段階と再開ボタンが出る | [トップ](screenshots/1440-resume.png) | [トップ](screenshots/390-resume.png) |
+| 比較後の再開でも最初の回答と予想が残る | [必須から外して戻した例](screenshots/1440-compare.png) | [未指定から加えた例](screenshots/390-compare.png) |
+| 完了後は振り返りを開ける | [完了](screenshots/1440-completed.png) | [完了](screenshots/390-completed.png) |
+| 3件の結果を開いても保存文字列は変化しない | [早期マージ後に保留](screenshots/1440-reflection.png) | [直接依頼後にマージ](screenshots/390-reflection.png) |
 
-[保存に失敗した画面](../screenshots/phase4b/390-warning.png)では未保存と伝えます。次の有効な操作で試行全体の保存を再試行します。最終判断の書き込みが失敗した場合は、復習を続けても再保存しません。ページを離れると未保存分が失われます。
+[保存に失敗した画面](screenshots/390-warning.png)では未保存と伝えます。次の有効な操作で試行全体の保存を再試行します。最終判断の書き込みが失敗した場合は、復習を続けても再保存しません。ページを離れると未保存分が失われます。
 
 ## 2026年12月20日の検査結果
 
@@ -34,13 +36,13 @@
 | [故障注入](../../src/lib/Progress.model/negative.mjs) | 一時モデルの故障14件と具体例の期待結果の反転4件すべてで指定した条件の `COUNTEREXAMPLE` を検出。CLI 終了1、TLC 終了12 |
 | [実装との照合](../../src/lib/Progress.model/crosscheck/) | 固定シード `phase4b`。62状態 × 16操作 × 保存成否の1,984列、読み込み拒否や別タブを含む61列、各16操作の追加100列。計2,145列で不一致0、実行エラー0。`progress.ts` の行カバレッジ約98% |
 | 自動変異検査 | `SPEC QUALITY PASS`（計画段階）。仕様66候補中54件、モデル70候補中52件を検出。判定不能は各12件と18件。判定可能な候補で生き残ったものは各0件 |
-| Phase 4-A の再実行 | 両設定が各62状態で `PASS`。反例10件、1,092列で不一致0。`spec-quality --phase plan` は `PASS` |
+| 演習のモデルの再検査 | 両設定が各62状態で `PASS`。反例10件、1,092列で不一致0。`spec-quality --phase plan` は `PASS` |
 | アプリ | 型検査のエラー、警告、ヒント各0。単体37件、ビルド後20件、Chromium 10件成功。静的3ページをビルド |
 | 計画 | 既存3件と追加2件で `plan check` 成功。計画の構成・出典・例の検査。2モジュールの計画と調査記録は各4索引・5操作。ローカルリンク切れ、孤立文書、操作の重複・欠落は各0件 |
 
 ## どの故障を検出したか
 
-[Phase 4-A](../phase4a/README.md) の `Review.tla` と `ReviewSpec.tla` を相対リンクで再利用しました。受理する操作を決める [advance](../../src/lib/review.ts) は変更していません。完了後の選び直しは[保存側](../../src/lib/progress.ts)でも拒否します。
+[演習のモデル](review.md) の `Review.tla` と `ReviewSpec.tla` を相対リンクで再利用しました。受理する操作を決める [advance](../../src/lib/review.ts) は変更していません。完了後の選び直しは[保存側](../../src/lib/progress.ts)でも拒否します。
 
 | 一時コピーに入れた故障 | 違反を検出した条件 |
 | --- | --- |
@@ -68,7 +70,7 @@
 
 ## 再現手順
 
-[Phase 4-A の初回導入](../phase4a/README.md#初回の導入)に従い、[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) と TLA+ ツールを用意します。macOS の arm64 環境、Node.js 24.21.0、npm 11.19.0、TLC 2.19、tla2tools.jar 1.7.4、Temurin 21.0.13.1+2、Playwright 1.66.1 で実行しました。教材の 0.0.12 は維持します。
+[開発用ツールの初回導入](review.md#初回の導入)に従い、[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) と TLA+ ツールを用意します。macOS の arm64 環境、Node.js 24.21.0、npm 11.19.0、TLC 2.19、tla2tools.jar 1.7.4、Temurin 21.0.13.1+2、Playwright 1.66.1 で実行しました。教材の 0.0.12 は維持します。
 
 リポジトリのルートで、相対シンボリックリンクが有効な状態で実行します。TLC には Java のローカル待受が必要です。
 
@@ -90,4 +92,4 @@ npm run test:built
 npm run test:browser
 ```
 
-[検査スクリプト](../../tests/progress-model.sh)の `--quality` を外すと、自動変異と品質判定を省略できます。冒頭の `Reports` がログと JSON の出力先です。通常の2設定は終了0と `PASS` と未探索0が必要です。故障注入では `ERROR` や `UNCHECKED` を反例として扱いません。照合の件数、エラー、不一致は JSON でも検査します。撮影を再現する場合はビルド後に `PROGRESS_SCREENSHOTS=docs/screenshots/phase4b npm run test:browser` を実行します。
+[検査スクリプト](../../tests/progress-model.sh)の `--quality` を外すと、自動変異と品質判定を省略できます。冒頭の `Reports` がログと JSON の出力先です。通常の2設定は終了0と `PASS` と未探索0が必要です。故障注入では `ERROR` や `UNCHECKED` を反例として扱いません。照合の件数、エラー、不一致は JSON でも検査します。撮影を再現する場合はビルド後に `PROGRESS_SCREENSHOTS=docs/verification/screenshots npm run test:browser` を実行します。

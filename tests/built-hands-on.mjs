@@ -63,7 +63,7 @@ test("the ZIP contains exactly the four original model files, byte for byte", ()
   const files = unzipSync(Buffer.from(data[1], "base64"));
   assert.deepEqual(Object.keys(files).sort(), [...configs, "Login.tla"]);
   for (const [name, bytes] of Object.entries(files)) {
-    const original = readFileSync(new URL(`../docs/phase3/model/${name}`, import.meta.url));
+    const original = readFileSync(new URL(`../docs/examples/login/${name}`, import.meta.url));
     assert.deepEqual(Buffer.from(bytes), original, name);
   }
 });

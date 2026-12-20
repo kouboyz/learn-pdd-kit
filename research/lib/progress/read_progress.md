@@ -1,12 +1,12 @@
 # readProgress　保存した操作から再開地点を決める
 
-[調査一覧](__research__.md) · [検証計画](../../../plans/lib/progress/read_progress.md) · [用語と前提](../../../plans/lib/progress/glossary.md) · [実行記録](../../../docs/phase4b/README.md)
+[調査一覧](__research__.md) · [検証計画](../../../plans/lib/progress/read_progress.md) · [用語と前提](../../../plans/lib/progress/glossary.md) · [実行記録](../../../docs/verification/progress.md)
 
 ## 初回の結果と比較済みの結果
 
 最初に「必ず許可する」を選び、結果を予想したとします。条件を外して戻すと、選んでいる条件は最初と同じです。ここで条件だけを保存すると、[修正に進めるか](../review/can_fix.md)を復元できません。
 
-そこで、依頼から受理した操作を順に保存します。[演習の規則](../review/advance.md)を最初から適用すれば、回答、予想、比較状況、照合テストを頼んだ経路、最終判断を同じ手順で復元できます。結果の文面は[教材の記録](../../../src/data/checks.ts)から読みます。比較を繰り返しても、[保存する操作は12個以内](../../../docs/phase4b/spec.md)です。
+そこで、依頼から受理した操作を順に保存します。[演習の規則](../review/advance.md)を最初から適用すれば、回答、予想、比較状況、照合テストを頼んだ経路、最終判断を同じ手順で復元できます。結果の文面は[教材の記録](../../../src/data/checks.ts)から読みます。比較を繰り返しても、[保存する操作は12個以内](../../../docs/verification/progress-spec.md)です。
 
 ## 読み出した値の扱い
 

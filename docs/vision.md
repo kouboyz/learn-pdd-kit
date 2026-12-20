@@ -103,13 +103,13 @@ Phase 4 までの演習、ハンズオン、進捗保存と復習に加え、Pha
 
 Astro で静的なページを生成し、操作には TypeScript、スタイルには Tailwind CSS を使います。文面や検査記録は[教材データ](../src/data/)として画面から分けています。ブラウザで学ぶためにアカウントは要りません。進捗は同じオリジンの `localStorage` に1件保存し、サーバーへの送信や端末間の同期はしません。
 
-学習者は [PDD Kit 0.0.12](https://github.com/githubnext/pdd-kit/releases/tag/0.0.12) でログイン判定を手元で検査します。アプリの開発者は [0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) で[演習の進め方](phase4a/README.md)と[保存・復元](phase4b/README.md)を検査します。たとえば、仕様の比較前に修正できるようになると、学習者が反例を見逃すおそれがあります。こうした変更を検出するため、GitHub Actions で PR の作成・更新時と `main` への反映時に、TLC による有限モデルの検査と TypeScript での操作列の再生を繰り返します。実装の形式証明や計画の承認は別の工程です。
+学習者は [PDD Kit 0.0.12](https://github.com/githubnext/pdd-kit/releases/tag/0.0.12) でログイン判定を手元で検査します。アプリの開発者は [0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) で[演習の進め方](verification/review.md)と[保存・復元](verification/progress.md)を検査します。たとえば、仕様の比較前に修正できるようになると、学習者が反例を見逃すおそれがあります。こうした変更を検出するため、GitHub Actions で PR の作成・更新時と `main` への反映時に、TLC による有限モデルの検査と TypeScript での操作列の再生を繰り返します。実装の形式証明や計画の承認は別の工程です。
 
-PR ではビルド済みの ZIP を手元で展開し、公開先と同じ `/learn-pdd-kit/` 配下で画面を確認できます。詳細な変異検査は手動で実行します。GitHub Pages を設定して公開を有効にすると、`main` でサイトと両モデルの検証がすべて成功したときだけ、検証に使った静的ファイルをそのまま配信します。[CI とプレビューの手順](../README.md#github-actions-での継続的検証)と[公開設定・障害時の復旧](../README.md#github-pages-の設定と公開手順)を README にまとめています。
+PR ではビルド済みの ZIP を手元で展開し、公開先と同じ `/learn-pdd-kit/` 配下で画面を確認できます。詳細な変異検査は手動で実行します。GitHub Pages を設定して公開を有効にすると、`main` でサイトと両モデルの検証がすべて成功したときだけ、検証に使った静的ファイルをそのまま配信します。[CI とプレビューの手順](development.md#github-actions-での継続的検証)と[公開設定・障害時の復旧](development.md#github-pages-の設定と公開手順)を開発ガイドにまとめています。
 
 ## 参照先
 
 - [GitHub Next のプロジェクト紹介](https://githubnext.com/projects/pdd-kit/)
 - [PDD Kit 公式リポジトリ](https://github.com/githubnext/pdd-kit)
 - [試作で使用した PDD Kit 0.0.12](https://github.com/githubnext/pdd-kit/releases/tag/0.0.12)
-- [このリポジトリの開発ガイド](../AGENTS.md)
+- [開発ガイド](development.md) · [エージェント向けの指示](../AGENTS.md)

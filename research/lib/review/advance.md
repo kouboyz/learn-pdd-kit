@@ -1,6 +1,6 @@
 # advance　初回の判断を振り返るまで
 
-[調査一覧](__research__.md) · [検証計画](../../../plans/lib/review/advance.md) · [用語と前提](../../../plans/lib/review/glossary.md) · [実行記録](../../../docs/phase4a/README.md)
+[調査一覧](__research__.md) · [検証計画](../../../plans/lib/review/advance.md) · [用語と前提](../../../plans/lib/review/glossary.md) · [実行記録](../../../docs/verification/review.md)
 
 ## 教材から決めたこと
 

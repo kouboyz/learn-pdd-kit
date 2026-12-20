@@ -1,6 +1,6 @@
 # updateProgress　回答を保存し、復習中の変更を防ぐ
 
-[調査一覧](__research__.md) · [検証計画](../../../plans/lib/progress/update_progress.md) · [用語と前提](../../../plans/lib/progress/glossary.md) · [実行記録](../../../docs/phase4b/README.md)
+[調査一覧](__research__.md) · [検証計画](../../../plans/lib/progress/update_progress.md) · [用語と前提](../../../plans/lib/progress/glossary.md) · [実行記録](../../../docs/verification/progress.md)
 
 ## 見直す操作とやり直す操作
 

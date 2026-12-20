@@ -75,7 +75,7 @@
 
 ```bash
 set -eu
-src=$PWD/docs/phase3/rust
+src=$PWD/docs/examples/rust
 lab=$(mktemp -d /private/tmp/learn-pdd.XXXXXXXX)
 printf "%s\n" "$lab"
 ghdir=${GH_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/gh}
@@ -206,3 +206,7 @@ pdd-kit tool verus spec-quality --unit login --phase prove --report ../code.json
 ```
 
 </details>
+
+## 生成したファイルの出典
+
+[verus_specs.rs](src/verus_specs.rs) は、PDD Kit 0.0.12 の [Verus 用テンプレート](https://github.com/githubnext/pdd-kit/blob/0.0.12/packages/core/src/backends/verus/scaffold.ts#L204-L213) から生成しました。テンプレートの著作権表示と利用条件は [PDD Kit の MIT ライセンス](https://github.com/githubnext/pdd-kit/blob/0.0.12/LICENSE.md)（Copyright GitHub, Inc.）をご覧ください。

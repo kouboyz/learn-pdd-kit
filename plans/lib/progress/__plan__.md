@@ -1,6 +1,6 @@
 # 演習の進捗を保存して振り返る
 
-[上の階層](../__plan__.md) · [調査記録](../../../research/lib/progress/__research__.md) · [学習者から見た仕様](../../../docs/phase4b/spec.md) · [検証記録](../../../docs/phase4b/README.md)
+[上の階層](../__plan__.md) · [調査記録](../../../research/lib/progress/__research__.md) · [学習者から見た仕様](../../../docs/verification/progress-spec.md) · [検証記録](../../../docs/verification/progress.md)
 
 ```text
 トップ／演習 → 保存列を再生 → 続きから再開 → 受理した操作を保存

@@ -11,7 +11,7 @@ Shared vocabulary for humans and agents.
 1人が依頼から最終判断まで進む1回の演習。最初の回答と比較中の条件は[別の値](../review/glossary.md)として扱う。
 
 **操作列**:
-今の試行で受理した操作を順に並べたもの。画面内の列は `local`、保存した列は `durable`。比較の切り替えは[最大2回分](../../../docs/phase4b/spec.md)を残す。
+今の試行で受理した操作を順に並べたもの。画面内の列は `local`、保存した列は `durable`。比較の切り替えは[最大2回分](../../../docs/verification/progress-spec.md)を残す。
 
 **更新 ID**:
 保存ごとに生成する32桁の16進数 `revision`。同じ操作列を持つ別の試行を区別する。

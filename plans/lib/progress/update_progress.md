@@ -12,7 +12,7 @@ Status: draft
 - **Entrypoints:**
   - `updateProgress`: 現在の試行と操作を受け取り、保存の成否を区別して画面に返す.
 
-[計画一覧](__plan__.md) · [調査記録](../../../research/lib/progress/update_progress.md) · [検査方針](../../../research/lib/progress/update_progress.md#proof-strategy) · [実行結果](../../../docs/phase4b/README.md)
+[計画一覧](__plan__.md) · [調査記録](../../../research/lib/progress/update_progress.md) · [検査方針](../../../research/lib/progress/update_progress.md#proof-strategy) · [実行結果](../../../docs/verification/progress.md)
 
 ```mermaid
 flowchart LR

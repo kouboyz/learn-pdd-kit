@@ -12,7 +12,7 @@ Status: draft
 - **Entrypoints:**
   - `readProgress`: 保存値を検査して現在の演習を復元し、使えない記録では理由を区別して依頼に戻す.
 
-[計画一覧](__plan__.md) · [調査記録](../../../research/lib/progress/read_progress.md) · [検査方針](../../../research/lib/progress/read_progress.md#proof-strategy) · [実行結果](../../../docs/phase4b/README.md)
+[計画一覧](__plan__.md) · [調査記録](../../../research/lib/progress/read_progress.md) · [検査方針](../../../research/lib/progress/read_progress.md#proof-strategy) · [実行結果](../../../docs/verification/progress.md)
 
 ```mermaid
 flowchart LR

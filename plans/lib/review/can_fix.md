@@ -12,7 +12,7 @@ Status: draft
 - **Entrypoints:**
   - `canFix`: 両仕様の比較後、両条件が有効で未修正の場合だけ真を返す.
 
-[計画一覧](__plan__.md) · [調査記録](../../../research/lib/review/can_fix.md) · [検査方針](../../../research/lib/review/can_fix.md#proof-strategy) · [実行結果](../../../docs/phase4a/README.md)
+[計画一覧](__plan__.md) · [調査記録](../../../research/lib/review/can_fix.md) · [検査方針](../../../research/lib/review/can_fix.md#proof-strategy) · [実行結果](../../../docs/verification/review.md)
 
 ```mermaid
 flowchart LR

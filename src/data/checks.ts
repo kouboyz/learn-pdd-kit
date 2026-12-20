@@ -10,7 +10,7 @@ const denyAll = "全員を拒否";
 const reject = "違えば拒否";
 const both = "違えば拒否、正しければ許可";
 
-// The numbers match the configurations in docs/phase3/model, regardless of the initial answer.
+// The numbers match the configurations in docs/examples/login, regardless of the initial answer.
 export const checks = {
   unspecified: { label: "01 元の依頼だけ", decision: denyAll, conditions: reject, result: "PASS" },
   required: { label: "02 一致時の許可を追加", decision: denyAll, conditions: both, result: "COUNTEREXAMPLE" },

@@ -1,4 +1,4 @@
-# B の準備　Codex への登録を確認する
+# Codex への登録を確認する
 
 PDD Kit 0.0.12 を空の Codex 環境に導入し、プラグイン、スキル、MCP サーバーの登録を確認しました。ここでは検証器の導入やモデルへの依頼は行いません。証明を再実行したい場合は [Rust と Verus](rust/README.md) または [TypeScript と LemmaScript](typescript/README.md) の手順に進めます。
 

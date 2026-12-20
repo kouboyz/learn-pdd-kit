@@ -12,7 +12,7 @@ Status: draft
 - **Entrypoints:**
   - `advance`: 現在の状態と操作から次の状態を返し、今できない操作では状態を保つ.
 
-[計画一覧](__plan__.md) · [調査記録](../../../research/lib/review/advance.md) · [検査方針](../../../research/lib/review/advance.md#proof-strategy) · [実行結果](../../../docs/phase4a/README.md)
+[計画一覧](__plan__.md) · [調査記録](../../../research/lib/review/advance.md) · [検査方針](../../../research/lib/review/advance.md#proof-strategy) · [実行結果](../../../docs/verification/review.md)
 
 ```mermaid
 flowchart TD

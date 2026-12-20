@@ -1,6 +1,6 @@
-# A　全員を拒否するのに、なぜ合格する？
+# 全員を拒否するのに、なぜ合格する？
 
-[Phase 2 の記録](../../../src/data/checks.ts) と同じ条件を [Login.tla](Login.tla) に書き起こしました。ここでは手元の PDD Kit から TLC を呼び、ログイン判定の有限モデルを検査します。初回の合否を予想してから実行してください。
+[ブラウザ演習の記録](../../../src/data/checks.ts) と同じ条件を [Login.tla](Login.tla) に書き起こしました。ここでは手元の PDD Kit から TLC を呼び、ログイン判定の有限モデルを検査します。初回の合否を予想してから実行してください。
 
 ## 何を変えるか
 
@@ -25,7 +25,7 @@ macOS で Node.js 24.20 以上、npm、GitHub CLI（`gh`、github.com にログ�
   lab=$(mktemp -d /private/tmp/learn-pdd-model.XXXXXXXX)
   echo "$lab"
   mkdir -p "$lab/home" "$lab/model"
-  cp docs/phase3/model/Login.tla docs/phase3/model/*.cfg "$lab/model/"
+  cp docs/examples/login/Login.tla docs/examples/login/*.cfg "$lab/model/"
   cd "$lab"
   export HOME="$lab/home"
   export XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache"
