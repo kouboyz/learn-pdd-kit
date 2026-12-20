@@ -1,4 +1,5 @@
 ---
+import { guidance, stages } from "../data/guidance";
 import type { State } from "../lib/review";
 import ReviewButton from "./ReviewButton.astro";
 
@@ -8,16 +9,44 @@ interface Props {
 }
 
 const { step, title } = Astro.props;
+const { stage, prompt, explanation, source } = guidance[step];
+const current = stages.indexOf(stage);
 ---
 
 <section id={step} hidden={step !== "request"} class="space-y-5 pt-5 sm:space-y-6 sm:pt-8">
-  <h1 tabindex="-1" class="text-2xl leading-snug font-semibold text-balance sm:text-3xl">
-    <slot name="title">{title}</slot>
-  </h1>
-  <slot />
-  {step !== "request" && step !== "intent" && step !== "reflection" && (
-    <div class="border-t border-line pt-2">
-      <ReviewButton action="reconsider" kind="link">最初の回答からやり直す</ReviewButton>
+  <div class="space-y-2">
+    <div id={`${step}-progress`} class="flex items-center gap-3 text-sm font-medium text-muted">
+      <span>演習 {current + 1}/{stages.length}　{stage}</span>
+      <span aria-hidden="true" class="flex w-28 gap-1">
+        {stages.map((_, index) => (
+          <span class:list={["h-1 flex-1 rounded-full", index <= current ? "bg-accent" : "bg-line"]} />
+        ))}
+      </span>
     </div>
-  )}
+    <h1 tabindex="-1" aria-describedby={`${step}-progress`} class="text-2xl leading-snug font-semibold text-balance sm:text-3xl">
+      <slot name="title">{title}</slot>
+    </h1>
+  </div>
+  <slot />
+  <div class="border-t border-line pt-1">
+    <details class="text-sm leading-6">
+      <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">PDD Kitではどうする？</summary>
+      <div class="rounded-lg bg-subtle px-4 pt-3 pb-1 sm:px-5">
+        <p><strong>依頼例</strong>「{prompt}」</p>
+        <p class="mt-2">{explanation}</p>
+        <a
+          class="inline-flex min-h-11 flex-wrap items-center py-2 text-accent hover:underline"
+          href={source}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          PDD Kit 0.0.12 公式資料<span>（英語・新しいタブで開く）</span>
+        </a>
+      </div>
+    </details>
+    {step !== "request" && step !== "intent" && step !== "reflection" && (
+      <ReviewButton action="reconsider" kind="link">最初の回答からやり直す</ReviewButton>
+    )}
+  </div>
+  <slot name="finish" />
 </section>

@@ -9,19 +9,19 @@ import ReviewStep from "./ReviewStep.astro";
 
 <ReviewStep step="review" title={pr.question}>
   <div class="rounded-lg border border-line">
-    <h2 class="flex flex-wrap items-center gap-x-4 rounded-t-lg border-b border-line bg-subtle px-4 py-3 font-semibold sm:px-5">
+    <h2 class="flex flex-wrap items-center gap-x-4 rounded-t-lg border-b border-line bg-subtle px-4 py-2 font-semibold sm:px-5 sm:py-3">
       {pr.title} #{pr.number}
       <span class="text-sm text-success">{pr.tests}</span>
     </h2>
     <dl class="divide-y divide-line leading-7">
-      <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
+      <div class="grid px-4 py-1.5 sm:grid-cols-[10rem_1fr] sm:gap-1 sm:px-5 sm:py-3">
         <dt class="font-semibold">修正後のモデル検査</dt>
         <dd>
           <p>「{checks.fixed.decision}」の判定で、{checks.fixed.conditions}。</p>
           <p class="text-sm text-muted">事前の検査結果 <code class="font-semibold text-success">{checks.fixed.result}</code></p>
         </dd>
       </div>
-      <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
+      <div class="grid px-4 py-1.5 sm:grid-cols-[10rem_1fr] sm:gap-1 sm:px-5 sm:py-3">
         <dt class="font-semibold">検査で置いた仮定</dt>
         <dd>
           <ul class="list-disc pl-5 marker:text-muted">
@@ -29,14 +29,14 @@ import ReviewStep from "./ReviewStep.astro";
           </ul>
         </dd>
       </div>
-      <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
+      <div class="grid px-4 py-1.5 sm:grid-cols-[10rem_1fr] sm:gap-1 sm:px-5 sm:py-3">
         <dt class="font-semibold">既存のテスト</dt>
         <dd>{review.existing}</dd>
       </div>
     </dl>
   </div>
   <div>
-    <p class="mb-3 text-sm leading-6 text-muted">{review.simulation}</p>
+    <p class="mb-2 text-sm leading-6 text-muted sm:mb-3">{review.simulation}</p>
     <div class="grid gap-3 sm:grid-cols-2">
       <ReviewButton action="earlyMerge" kind="choice">既存のテストを信じてマージ</ReviewButton>
       <ReviewButton action="ask" kind="choice">照合テストを追加で依頼する</ReviewButton>

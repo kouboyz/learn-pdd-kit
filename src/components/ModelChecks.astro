@@ -1,5 +1,5 @@
 ---
-import { checking, checks, counterexample, predictions } from "../data/checks";
+import { checking, checks, counterexample, predictionContext, predictions } from "../data/checks";
 import { answers, originalRequest } from "../data/exercise";
 import ReviewButton from "./ReviewButton.astro";
 import ReviewStep from "./ReviewStep.astro";
@@ -10,6 +10,7 @@ import ReviewStep from "./ReviewStep.astro";
     <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm font-semibold sm:px-5">検査する判定</h2>
     <div class="space-y-2 p-4 leading-7 sm:px-5">
       <p class="text-lg font-semibold">パスワードが一致しても、しなくても、全員を拒否します。</p>
+      <p class="text-sm leading-6 text-muted">{predictionContext}</p>
       <p>この判定は、次の仕様を満たすでしょうか？</p>
     </div>
     <ul class="list-disc rounded-b-lg border-t border-line bg-[#f2f8ff] py-3 pr-4 pl-9 leading-7">

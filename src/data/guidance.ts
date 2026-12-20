@@ -1,0 +1,77 @@
+import type { State } from "../lib/review";
+
+export const stages = ["依頼", "意図", "仕様", "モデル検査", "PR判断", "振り返り"] as const;
+
+const docs = "https://github.com/githubnext/pdd-kit/blob/0.0.12";
+const readme = `${docs}/README.md`;
+const backends = `${docs}/packages/core/docs/proof-backends.md`;
+
+type Guidance = {
+  stage: typeof stages[number];
+  prompt: string;
+  explanation: string;
+  source: string;
+};
+
+export const guidance = {
+  request: {
+    stage: "依頼",
+    prompt: "PDD Kitで、このPRのログイン判定を検証する計画を立ててください。",
+    explanation: "手元のプロジェクトでエージェントに依頼すると、コードやテストを読み、判断に迷う点を質問します。あなたはまず、どの処理を調べたいか伝えます。",
+    source: `${readme}#run-your-first-verification-task`,
+  },
+  intent: {
+    stage: "意図",
+    prompt: "パスワードが一致したときの動作で、まだ決めていない点を教えてください。",
+    explanation: "pdd-plan は、エージェントが質問であなたの意図を確かめ、仕様をまとめるためのスキルです。一致したらどうするかは、あなたが決めます。",
+    source: `${readme}#how-it-works`,
+  },
+  spec: {
+    stage: "仕様",
+    prompt: "ログイン判定が守る条件と、前提にする仮定を分けてください。",
+    explanation: "エージェントが計画を作成したら、plans/__plan__.md からログイン判定の仕様と仮定を読みます。自分の回答が反映されたか、照合結果を信頼してよいかを承認前に確かめます。",
+    source: `${readme}#review-the-plan`,
+  },
+  predict: {
+    stage: "モデル検査",
+    prompt: "判定をわざと変えたモデルで、今の仕様を試してください。",
+    explanation: "PDD Kitを使うエージェントは、モデルのコピーを一か所だけ変え、検査で誤りを見つけられるか試せます。ここでは、教材で用意した判定の検査結果を予想します。",
+    source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
+  },
+  records: {
+    stage: "モデル検査",
+    prompt: "仕様だけを変えた場合と、判定だけを変えた場合の検査結果を比べてください。",
+    explanation: "エージェントは TLA+ で書いたモデルを TLC で検査できます。ここでは事前の記録を読み、仕様と判定のどちらを見直すか考えます。実装の正しさはこの検査だけでは証明できません。",
+    source: `${backends}#which-backend-proves-your-code`,
+  },
+  review: {
+    stage: "PR判断",
+    prompt: "ログイン判定について、証明したこと、テストしたこと、仮定したことを分けてください。",
+    explanation: "エージェントの報告を読み、マージに必要な確認がそろったか判断します。この模擬PRで判定について読めるのはモデル検査の記録です。実装の証明は行っていません。",
+    source: `${readme}#read-the-report-with-your-agent`,
+  },
+  gap: {
+    stage: "PR判断",
+    prompt: "照合結果が正しいという仮定を、どのテストで確かめられますか？",
+    explanation: "エージェントは、正しさを仮定した外部の処理にもテストを提案できます。あなたは、照合を誤ると何が起きるか考え、追加で確かめたい例を伝えます。",
+    source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
+  },
+  tests: {
+    stage: "PR判断",
+    prompt: "照合テストの入力と、期待した値、実際に返った値を並べてください。",
+    explanation: "エージェントは外部の処理をテストし、仮定どおりに動いたか報告します。ここでは模擬テストの2例を読み、一致と不一致の両方を確認できたか判断します。",
+    source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
+  },
+  decide: {
+    stage: "PR判断",
+    prompt: "モデルと実際のログイン判定を、同じ入力で比べた結果はありますか？",
+    explanation: "エージェントはモデルと実装の動作をテストで比較できます。今回の模擬テストは照合処理だけです。未確認の点を踏まえて、マージするかはあなたが決めます。",
+    source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
+  },
+  reflection: {
+    stage: "振り返り",
+    prompt: "次の変更でもログイン判定のモデル検査をCIで繰り返せるようにしてください。",
+    explanation: "エージェントは pdd-ship スキルで検証手順をCIに組み込めます。どの条件を毎回確かめたいか伝えましょう。この演習では提案までで、CIの設定は変わりません。",
+    source: `${backends}#add-the-gate-to-ci`,
+  },
+} as const satisfies Record<State["step"], Guidance>;
