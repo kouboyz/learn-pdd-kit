@@ -31,4 +31,3 @@ npm run test:browser
 - Pages の配信元は GitHub Actions。`github-pages` 環境は `main` のみ許可し、リポジトリ変数 `PAGES_ENABLED=true` で公開を有効化。
 - `main` への push でサイトと両モデルの検証が成功し、対象コミットが最新なら、検証済みの `dist/` をそのまま公開。
 - 手動実行は両モデルの詳細検証のみ。PR と手動実行では公開しない。
-- 初回公開後、README のクイックスタートと各節から模擬 PR（`/learn-pdd-kit/`）、ハンズオン（`hands-on/`）、依頼文（`hands-on/#own-pr`）にリンクする。
