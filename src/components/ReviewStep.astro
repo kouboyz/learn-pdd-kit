@@ -1,15 +1,23 @@
 ---
 import type { State } from "../lib/review";
+import ReviewButton from "./ReviewButton.astro";
 
 interface Props {
   step: State["step"];
-  title: string;
+  title?: string;
 }
 
 const { step, title } = Astro.props;
 ---
 
 <section id={step} hidden={step !== "request"} class="space-y-5 pt-5 sm:space-y-6 sm:pt-8">
-  <h1 tabindex="-1" class="text-2xl leading-snug font-semibold text-balance sm:text-3xl">{title}</h1>
+  <h1 tabindex="-1" class="text-2xl leading-snug font-semibold text-balance sm:text-3xl">
+    <slot name="title">{title}</slot>
+  </h1>
   <slot />
+  {step !== "request" && step !== "intent" && (
+    <div class="border-t border-line pt-2">
+      <ReviewButton action="reconsider" kind="link">回答を選び直す</ReviewButton>
+    </div>
+  )}
 </section>

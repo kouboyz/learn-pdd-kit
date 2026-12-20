@@ -1,0 +1,21 @@
+---
+import type { Action } from "../lib/review";
+
+interface Props {
+  action: Action;
+  kind?: "primary" | "choice" | "link";
+}
+
+const { action, kind = "primary" } = Astro.props;
+---
+
+<button type="button" data-action={action} class:list={[
+  "cursor-pointer font-semibold",
+  kind === "link"
+    ? "min-h-11 text-sm text-accent hover:underline"
+    : "min-h-12 rounded-md border px-4 py-2.5 shadow-xs",
+  kind === "primary" && "border-black/15 bg-success text-white hover:bg-[#166d30] active:bg-[#125b28] max-sm:w-full",
+  kind === "choice" && "border-line text-accent hover:border-accent hover:bg-[#f2f8ff]",
+]}>
+  <slot />
+</button>
