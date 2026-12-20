@@ -14,6 +14,15 @@ experience, and design direction.
 - Write UI text, learning content, documentation,
   PR descriptions, and progress reports in Japanese.
 
+## Documentation
+
+- Keep developer docs concise and project-specific.
+  Assume familiarity with standard development tools.
+- Link to code, configuration, or upstream docs
+  instead of restating them.
+- Keep learner-facing instructions self-contained.
+  Introduce unfamiliar terms when learners need them.
+
 ## Development
 
 - Implement only the explicitly requested scope.

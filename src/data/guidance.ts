@@ -1,8 +1,8 @@
 import type { State } from "../lib/review";
+import { docs } from "./pddKit.ts";
 
 export const stages = ["依頼", "意図", "仕様", "モデル検査", "PR判断", "振り返り"] as const;
 
-const docs = "https://github.com/githubnext/pdd-kit/blob/0.0.12";
 const readme = `${docs}/README.md`;
 const backends = `${docs}/packages/core/docs/proof-backends.md`;
 

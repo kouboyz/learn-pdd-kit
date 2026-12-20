@@ -1,6 +1,6 @@
 # canFix　条件を保って判定だけを変える
 
-[調査一覧](__research__.md) · [検証計画](../../../plans/lib/review/can_fix.md) · [用語と前提](../../../plans/lib/review/glossary.md) · [実行記録](../../../docs/phase4a/README.md)
+[調査一覧](__research__.md) · [検証計画](../../../plans/lib/review/can_fix.md) · [用語と前提](../../../plans/lib/review/glossary.md) · [実行記録](../../../docs/verification/review.md)
 
 [教材](../../../src/data/checks.ts)では強い仕様の反例を見た後、両条件を保って判定だけを直す。最初から必須なら、条件を一度外して未指定と比べ、もう一度戻す。未指定からは一度加えればよい。単に現在の条件が必須かを調べると、最初の回答が必須のとき比較を飛ばせてしまう。
 

@@ -7,7 +7,7 @@ import { advance, initialState } from "../src/lib/review.ts";
 test("each screen has a request example and a versioned official reference", () => {
   for (const [step, { prompt, explanation, source }] of Object.entries(guidance)) {
     assert.ok(prompt.trim() && explanation.trim(), step);
-    assert.match(source, /^https:\/\/github\.com\/githubnext\/pdd-kit\/blob\/0\.0\.12\/[\w/-]+\.md#[\w-]+$/, step);
+    assert.match(source, /^https:\/\/github\.com\/githubnext\/pdd-kit\/blob\/0\.0\.13\/[\w/-]+\.md#[\w-]+$/, step);
   }
 });
 

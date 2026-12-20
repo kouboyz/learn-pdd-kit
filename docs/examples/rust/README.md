@@ -63,11 +63,11 @@
 
 ## 手元で 3 回実行する
 
-完成したサンプルを一時領域にコピーして、対話の後半を再現します。CLI のみで実行できます。対話から始めたい場合は [Codex への導入](../codex.md) を参照し、別の空の作業場所で上の依頼から一つずつ進めてください。回答の文面や質問の順序は変わり得ます。
+完成したサンプルを一時領域にコピーし、PDD Kit 0.0.13 の CLI で対話の後半を試します。掲載した出力と所要時間は 0.0.12 での記録です。対話から始めたい場合は [Codex への導入](../codex.md) を参照し、別の空の作業場所で上の依頼から一つずつ進めてください。回答の文面や質問の順序は変わり得ます。
 
 ### 準備
 
-実測は macOS 27.0.1 arm64、Command Line Tools、Git、Node.js 26.11.1、npm 11.20.0、GitHub CLI 2.102.0。公式の [導入条件](https://github.com/githubnext/pdd-kit/blob/0.0.12/docs/getting-started/installation.md) は Node.js 24.20 以上です。実験では `gh` が github.com にサインイン済みであることが検証ツールの初回取得に必要でした。先に `gh auth status` を確認します。
+macOS 用の手順です。Command Line Tools と [Node.js 24.20 以上](https://github.com/githubnext/pdd-kit/blob/0.0.13/docs/getting-started/installation.md) を用意します。実験では `gh` が github.com にサインイン済みであることが検証ツールの初回取得に必要でした。先に `gh auth status` を確認します。
 
 リポジトリ直下で `/bin/bash --noprofile --norc` を起動し、以下を同じシェルで進めます。`PATH` は引き継ぐので、`node`、`npm`、`git`、`gh`、`curl` が使えることを確認します。既存の GitHub CLI の設定場所は Verus の導入時だけ指定します。ネット接続が必要です。
 
@@ -75,7 +75,7 @@
 
 ```bash
 set -eu
-src=$PWD/docs/phase3/rust
+src=$PWD/docs/examples/rust
 lab=$(mktemp -d /private/tmp/learn-pdd.XXXXXXXX)
 printf "%s\n" "$lab"
 ghdir=${GH_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/gh}
@@ -87,8 +87,8 @@ export CARGO_HOME="$HOME/.cargo" PATH="$HOME/.local/bin:$PATH"
 mkdir -p "$HOME" "$TMPDIR" "$lab/login"
 cp -R "$src"/Cargo.toml "$src"/Cargo.lock "$src"/src "$src"/plans "$src"/research "$lab/login/"
 cd "$lab"
-curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/0.0.12/scripts/install.sh -o install.sh
-bash install.sh --minimal --version 0.0.12
+curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/0.0.13/scripts/install.sh -o install.sh
+bash install.sh --minimal --version 0.0.13
 pdd-kit --version
 cd login
 git init -q
@@ -157,7 +157,7 @@ cargo build --locked
 
 ## 計画と検証で実際に起きたこと
 
-[公式の計画手順](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/codex/.plugin-root/skills/pdd-plan/SKILL.md) に沿い、`pdd-kit tool progress record login` で `plan.intent`、`plan.backend --backend verus`、`plan.spec`、`plan.check` を記録しました。これらは進捗の記録で、仕様や実装は Codex が書きました。
+[公式の計画手順](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/codex/.plugin-root/skills/pdd-plan/SKILL.md) に沿い、`pdd-kit tool progress record login` で `plan.intent`、`plan.backend --backend verus`、`plan.spec`、`plan.check` を記録しました。これらは進捗の記録で、仕様や実装は Codex が書きました。
 
 | 工程 | 作成したファイルと確認内容 |
 | --- | --- |
@@ -170,11 +170,11 @@ cargo build --locked
 
 **草案の形式検査**では `pdd-kit tool plan check plans/login.md` が最初は終了 1 でした。Description 末尾の「。」を「.」に変更後も、ソースの相対リンク 4 件が指摘されました。同梱の草案は実装後のコミットにリンクし直して終了 0 を確認した版です。計画時の未実装コードは含めていません。
 
-[正式な証明手順](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/codex/.plugin-root/skills/pdd-prove/SKILL.md) は開始条件の確認までです。異なるモデル系統の 2 者による計画レビューも、証明を破れるか試す 2 者の検査も実施していません。そこで [単一関数を直接調べる方法](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/codex/.plugin-root/skills/pdd-kit-manual/SKILL.md#choose-the-path) でバックエンドを実行しました。実験後の `pdd-kit tool progress show --format checklist` は `login · 19% done`、`Checking the contracts`。正式な `approved` や `proved` は記録していません。
+[正式な証明手順](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/codex/.plugin-root/skills/pdd-prove/SKILL.md) は開始条件の確認までです。異なるモデル系統の 2 者による計画レビューも、証明を破れるか試す 2 者の検査も実施していません。そこで [単一関数を直接調べる方法](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/codex/.plugin-root/skills/pdd-kit-manual/SKILL.md#choose-the-path) でバックエンドを実行しました。実験後の `pdd-kit tool progress show --format checklist` は `login · 19% done`、`Checking the contracts`。正式な `approved` や `proved` は記録していません。
 
 ### 実測値
 
-対話時に同じ作業場所で各 1 回。表は「終了コード / 経過秒」です。計画時に依存関係のビルドが済んでおり、初回のツール取得時間は別です。
+計測環境は PDD Kit 0.0.12、macOS 27.0.1 arm64、Command Line Tools、Git、Node.js 26.11.1、npm 11.20.0、GitHub CLI 2.102.0。対話時に同じ作業場所で各 1 回。表は「終了コード / 経過秒」です。計画時に依存関係のビルドが済んでおり、初回のツール取得時間は別です。
 
 | コマンド | 一致時だけ許可 | 全員拒否 | 修正後 |
 | --- | --- | --- | --- |
@@ -206,3 +206,7 @@ pdd-kit tool verus spec-quality --unit login --phase prove --report ../code.json
 ```
 
 </details>
+
+## 生成したファイルの出典
+
+[verus_specs.rs](src/verus_specs.rs) は、PDD Kit 0.0.12 の [Verus 用テンプレート](https://github.com/githubnext/pdd-kit/blob/0.0.12/packages/core/src/backends/verus/scaffold.ts#L204-L213) から生成しました。テンプレートの著作権表示と利用条件は [PDD Kit の MIT ライセンス](https://github.com/githubnext/pdd-kit/blob/0.0.12/LICENSE.md)（Copyright GitHub, Inc.）をご覧ください。

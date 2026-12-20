@@ -1,8 +1,8 @@
 # visibleRecords　比較に必要な記録
 
-[調査一覧](__research__.md) · [検証計画](../../../plans/lib/review/visible_records.md) · [用語と前提](../../../plans/lib/review/glossary.md) · [実行記録](../../../docs/phase4a/README.md)
+[調査一覧](__research__.md) · [検証計画](../../../plans/lib/review/visible_records.md) · [用語と前提](../../../plans/lib/review/glossary.md) · [実行記録](../../../docs/verification/review.md)
 
-[教材の3件](../../../src/data/checks.ts)と[手元で検査する設定](../../../docs/phase3/model/)を対応させる。「最初の仕様」と呼ぶと、必須を選んだ人が最初に読む 02 と、手元で最初に検査する 01 を取り違える。
+[教材の3件](../../../src/data/checks.ts)と[手元で検査する設定](../../../docs/examples/login/)を対応させる。「最初の仕様」と呼ぶと、必須を選んだ人が最初に読む 02 と、手元で最初に検査する 01 を取り違える。
 
 | キー | 設定 | 比較で確かめること |
 | --- | --- | --- |

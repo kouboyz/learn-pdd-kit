@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { unzipSync } from "fflate";
 import { checks } from "../src/data/checks.ts";
+import { version } from "../src/data/pddKit.ts";
 
 const page = (path) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), "utf8");
 const lesson = page("hands-on/");
@@ -63,7 +64,7 @@ test("the ZIP contains exactly the four original model files, byte for byte", ()
   const files = unzipSync(Buffer.from(data[1], "base64"));
   assert.deepEqual(Object.keys(files).sort(), [...configs, "Login.tla"]);
   for (const [name, bytes] of Object.entries(files)) {
-    const original = readFileSync(new URL(`../docs/phase3/model/${name}`, import.meta.url));
+    const original = readFileSync(new URL(`../docs/examples/login/${name}`, import.meta.url));
     assert.deepEqual(Buffer.from(bytes), original, name);
   }
 });
@@ -100,6 +101,7 @@ test("learners get clues before the question and see the actual changes only in 
 });
 
 test("setup targets one CLI at a time and also offers agent-free installation", () => {
+  const install = `curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/${version}/scripts/install.sh | bash -s -- --version ${version}`;
   const installs = snippets.filter((line) => line.startsWith("curl -fsSL "));
   assert.equal(installs.length, 4);
   const setup = details.find(([, attrs]) => attrs.includes('class="install"'))[2];
@@ -110,11 +112,11 @@ test("setup targets one CLI at a time and also offers agent-free installation", 
     assert.ok(group, id);
     const commands = codeBlocks(group).filter((line) => line.includes("--agents"));
     assert.equal(commands.length, 2);
-    assert.ok(commands[0].startsWith("curl -fsSL ") && commands[0].endsWith(`--version 0.0.12 --agents ${id}`));
+    assert.equal(commands[0], `${install} --agents ${id}`);
     assert.equal(commands[1], `pdd-kit setup --agents ${id}`);
   }
   const manual = groups.find((html) => html.includes('data-for="manual"'));
-  assert.ok(codeBlocks(manual).some((line) => line.endsWith("--version 0.0.12 --minimal")));
+  assert.ok(codeBlocks(manual).includes(`${install} --minimal`));
   assert.doesNotMatch(manual, /--agents/);
 });
 

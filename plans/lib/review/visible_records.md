@@ -12,7 +12,7 @@ Status: draft
 - **Entrypoints:**
   - `visibleRecords`: 現在の段階で参照できる検査記録のキーを教材の順で返す.
 
-[計画一覧](__plan__.md) · [調査記録](../../../research/lib/review/visible_records.md) · [検査方針](../../../research/lib/review/visible_records.md#proof-strategy) · [実行結果](../../../docs/phase4a/README.md)
+[計画一覧](__plan__.md) · [調査記録](../../../research/lib/review/visible_records.md) · [検査方針](../../../research/lib/review/visible_records.md#proof-strategy) · [実行結果](../../../docs/verification/review.md)
 
 ```mermaid
 flowchart LR

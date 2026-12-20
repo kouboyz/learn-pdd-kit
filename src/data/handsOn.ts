@@ -1,4 +1,5 @@
 import { checks, counterexample } from "./checks";
+import { docs, version } from "./pddKit.ts";
 
 export const agents = [
   {
@@ -33,10 +34,9 @@ export const agents = [
   },
 ] as const;
 
-export const version = "0.0.12";
-const docs = `https://github.com/githubnext/pdd-kit/blob/${version}/docs/getting-started`;
-export const guide = `${docs}/installation.md`;
-export const troubleshooting = `${docs}/troubleshooting.md`;
+const gettingStarted = `${docs}/docs/getting-started`;
+export const guide = `${gettingStarted}/installation.md`;
+export const troubleshooting = `${gettingStarted}/troubleshooting.md`;
 export const installer = `https://raw.githubusercontent.com/githubnext/pdd-kit/${version}/scripts/install.sh`;
 export function installCommand(agent?: (typeof agents)[number]["id"]) {
   const mode = agent ? `--agents ${agent}` : "--minimal";

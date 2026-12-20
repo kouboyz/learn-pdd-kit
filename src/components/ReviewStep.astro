@@ -1,5 +1,6 @@
 ---
 import { guidance, stages } from "../data/guidance";
+import { version } from "../data/pddKit";
 import type { State } from "../lib/review";
 import ReviewButton from "./ReviewButton.astro";
 
@@ -40,7 +41,7 @@ const current = stages.indexOf(stage);
           target="_blank"
           rel="noopener noreferrer"
         >
-          PDD Kit 0.0.12 公式資料<span>（英語・新しいタブで開く）</span>
+          PDD Kit {version} 公式資料<span>（英語・新しいタブで開く）</span>
         </a>
       </div>
     </details>

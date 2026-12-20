@@ -2,7 +2,7 @@
 
 [調査一覧](__research__.md) ・ [計画](../plans/login.md)
 
-再現手順と対話の記録は教材リポジトリの `docs/phase3/rust/README.md` にある。
+再現手順と対話の記録は教材リポジトリの `docs/examples/rust/README.md` にある。
 
 ## Proof strategy
 

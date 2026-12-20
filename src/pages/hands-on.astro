@@ -4,16 +4,17 @@ import "../styles/hands-on.css";
 import Site from "../layouts/Site.astro";
 import CopyText from "../components/CopyText.astro";
 import HandsOnSetup from "../components/HandsOnSetup.astro";
-import { agents, checkCommand, model, prompt, prPrompt, runs, version } from "../data/handsOn";
+import { agents, checkCommand, model, prompt, prPrompt, runs } from "../data/handsOn";
+import { version } from "../data/pddKit";
 import { pullRequest as pr } from "../data/pullRequest";
 
 const files = [model, ...runs.map(({ file }) => file)];
-const sources = import.meta.glob<string>("../../docs/phase3/model/*.{cfg,tla}", {
+const sources = import.meta.glob<string>("../../docs/examples/login/*.{cfg,tla}", {
   query: "?raw", import: "default", eager: true,
 });
 // Package the four lesson files at build time, with a stable ZIP timestamp.
 const entries = files.map((file) => {
-  const source = sources[`../../docs/phase3/model/${file}`];
+  const source = sources[`../../docs/examples/login/${file}`];
   if (!source) throw new Error(`Missing model file: ${file}`);
   return [file, strToU8(source)];
 });

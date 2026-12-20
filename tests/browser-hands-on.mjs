@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { preview } from "astro";
 import { chromium } from "playwright";
+import { version } from "../src/data/pddKit.ts";
 
 let server, browser;
 before(async () => {
@@ -47,7 +48,7 @@ test("switching CLI updates the setup, sign-in instructions and copy target toge
     assert.equal(copied, await run.locator(".message code").textContent());
   }
   await page.selectOption("#agent", "manual");
-  assert.match(await page.locator(".steps:visible").innerText(), /--version 0\.0\.12 --minimal/);
+  assert.ok((await page.locator(".steps:visible").innerText()).includes(`--version ${version} --minimal`));
   assert.doesNotMatch(await page.locator(".install").innerText(), /--agents/);
   assert.equal(await page.locator("#model-setup").isVisible(), true);
   const commands = page.getByRole("button", { name: /\.cfg/ });

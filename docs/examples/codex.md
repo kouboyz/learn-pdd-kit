@@ -1,10 +1,10 @@
-# B の準備　Codex への登録を確認する
+# Codex への登録を確認する
 
-PDD Kit 0.0.12 を空の Codex 環境に導入し、プラグイン、スキル、MCP サーバーの登録を確認しました。ここでは検証器の導入やモデルへの依頼は行いません。証明を再実行したい場合は [Rust と Verus](rust/README.md) または [TypeScript と LemmaScript](typescript/README.md) の手順に進めます。
+一時的な Codex 環境に [PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/codex/README.md) を導入し、プラグイン、スキル、MCP サーバーの登録を確かめます。証明を試す場合は [Rust と Verus](rust/README.md) または [TypeScript と LemmaScript](typescript/README.md) に進んでください。
 
 ## 既存の設定を変えずに試す
 
-macOS のターミナルで、Node.js 24.20 以上、npm、Codex CLI が使えることを確認します。各コマンドのディレクトリは `PATH` に絶対パスで指定します。ダウンロードにはネット接続が必要です。[公式インストーラー](https://github.com/githubnext/pdd-kit/releases/tag/0.0.12) の対象を Codex に限定します。下のコマンドは一時ディレクトリ内で新しい HOME と CODEX_HOME を使い、普段の Codex の認証情報や設定はコピーしません。
+macOS のターミナルで、Node.js 24.20 以上、npm、Codex CLI が使えることを確認します。各コマンドのディレクトリは `PATH` に絶対パスで指定します。ダウンロードにはネット接続が必要です。[公式インストーラー](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) の対象を Codex に限定します。下のコマンドは一時ディレクトリ内で新しい HOME と CODEX_HOME を使い、普段の Codex の認証情報や設定はコピーしません。
 
 ~~~bash
 (
@@ -13,7 +13,7 @@ macOS のターミナルで、Node.js 24.20 以上、npm、Codex CLI が使え�
   echo "$lab"
   cd "$lab"
   mkdir -p home/.codex tmp
-  curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/0.0.12/scripts/install.sh -o install.sh
+  curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/0.0.13/scripts/install.sh -o install.sh
   env -i HOME="$PWD/home" CODEX_HOME="$PWD/home/.codex" \
     XDG_CONFIG_HOME="$PWD/home/.config" XDG_CACHE_HOME="$PWD/home/.cache" \
     XDG_DATA_HOME="$PWD/home/.local/share" XDG_STATE_HOME="$PWD/home/.local/state" \
@@ -25,14 +25,14 @@ npm --version
 codex --version
 codex plugin marketplace list
 codex mcp list
-bash install.sh --version 0.0.12 --agents codex --dry-run
-/usr/bin/time -p bash install.sh --version 0.0.12 --agents codex --verbose
+bash install.sh --version 0.0.13 --agents codex --dry-run
+/usr/bin/time -p bash install.sh --version 0.0.13 --agents codex --verbose
 pdd-kit --version
 codex plugin marketplace list
 codex plugin list
 codex mcp list
 for skill in pdd-kit-manual pdd-plan pdd-prove verus lemmascript-typescript; do
-  cmp "$CODEX_HOME/plugins/cache/pdd-kit/pdd-kit/0.0.12/skills/$skill/SKILL.md" \
+  cmp "$CODEX_HOME/plugins/cache/pdd-kit/pdd-kit/0.0.13/skills/$skill/SKILL.md" \
       "$HOME/.pdd-kit/app/apps/skills/core/$skill/SKILL.md"
   echo "$skill identical"
 done
@@ -40,11 +40,13 @@ CHECK
 )
 ~~~
 
-終了後は元の環境に戻ります。一時ディレクトリの場所は冒頭に表示されます。不要になったらそのディレクトリだけを削除できます。
+`pdd-kit --version` と `codex plugin list` の出力にどちらも `0.0.13` と表示されることを確認してください。`codex mcp list` では `pdd-kit` と `pldb` がともに `enabled` になっていれば登録できています。
+
+終了すると元の環境に戻ります。一時ディレクトリの場所は冒頭に表示されます。不要になったらそのディレクトリだけを削除できます。
 
 ## 実測結果
 
-2026年12月20日、macOS 27.0.1 arm64、`codex-cli 0.162.1`。導入前はマーケットプレイスも MCP サーバーも未登録でした。インストーラーの実時間は Node.js 26.11.1、npm 11.20.0 で13.12秒、別の一時環境で上の手順を通した Node.js 24.21.0、npm 11.19.0 で10.62秒でした（各1回、終了0）。次の結果を [0.0.12 の Codex ガイド](https://github.com/githubnext/pdd-kit/blob/0.0.12/apps/codex/README.md) と照合しました。
+2026年12月20日に PDD Kit 0.0.12 で確認した記録です。環境は macOS 27.0.1 arm64、`codex-cli 0.162.1`。導入前はマーケットプレイスも MCP サーバーも未登録でした。インストーラーの実時間は Node.js 26.11.1、npm 11.20.0 で13.12秒、別の一時環境の Node.js 24.21.0、npm 11.19.0 で10.62秒でした（各1回、終了0）。
 
 | 確認方法 | 結果の抜粋（一時パスを短縮） |
 | --- | --- |
@@ -56,7 +58,7 @@ CHECK
 
 ## 対話で試すとき
 
-[公式の進め方](https://github.com/githubnext/pdd-kit/blob/0.0.12/README.md#run-your-first-verification-task) では、導入した環境で Codex を再起動し、対象のプロジェクトを開いて依頼します。以下は **未実測の起動例** です。先ほど表示された一時パスを `lab` に指定します。通常のターミナルから、言語ごとにこのブロックを1回ずつ実行します。プラグインの設定は共通で、コードを書く場所は毎回新しい空のフォルダーです。
+[公式の進め方](https://github.com/githubnext/pdd-kit/blob/0.0.13/README.md#run-your-first-verification-task) では、導入した環境で Codex を再起動し、対象のプロジェクトを開いて依頼します。以下は **未実測の起動例** です。先ほど表示された一時パスを `lab` に指定します。通常のターミナルから、言語ごとにこのブロックを1回ずつ実行します。プラグインの設定は共通で、コードを書く場所は毎回新しい空のフォルダーです。
 
 ~~~bash
 (

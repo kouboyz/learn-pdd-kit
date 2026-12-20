@@ -2,7 +2,7 @@
 
 3つの関数を通じて、回答を選んでから判断を振り返るまでの条件を確認します。
 
-[上の階層](../__plan__.md) · [調査記録](../../../research/lib/review/__research__.md) · [Phase 4-A の実行記録](../../../docs/phase4a/README.md)
+[上の階層](../__plan__.md) · [調査記録](../../../research/lib/review/__research__.md) · [演習の検証記録](../../../docs/verification/review.md)
 
 ```text
 画面の操作 → advance → 次の状態 ┬ visibleRecords → 見せる記録
