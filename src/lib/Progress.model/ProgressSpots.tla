@@ -1,0 +1,46 @@
+------------------------ MODULE ProgressSpots ------------------------
+EXTENDS Progress
+
+\* Reach all successfully saved attempts. Probe failure and conflict outcomes
+\* separately at each scenario, keeping the guard when negating its result.
+Save == \E a \in Actions : Update(a, TRUE)
+Submit(a, ok) == Edit(state, path, saved, status, a, ok)
+
+First == path = <<"send", "required", "confirm", "pass">>
+NoShortcut ==
+    /\ ~Valid(Append(saved, "fix"))
+    /\ Decode(saved).mode = "first"
+    /\ ~CanFix(Decode(saved))
+SpotFirst == First => NoShortcut
+
+Restored == path = <<"send", "required", "confirm", "pass", "toggle", "toggle">>
+TwoToggles ==
+    LET s == Decode(saved)
+        third == Submit("toggle", TRUE)
+    IN /\ s.initialIntent = "required" /\ s.prediction = "pass"
+       /\ s.mode = "compare" /\ s.condition = "required" /\ CanFix(s)
+       /\ third.stored = <<"send", "required", "confirm", "pass", "toggle">>
+       /\ Decode(third.stored).condition = "unspecified"
+SpotRestored == Restored => TwoToggles
+
+Awaiting == state.step = "tests" /\ state.earlyMerge = "direct"
+NoDecision ==
+    LET failed == Submit("read", FALSE)
+        retry == Edit(failed.screen, failed.actions, failed.stored, failed.access, "hold", TRUE)
+    IN /\ ~Valid(Append(saved, "merge")) /\ Decode(Append(saved, "merge")) = Initial
+       /\ failed.stored = saved /\ failed.screen.step = "decide"
+       /\ Decode(retry.stored).decision = "hold" /\ retry.access = "clean"
+SpotAwaiting == Awaiting => NoDecision
+
+Completed == state.step = "reflection" /\ state.decision = "merge" /\ state.earlyMerge = "early"
+ReviewOrReset ==
+    LET before == Snapshot(state, path, saved, status)
+        clear == Submit("restart", TRUE)
+        prior == SubSeq(path, 1, Len(path)-1)
+        stale == Edit(Decode(prior), prior, clear.stored, "stale", "merge", TRUE)
+    IN /\ Decode(saved) = state /\ Submit("reconsider", TRUE) = before
+       /\ Submit("restart", FALSE) = before
+       /\ clear = Snapshot(Initial, <<>>, <<>>, "clean")
+       /\ Decode(prior).step = "decide" /\ stale.stored = <<>> /\ Decode(stale.stored) = Initial
+SpotCompleted == Completed => ReviewOrReset
+========================================================================

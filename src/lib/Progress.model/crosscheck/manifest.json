@@ -1,0 +1,13 @@
+{
+  "replay": ["node", "replay.mjs"],
+  "coverage": ["node", "coverage.mjs"],
+  "files": [
+    "src/lib/progress.ts",
+    "src/lib/review.ts",
+    "src/lib/Review.model/Review.tla",
+    "src/lib/Progress.model/Progress.tla",
+    "src/lib/Progress.model/crosscheck/Replay.tla",
+    "src/lib/Progress.model/crosscheck/replay.mjs",
+    "src/lib/Progress.model/crosscheck/coverage.mjs"
+  ]
+}

@@ -1,0 +1,28 @@
+# readProgress　保存した操作から再開地点を決める
+
+[調査一覧](__research__.md) · [検証計画](../../../plans/lib/progress/read_progress.md) · [用語と前提](../../../plans/lib/progress/glossary.md) · [実行記録](../../../docs/phase4b/README.md)
+
+## 初回の結果と比較済みの結果
+
+最初に「必ず許可する」を選び、結果を予想したとします。条件を外して戻すと、選んでいる条件は最初と同じです。ここで条件だけを保存すると、[修正に進めるか](../review/can_fix.md)を復元できません。
+
+そこで、依頼から受理した操作を順に保存します。[演習の規則](../review/advance.md)を最初から適用すれば、回答、予想、比較状況、照合テストを頼んだ経路、最終判断を同じ手順で復元できます。結果の文面は[教材の記録](../../../src/data/checks.ts)から読みます。比較を繰り返しても、[保存する操作は12個以内](../../../docs/phase4b/spec.md)です。
+
+## 読み出した値の扱い
+
+[`readProgress`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/progress.ts#L20-L58) は `learn-pdd-kit:login-review` だけを読み、書き込みません。[トップ](../../../src/scripts/home.ts)と[演習](../../../src/scripts/review.ts)は同じ規則で再開地点を決めます。
+
+| 読み出したもの | 戻り値とその理由 |
+| --- | --- |
+| キーがない | `ready` で最初の依頼。次の保存で「まだキーがない」と照合できるよう `raw` は `null` |
+| 正しい記録 | `ready` で最後に保存した場面。最終判断まで進んでいれば振り返り |
+| 形式や順序が不正な記録 | `invalid` で最初の依頼。途中まで採用せず、次の保存前の照合に元の文字列を残す |
+| 読み取り自体の失敗 | `unavailable` で最初の依頼。既存の記録を確認できないので `raw` を `undefined` とし、画面内だけで進める |
+
+保存文字列は JavaScript の `length` で1,024以下。JSON の項目は数値の版 `1`、小文字の16進数32桁の更新 ID、操作の配列の3つです。各操作は文字列で、[遷移関数](../../../src/lib/review.ts)が状態を変える必要があります。やり直しの命令や3連続の切り替えは、[通常の保存](update_progress.md)では生じないため拒否します。
+
+## Proof strategy
+
+- [モデル](../../../src/lib/Progress.model/Progress.tla)の `Replay` は1手でも不正なら列全体を拒否し、`Decode` が初期状態を返します。[仕様](../../../src/lib/Progress.model/ProgressSpec.tla)の `RejectInvalid` は有効な列に不正な1手を加えた場合と、そこにさらに1手加えた場合を調べます。例えば `ask` の直後に `merge` を足しても、確認を飛ばして復習には進めません。
+- `RoundTrip` は画面内の列から今の状態を、`Checkpoint` は保存した列から直近の保存成功時の状態を復元できるか調べます。[具体例](../../../src/lib/Progress.model/ProgressSpots.tla)の `SpotFirst` と `SpotRestored` は、切り替えが0回と2回のときの修正可否を区別します。
+- [実装との照合](update_progress.md#proof-strategy)では、操作をそのまま末尾に足した保存値の受理・拒否も比べます。TLC が扱うのは解析後の列です。JSON、版、更新 ID、読み取り例外は[単体テスト](../../../tests/progress.test.mjs)で扱います。順序まで整った偽の記録を見分ける仕組みはありません。

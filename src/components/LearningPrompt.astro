@@ -17,18 +17,23 @@ import { pullRequest as pr } from "../data/pullRequest";
   <div class="flex min-w-0 grow flex-col justify-between gap-4 rounded-lg border border-[#b6d7ff] bg-[#f2f8ff] p-4 sm:py-6 md:flex-row md:items-center lg:px-6">
     <div>
       <h2 id="question" class="text-xl leading-snug font-semibold text-balance sm:text-2xl">{pr.question}</h2>
-      <p class="mt-2 text-[15px] leading-relaxed text-muted md:max-lg:text-sm">
+      <p id="introduction" class="mt-2 text-[15px] leading-relaxed text-muted md:max-lg:text-sm">
         {pr.description.replace("PDD Kit", "PDD\u00a0Kit")}
       </p>
+      <p id="saved-progress" hidden class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+        <span class="rounded-full border border-line bg-white px-2 py-0.5 font-medium text-muted">保存済み</span>
+        <span id="saved-step" class="font-semibold"></span>
+      </p>
+      <p id="progress-status" role="status" class="mt-2 text-sm leading-6 text-[#7d4e00] empty:hidden"></p>
     </div>
     <div class="flex flex-col items-center md:shrink-0">
       <a href={`${import.meta.env.BASE_URL}review/`} id="start" class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-md border border-black/15 bg-success px-3.5 font-semibold text-white shadow-xs hover:bg-[#166d30] active:bg-[#125b28] lg:px-5">
-        PDD&nbsp;Kitで検証を始める
+        <span id="start-label">PDD&nbsp;Kitで検証を始める</span>
         <svg class="size-5" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
       </a>
-      <div class="mt-2 flex flex-wrap items-center justify-center text-sm">
+      <div id="duration" class="mt-2 flex flex-wrap items-center justify-center text-sm">
         <span class="inline-flex items-center gap-1.5 text-[13px] text-muted">
           <svg class="size-4" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9.5" />
@@ -37,6 +42,9 @@ import { pullRequest as pr } from "../data/pullRequest";
           約5分
         </span>
       </div>
+      <button id="restart" type="button" hidden class="min-h-11 cursor-pointer text-sm font-medium text-accent hover:underline">
+        最初からやり直す
+      </button>
     </div>
   </div>
 </section>
