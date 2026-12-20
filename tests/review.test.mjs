@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { advance, initialState } from "../src/lib/review.ts";
+
+test("the learner must send the request before answering", () => {
+  assert.equal(advance(initialState, "required"), initialState);
+  assert.equal(advance(initialState, "unspecified"), initialState);
+  assert.deepEqual(advance(initialState, "send"), { step: "intent" });
+});
+
+for (const intent of ["required", "unspecified"]) {
+  test(`the answer records the ${intent} intent without scoring`, () => {
+    const question = advance(initialState, "send");
+    const answer = advance(question, intent);
+    assert.deepEqual(answer, { step: "answer", initialIntent: intent });
+    assert.equal(advance(answer, "send"), answer);
+    assert.equal(advance(answer, "required"), answer);
+    assert.equal(advance(answer, "unspecified"), answer);
+    assert.deepEqual(initialState, { step: "request" });
+  });
+}

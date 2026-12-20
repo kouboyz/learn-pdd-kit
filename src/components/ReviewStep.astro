@@ -1,0 +1,15 @@
+---
+import type { State } from "../lib/review";
+
+interface Props {
+  step: State["step"];
+  title: string;
+}
+
+const { step, title } = Astro.props;
+---
+
+<section id={step} hidden={step !== "request"} class="space-y-5 pt-5 sm:space-y-6 sm:pt-8">
+  <h1 tabindex="-1" class="text-2xl leading-snug font-semibold text-balance sm:text-3xl">{title}</h1>
+  <slot />
+</section>
