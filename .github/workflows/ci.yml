@@ -6,11 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
-env:
-  NODE_VERSION: '24.21.0'
+permissions: { contents: read }
 
 jobs:
   site:
@@ -18,16 +14,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
+      ASTRO_TELEMETRY_DISABLED: '1'
       PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     outputs:
       pages_artifact: ${{ steps.pages.outputs.artifact_id && env.PAGES_ARTIFACT }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - &setup-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '24.21.0' }
       - run: npm ci
       - run: npm run check
       - run: npm test
@@ -36,8 +33,7 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:browser
 
-      - name: Prepare preview under the Pages base path
-        if: github.event_name == 'pull_request'
+      - if: github.event_name == 'pull_request'
         run: |
           mkdir "$RUNNER_TEMP/preview"
           mv dist "$RUNNER_TEMP/preview/learn-pdd-kit"
@@ -49,19 +45,10 @@ jobs:
           path: ${{ runner.temp }}/preview
           if-no-files-found: error
           retention-days: 7
-      - name: Preview instructions
-        if: github.event_name == 'pull_request'
+      - if: github.event_name == 'pull_request'
         run: |
-          cat >> "$GITHUB_STEP_SUMMARY" <<'MD'
-          ## PR のプレビュー
-          [サイトの ZIP をダウンロード](${{ steps.preview.outputs.artifact-url }})して空のフォルダーに展開します。
-          `learn-pdd-kit` の親フォルダーで次のコマンドを実行し、<http://127.0.0.1:8000/learn-pdd-kit/> を開いてください。
-
-          ```bash
-          python3 -I -m http.server 8000 --bind 127.0.0.1
-          ```
-          ポートが使用中ならコマンドと URL の `8000` を同じ空きポートに変更してください。
-          MD
+          guide="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/development.md"
+          echo "[PR プレビューの ZIP](${{ steps.preview.outputs.artifact-url }}) · [確認手順]($guide#pr-を公開前に確認する)" >> "$GITHUB_STEP_SUMMARY"
 
       - id: pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
@@ -78,49 +65,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - unit: Review
-            script: test:model
-          - unit: Progress
-            script: test:progress
+          - { unit: Review, script: test:model }
+          - { unit: Progress, script: test:progress }
     env:
       PDD_UNIT: ${{ matrix.unit }}
       PDD_QUALITY: ${{ github.event_name == 'workflow_dispatch' }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - name: Install project dependencies
-        shell: bash
-        run: |
+      - *checkout
+      - *setup-node
+      - run: |
           mkdir -p "$RUNNER_TEMP/pdd-reports"
           echo "PDD_REPORT_DIR=$RUNNER_TEMP/pdd-reports" >> "$GITHUB_ENV"
-          npm ci 2>&1 | tee "$RUNNER_TEMP/pdd-reports/npm.log"
-      - name: Install PDD Kit and TLA+ tools
-        shell: bash
-        run: bash .github/scripts/install-pdd.sh 2>&1 | tee "$PDD_REPORT_DIR/install.log"
-      - name: Verify ${{ matrix.unit }}
-        id: verify
+      - run: npm ci
+      - run: bash .github/scripts/install-pdd.sh
+      - id: verify
         timeout-minutes: 50
-        shell: bash
-        run: |
-          set -euo pipefail
-          args=()
-          if [[ "$PDD_QUALITY" == true ]]; then
-            args=(-- --quality)
-          fi
-          npm run ${{ matrix.script }} "${args[@]}" 2>&1 | tee "$PDD_REPORT_DIR/run.log"
-      - name: Summarize verification
+        run: npm run ${{ matrix.script }} ${{ env.PDD_QUALITY == 'true' && '-- --quality' || '' }}
+      - run: node .github/scripts/summary.mjs
         if: always()
         env:
           PDD_RESULT: ${{ steps.verify.outcome }}
-        run: |
-          node .github/scripts/summary.mjs
-          cp "$GITHUB_STEP_SUMMARY" "$PDD_REPORT_DIR/summary.md"
-      - name: Save verification reports
-        if: always()
+      - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pdd-${{ matrix.unit }}-${{ github.run_attempt }}
@@ -147,15 +112,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Prevent redeploying an older commit
+      - name: Check that main still points to the verified commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [[ "$head" != "$GITHUB_SHA" ]]; then
-            echo "::error::The verified commit is no longer the tip of main."
-            exit 1
-          fi
+          test "$head" = "$GITHUB_SHA"
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:

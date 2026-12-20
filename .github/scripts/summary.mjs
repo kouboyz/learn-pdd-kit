@@ -1,4 +1,4 @@
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const { PDD_UNIT: unit, PDD_REPORT_DIR: dir, PDD_RESULT: result, PDD_QUALITY, GITHUB_STEP_SUMMARY } = process.env;
@@ -61,7 +61,7 @@ if (quality) {
 
 const statuses = { success: "成功", failure: "失敗", skipped: "未実行", cancelled: "中止" };
 const status = invalid && result === "success" ? "検証記録に問題あり" : statuses[result];
-appendFileSync(GITHUB_STEP_SUMMARY, [
+const summary = [
   `## ${unit} · ${quality ? "詳細検証" : "通常検証"} · ${status}`,
   "",
   "| 検査 | 結果 | Artifact 内の記録 |",
@@ -70,5 +70,7 @@ appendFileSync(GITHUB_STEP_SUMMARY, [
   "",
   "TLC の結果は指定した有限モデルに対するものです。操作列の照合は TypeScript の形式証明ではありません。",
   "",
-].join("\n"));
+].join("\n");
+appendFileSync(GITHUB_STEP_SUMMARY, summary);
+writeFileSync(join(dir, "summary.md"), summary);
 if (invalid && result === "success") process.exitCode = 1;
