@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "module": "NodeNext",
+    "strict": true
+  },
+  "include": ["login.ts", "login.test.ts"]
+}
