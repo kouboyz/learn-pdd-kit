@@ -1,0 +1,99 @@
+2026-12-20  PDD Kit 0.0.13  npm run test:progress -- --quality
+標準出力からの抜粋。1件目の反例は全ステップを、残りは変更箇所と検出した条件を掲載。
+
+PASS: TLC explored all 4491 distinct reachable states (153280 generated, depth 26) and found no violation. This holds for the configuration's constants and constraints only.
+exit 0
+Model checking completed. No error has been found.
+153280 states generated, 4491 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 26.
+
+PASS: TLC explored all 62 distinct reachable states (993 generated, depth 13) and found no violation. This holds for the configuration's constants and constraints only.
+exit 0
+Model checking completed. No error has been found.
+993 states generated, 62 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+
+Progress.tla: THEN Invalid ELSE Apply(s, a) -> THEN Invalid ELSE IF a = "toggle" THEN [Apply(s, a) EXCEPT !.initialIntent = s.condition] ELSE Apply(s, a)
+COUNTEREXAMPLE: invariant RoundTrip is violated, by this trace:
+  1. Initial predicate: state = [ mode |-> "-", step |-> "request", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], invalidated = FALSE, checkpoint = [ mode |-> "-", step |-> "request", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], path = <<>>, status = "clean", saved = <<>>
+  2. Interact (line 15, col 5 to line 18, col 59 of module MCProgress): state = [ mode |-> "-", step |-> "intent", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], invalidated = FALSE, checkpoint = [ mode |-> "-", step |-> "request", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], path = <<"send">>, status = "dirty", saved = <<>>
+  3. Interact (line 15, col 5 to line 18, col 59 of module MCProgress): state = [ mode |-> "-", step |-> "spec", initialIntent |-> "required", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], invalidated = FALSE, checkpoint = [ mode |-> "-", step |-> "request", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], path = <<"send", "required">>, status = "dirty", saved = <<>>
+  4. Interact (line 15, col 5 to line 18, col 59 of module MCProgress): state = [ mode |-> "-", step |-> "predict", initialIntent |-> "required", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], invalidated = FALSE, checkpoint = [ mode |-> "-", step |-> "request", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], path = <<"send", "required", "confirm">>, status = "dirty", saved = <<>>
+  5. Interact (line 15, col 5 to line 18, col 59 of module MCProgress): state = [ mode |-> "first", step |-> "records", initialIntent |-> "required", condition |-> "required", prediction |-> "pass", earlyMerge |-> "-", decision |-> "-" ], invalidated = FALSE, checkpoint = [ mode |-> "-", step |-> "request", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], path = <<"send", "required", "confirm", "pass">>, status = "dirty", saved = <<>>
+  6. Interact (line 15, col 5 to line 18, col 59 of module MCProgress): state = [ mode |-> "compare", step |-> "records", initialIntent |-> "required", condition |-> "unspecified", prediction |-> "pass", earlyMerge |-> "-", decision |-> "-" ], invalidated = FALSE, checkpoint = [ mode |-> "-", step |-> "request", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], path = <<"send", "required", "confirm", "pass", "toggle">>, status = "dirty", saved = <<>>
+  7. Interact (line 15, col 5 to line 18, col 59 of module MCProgress): state = [ mode |-> "compare", step |-> "records", initialIntent |-> "required", condition |-> "required", prediction |-> "pass", earlyMerge |-> "-", decision |-> "-" ], invalidated = FALSE, checkpoint = [ mode |-> "-", step |-> "request", initialIntent |-> "-", condition |-> "-", prediction |-> "-", earlyMerge |-> "-", decision |-> "-" ], path = <<"send", "required", "confirm", "pass", "toggle", "toggle">>, status = "dirty", saved = <<>>
+CLI 1, TLC 12
+
+Progress.tla: [] Third(p, a) -> -> [] a = "toggle" /\ Len(p) = 5 -> SubSeq(p, 1, 4) [] Third(p, a) ->
+COUNTEREXAMPLE: invariant RoundTrip is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: Third(prior, a) \/ Apply(s, a) = s -> Third(prior, a) \/ (Apply(s, a) = s /\ ~(a = "fix" /\ s.mode = "first"))
+COUNTEREXAMPLE: invariant RejectInvalid is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: Third(prior, a) \/ Apply(s, a) = s -> Third(prior, a) \/ (Apply(s, a) = s /\ ~(a = "merge" /\ s.step = "tests"))
+COUNTEREXAMPLE: invariant RejectInvalid is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: IF s.step = "reflection" THEN s ELSE Apply(s, a) -> Apply(s, a)
+COUNTEREXAMPLE: invariant ReadOnly is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: a = "restart" -> <<>> -> a = "restart" -> p
+COUNTEREXAMPLE: invariant FreshAttempt is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: IF a = "restart" THEN Initial -> IF a = "restart" THEN s
+COUNTEREXAMPLE: invariant FreshAttempt is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: next = s \/ mode = "stale" -> next = s
+COUNTEREXAMPLE: invariant ResetBarrier is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: status' = "stale" -> status' = IF state.step = "request" THEN "stale" ELSE "dirty"
+COUNTEREXAMPLE: invariant ResetBarrier is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: ELSE IF a \in Resets THEN same -> ELSE IF a \in Resets THEN Snapshot(next, changed, d, mode)
+COUNTEREXAMPLE: invariant ResetBarrier is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: Snapshot(next, changed, d, "dirty") -> Snapshot(next, changed, IF a = "required" THEN changed ELSE d, "dirty")
+COUNTEREXAMPLE: invariant FailureSafety is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: Snapshot(next, changed, d, mode) -> same
+COUNTEREXAMPLE: invariant FailureSafety is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: IN IF s = Invalid \/ a -> IN IF s = Invalid /\ Len(p) > 2 THEN Initial ELSE IF s = Invalid \/ a
+COUNTEREXAMPLE: invariant RejectInvalid is violated, by this trace:
+CLI 1, TLC 12
+
+Progress.tla: Snapshot(next, changed, changed, "clean") -> Snapshot(next, changed, changed, IF a = "required" THEN "dirty" ELSE "clean")
+COUNTEREXAMPLE: invariant CommitForward is violated, by this trace:
+CLI 1, TLC 12
+
+ProgressSpots.tla: SpotFirst == First => NoShortcut -> SpotFirst == First => ~NoShortcut
+COUNTEREXAMPLE: invariant SpotFirst is violated, by this trace:
+CLI 1, TLC 12
+
+ProgressSpots.tla: SpotRestored == Restored => TwoToggles -> SpotRestored == Restored => ~TwoToggles
+COUNTEREXAMPLE: invariant SpotRestored is violated, by this trace:
+CLI 1, TLC 12
+
+ProgressSpots.tla: SpotAwaiting == Awaiting => NoDecision -> SpotAwaiting == Awaiting => ~NoDecision
+COUNTEREXAMPLE: invariant SpotAwaiting is violated, by this trace:
+CLI 1, TLC 12
+
+ProgressSpots.tla: SpotCompleted == Completed => ReviewOrReset -> SpotCompleted == Completed => ~ReviewOrReset
+COUNTEREXAMPLE: invariant SpotCompleted is violated, by this trace:
+CLI 1, TLC 12
+
+DIFFERENTIAL replay: 100 generated traces and 2045 edge cases, seed phase4b: 0 disagreements; 97.97979797979798% line coverage of the real code.
+MUTATION spec: 66 mutants of 66 sites, 54 killed, 0 survived, 12 unviable; score 100% before any equivalent is confirmed.
+MUTATION model: 70 mutants of 70 sites, 52 killed, 0 survived, 18 unviable; score 100% before any equivalent is confirmed.
+SPEC QUALITY PASS: Progress, planning, model.
+  Progress: spec mutants: 54 of 54 killed, 12 unviable and never judged, score 100%; model mutants: 52 of 52 killed, 18 unviable and never judged, score 100%; differential: 100 generated traces and 2045 edge cases, 0 disagreements, seed phase4b, 97.97979797979798% coverage
