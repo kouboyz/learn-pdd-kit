@@ -29,7 +29,7 @@ export const guidance = {
   spec: {
     stage: "仕様",
     prompt: "ログイン判定が守る条件と、前提にする仮定を分けてください。",
-    explanation: "エージェントが計画を作成したら、plans/__plan__.md からログイン判定の仕様と仮定を読みます。自分の回答が反映されたか、照合結果を信頼してよいかを承認前に確かめます。",
+    explanation: "計画がファイルにまとまっていたら、plans/__plan__.md から各処理の仕様と仮定をたどれます。たとえば、照合結果を信頼してよいかを承認前に確かめます。",
     source: `${readme}#review-the-plan`,
   },
   predict: {

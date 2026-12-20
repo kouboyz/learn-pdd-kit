@@ -1,12 +1,13 @@
 ---
 import {
-  answers, assumptions, comparisonMeaning, decisionScope, originalRequest,
+  answers, assumptions, comparisonMeaning, decisionScope, originalRequest, planning, reviewPlan,
 } from "../data/exercise";
 import ReviewStep from "./ReviewStep.astro";
 import ReviewButton from "./ReviewButton.astro";
 ---
 
-<ReviewStep step="spec" title="仕様の差分を確認する">
+<ReviewStep step="spec" title="条件と仮定を確認する">
+  <p class="leading-7">{planning}</p>
   <div class="rounded-lg border border-line leading-7">
     <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm sm:px-5">
       <span class="mr-2 text-muted">あなたの回答</span>
@@ -26,13 +27,13 @@ import ReviewButton from "./ReviewButton.astro";
         <span class="w-20 shrink-0 text-sm leading-7 font-semibold">
           {intent === "required" && <span aria-hidden="true">＋ </span>}{change}
         </span>
-        <span>{meaning}</span>
+        <span>{meaning.split(/(?<=、|。)/).map((part) => <span class="inline-block">{part}</span>)}</span>
       </div>
     ))}
   </div>
   <div class="grid gap-4 leading-7 sm:grid-cols-2 sm:gap-6">
     <div>
-      <h2 class="mb-2 font-semibold">検査するもの</h2>
+      <h2 class="mb-2 font-semibold">検査する処理</h2>
       <p>{decisionScope}</p>
       <details class="mt-1 text-sm leading-6 open:[&>summary]:mb-2">
         <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">照合とは？</summary>
@@ -40,11 +41,14 @@ import ReviewButton from "./ReviewButton.astro";
       </details>
     </div>
     <div>
-      <h2 class="mb-2 font-semibold">検査の前提にする仮定</h2>
+      <h2 class="mb-2 font-semibold">検査で置く仮定</h2>
       <ul class="list-disc pl-5 marker:text-muted">
         {assumptions.map((assumption) => <li>{assumption}</li>)}
       </ul>
     </div>
   </div>
-  <ReviewButton action="confirm">この仕様で検査に進む</ReviewButton>
+  <div class="space-y-3">
+    <p class="leading-7">{reviewPlan}</p>
+    <ReviewButton action="confirm">この仕様で検査に進む</ReviewButton>
+  </div>
 </ReviewStep>

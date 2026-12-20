@@ -1,45 +1,64 @@
 ---
-import { agents, guide, installCommand, installer, version } from "../data/handsOn";
+import { agents, guide, installCommand, installer, troubleshooting, version } from "../data/handsOn";
 import CopyText from "./CopyText.astro";
 ---
 
+<p class="muted">
+  macOS・Linux（x64 / arm64）向けの手順です。AIを使わない場合も、初回はGitHubアカウントとネット接続が必要です。
+  <strong class="block text-ink">手順2の前に「初回の準備」を開き、動作確認を済ませましょう。</strong>
+</p>
 <details class="install">
-  <summary>初めての方へ　CLIとPDD Kitの導入手順</summary>
+  <summary>初回の準備と、うまくいかないときの対処</summary>
   <div class="inset">
+    <h3>ターミナルで環境を確認する</h3>
     <p>
-      macOS・Linux向けです。Node.js 24.20以上、npm、Git、curl、<a href="https://cli.github.com/" target="_blank" rel="noreferrer">GitHub CLI（gh）</a>、インターネット接続を用意します。
-      導入済みの手順は飛ばせます。
+      <a href="https://nodejs.org/ja/download" target="_blank" rel="noreferrer">Node.js</a> 24.20以上、npm、Git、curl、<a href="https://cli.github.com/" target="_blank" rel="noreferrer">GitHub CLI（gh）</a>を使います。
+      バージョンが出ないものは先に導入します。
     </p>
+    <CopyText value={"node --version\nnpm --version\ngit --version\ncurl --version\ngh --version"} copyLabel="前提ツールの確認コマンドをコピー" />
+
+    <h3>GitHubにサインインする</h3>
+    <p>検査ツールの初回取得には、エージェントとは別にGitHub CLIの認証が必要です。</p>
+    <CopyText value="gh auth status --hostname github.com" copyLabel="GitHub CLIの認証確認コマンドをコピー" />
+    <p>未認証なら <code>gh auth login</code> で github.com にサインインして再確認します。</p>
+
     {agents.map((agent, index) => (
       <div data-for={agent.id} hidden={index !== 0} class="steps">
-        <h3>{agent.label} を入れる</h3>
+        <h3>{agent.label} を導入する</h3>
+        {agent.id === "copilot" && <p>組織のアカウントでは、Copilot CLIの利用が許可されているか確認します。</p>}
         {agent.install && <CopyText value={agent.install} copyLabel={`${agent.label} の導入コマンドをコピー`} />}
         <a href={agent.guide} target="_blank" rel="noreferrer">{agent.label} の公式ガイド ↗</a>
         <h3>PDD Kitと連携する</h3>
         <p>
-          初めて導入するときは、<a href={installer} target="_blank" rel="noreferrer">公式スクリプト</a>の内容を確認してから実行します。
-          選んだCLIのユーザー設定にプラグインが加わります。
+          <b>初めて導入する場合</b>は<a href={installer} target="_blank" rel="noreferrer">公式スクリプト</a>の内容を確認して実行します。
+          PDD Kit {version} を導入し、選んだCLIのユーザー設定にプラグインを追加します。
         </p>
         <CopyText value={installCommand(agent.id)} copyLabel={`${agent.label} 用のPDD Kit導入コマンドをコピー`} />
-        <p>すでにPDD Kitをお使いなら、未連携の場合だけこちらを実行します。</p>
+        <p><b>導入済みの場合</b>は、未連携のときだけ次のコマンドを実行します。</p>
         <CopyText value={`pdd-kit setup --agents ${agent.id}`} copyLabel={`${agent.label} とPDD Kitの連携コマンドをコピー`} />
-        <h3>連携を確かめる</h3>
-        <p>起動中のCLIは再起動します。教材で使用した版は {version} です。{agent.expected}</p>
-        <CopyText value={`pdd-kit --version\n${agent.check}`} copyLabel={`PDD Kitのバージョンと ${agent.label} の連携を確認するコマンドをコピー`} />
+        <p>起動中のCLIは再起動します。{agent.expected}</p>
+        <CopyText value={agent.check} copyLabel={`${agent.label} の連携を確認するコマンドをコピー`} />
+        <p class="muted">表示されない場合は <code>{agent.id} --version</code> でCLIの導入を確かめ、上の <code>setup</code> を再実行します。</p>
       </div>
     ))}
+    <div data-for="manual" hidden class="steps">
+      <h3>PDD Kitだけを導入する</h3>
+      <p>未導入なら<a href={installer} target="_blank" rel="noreferrer">公式スクリプト</a>を確認して実行します。<code>--minimal</code> を使うと、エージェントとの連携を省けます。</p>
+      <CopyText value={installCommand()} copyLabel="PDD Kitだけを導入するコマンドをコピー" />
+    </div>
+
     <h3 id="model-setup">モデル検査の準備</h3>
-    <p><code>pdd-kit</code> が見つからない場合だけ、次の1行を実行してから再度試します。</p>
+    <p>教材で使ったPDD Kitは {version} です。手元の版を確認します。</p>
+    <CopyText value="pdd-kit --version" copyLabel="PDD Kitのバージョン確認コマンドをコピー" />
+    <p><code>pdd-kit</code> が見つからない場合は、次の1行でこのターミナルの検索先を追加して再確認します。</p>
     <CopyText value={'export PATH="$HOME/.local/bin:$PATH"'} copyLabel="PDD KitのPATH設定コマンドをコピー" />
 
-    <p>AIを使わない場合も、JavaとTLCの初回取得にはGitHub CLIの認証が必要です。次のコマンドで確認します。</p>
-    <CopyText value="gh auth status --hostname github.com" copyLabel="GitHub CLIの認証確認コマンドをコピー" />
-    <p>未認証なら <code>gh auth login</code> で github.com にサインインし、もう一度確認します。</p>
-    <p>認証できたら、モデル検査に使うTLCと、それを動かすJavaを取得します。</p>
+    <p>検査ツールのTLCと、それを動かすJavaを取得します。取得に失敗したら、ネット接続と上のGitHub認証を確認します。</p>
     <CopyText value="pdd-kit tool tla install" copyLabel="JavaとTLCの取得コマンドをコピー" />
-    <p>取得に成功したら、動作確認用のモデルを検査します。</p>
+    <p>次に動作確認用のモデルを検査します。</p>
     <CopyText value="pdd-kit tool tla ready" copyLabel="モデル検査の動作確認コマンドをコピー" />
-    <p><code>No error has been found.</code> と表示されたら、ログイン判定の検査に進みます。</p>
-    <a href={guide} target="_blank" rel="noreferrer">PDD Kit の公式導入ガイド ↗</a>
+    <p><code>No error has been found.</code> と表示されたら、手順2へ進みます。失敗したらエラー内容を公式ガイドと照らし合わせてください。</p>
+    <a href={guide} target="_blank" rel="noreferrer">PDD Kit {version} の導入ガイド ↗</a>
+    <a class="ml-3" href={troubleshooting} target="_blank" rel="noreferrer">導入時のトラブル対処 ↗</a>
   </div>
 </details>
