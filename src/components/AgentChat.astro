@@ -17,7 +17,9 @@ import ReviewStep from "./ReviewStep.astro";
         </svg>
         #{pr.number} {pr.title}
       </div>
-      <textarea aria-label="依頼文（読み取り専用）" rows="6" readonly>{request.prompt}</textarea>
+      <div class="ide-prompt" role="textbox" aria-label="依頼文" aria-readonly="true" aria-multiline="true" tabindex="0">
+        <Phrases text={request.prompt} />
+      </div>
       <div class="ide-send">
         <small>用意された依頼文</small>
         <ReviewButton action="send">

@@ -60,22 +60,41 @@ const logo = `${base}book.svg`;
       </div>
     </footer>
     <script>
-      // Browsers without Japanese phrase breaking can split even short katakana words.
-      if (!CSS.supports("word-break", "auto-phrase")) {
-        const prose = "p, p span, p strong, h1, dd, dd span, blockquote, summary, small, .tools > span";
-        for (const el of document.querySelectorAll(`main :is(${prose}):not(.flex)`)) {
-          for (const node of [...el.childNodes]) {
-            if (!(node instanceof Text)) continue;
-            const parts = node.data.split(/([ァ-ヺー]{2,})/u);
-            if (parts.length === 1) continue;
-            node.replaceWith(...parts.map((part, i) => {
-              if (i % 2 === 0) return part;
-              const word = document.createElement("span");
-              word.className = "break-keep";
-              word.textContent = part;
-              return word;
-            }));
+      // Offer breaks after punctuation and before the next kanji or katakana group.
+      // <wbr> leaves the original text intact for selection and clipboard copies.
+      const boundary = /(?<=[、。！？])|(?<=[ぁ-ゖ])(?=[\p{Script=Han}ァ-ヺA-Za-z0-9「])/u;
+      const native = CSS.supports("word-break", "auto-phrase");
+      const prose = ":is(p, h1, h2, li, dd, blockquote, summary, small, .tools > span)";
+      const targets = `main ${prose}, main ${prose} :is(span, strong, b, a), main .message code`;
+
+      function appendPhrase(run: HTMLElement, text: string) {
+        // Protect spaced names and hyphenated filenames without changing their characters.
+        for (const [i, token] of text.split(/(PDD Kit|\d+-[a-z]+\.cfg)/g).entries()) {
+          if (i % 2 === 0) {
+            run.append(token);
+          } else {
+            const name = document.createElement("span");
+            name.className = "whitespace-nowrap";
+            name.textContent = token;
+            run.append(name);
           }
+        }
+      }
+
+      for (const el of document.querySelectorAll(targets)) {
+        if (el.matches(".flex, .inline-block, .sr-only")) continue;
+        const fallback = !native || el.matches(".message code");
+        for (const node of [...el.childNodes]) {
+          if (!(node instanceof Text)) continue;
+          const japanese = fallback && /[ぁ-ゖァ-ヺ\p{Script=Han}]/u.test(node.data);
+          if (!japanese && !node.data.includes("PDD Kit")) continue;
+          const run = document.createElement("span");
+          if (japanese) run.className = "break-keep";
+          for (const part of japanese ? node.data.split(boundary) : [node.data]) {
+            if (run.hasChildNodes()) run.append(document.createElement("wbr"));
+            appendPhrase(run, part);
+          }
+          node.replaceWith(run);
         }
       }
     </script>

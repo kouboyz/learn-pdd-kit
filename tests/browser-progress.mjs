@@ -233,11 +233,13 @@ for (const [width, intent, prediction, route, decision] of [
     assert.match(await page.locator("#duration").innerText(), /模擬.*約5分/);
     await page.locator("#start").click();
     await screen(page, "request");
-    assert.ok(await page.locator("#request textarea[readonly]").isVisible());
+    const draft = page.getByRole("textbox", { name: "依頼文" });
+    assert.equal(await draft.getAttribute("aria-readonly"), "true");
+    assert.equal((await draft.textContent()).trim(), request.prompt.join(""));
     await checkWorkspace(page, "request", "send");
     await act(page, "send");
     await screen(page, "intent");
-    assert.ok((await page.locator("#intent-chat").textContent()).includes(request.prompt));
+    assert.ok((await page.locator("#intent-chat").textContent()).includes(request.prompt.join("")));
     await checkWorkspace(page, "intent", "required", "unspecified");
     await act(page, intent);
     await screen(page, "spec");
@@ -401,6 +403,40 @@ test("the simulated terminal only accepts commands for available review actions"
   assert.deepEqual(JSON.parse(saved).actions, ["send", "required", "confirm", "pass", "toggle", "toggle", "fix"]);
 });
 
+// Measure rendered characters across text nodes, including repeated words and <wbr>.
+async function expectIntactTerms(page, selector, terms) {
+  const paragraphs = page.locator(selector);
+  await paragraphs.first().waitFor();
+  const rows = await paragraphs.evaluateAll((elements) => {
+    const rows = [];
+    const range = document.createRange();
+    for (const element of elements) {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      let top;
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.parentElement.closest(".sr-only, [hidden]")) continue;
+        for (let i = 0; i < node.length; i++) {
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const rect = range.getBoundingClientRect();
+          if (!rect.width) continue;
+          if (top === undefined || Math.abs(rect.top - top) > 6) rows.push("");
+          rows[rows.length - 1] += node.data[i];
+          top = rect.top;
+        }
+      }
+    }
+    return rows;
+  });
+  for (const term of terms) {
+    const expected = rows.join("").split(term).length - 1;
+    assert.ok(expected > 0, `Missing ${term} in ${selector}`);
+    const actual = rows.join("\n").split(term).length - 1;
+    assert.equal(actual, expected, `${term} split at ${page.viewportSize().width}px: ${rows.join(" / ")}`);
+  }
+}
+
 test("Japanese terms stay together on narrow screens without auto-phrase", async (t) => {
   const page = await open(t, 402);
   await page.addInitScript(() => {
@@ -409,10 +445,22 @@ test("Japanese terms stay together on narrow screens without auto-phrase", async
   });
   await page.goto(home + "review/");
   await page.addStyleTag({ content: "main :is(p, dd, h1) { word-break: normal }" });
-  await act(page, "send", "required");
+  const widths = [320, 375, 390, 393, 402, 430];
+  const promptTerms = ["PDD Kit", "ログイン判定", "検証する", "ください。", "質問", "守るべき"];
+  for (const [step, selector, action] of [
+    ["request", ".ide-prompt", "send"],
+    ["intent", ".ide-sent", "required"],
+  ]) {
+    await screen(page, step);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 874 });
+      await expectIntactTerms(page, `#${step} ${selector}`, promptTerms);
+      await fitsViewport(page);
+    }
+    await act(page, action);
+  }
   await screen(page, "spec");
-  assert.equal(await page.locator("#spec p .break-keep").filter({ hasText: "エージェント" }).count(), 1);
-  for (const width of [320, 375, 393, 402]) {
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 874 });
     await screen(page, "spec");
     const wrappedItems = await page.locator("#spec .ide-markdown p:visible").evaluateAll((items) =>
@@ -420,27 +468,11 @@ test("Japanese terms stay together on narrow screens without auto-phrase", async
         .map((item) => item.textContent.trim()),
     );
     assert.deepEqual(wrappedItems, [], `Plan items wrapped at ${width}px`);
-    const terms = await page.locator("#spec p").evaluateAll((paragraphs) => {
-      const lines = {};
-      for (const paragraph of paragraphs) {
-        const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          for (const match of node.textContent.matchAll(/エージェント|ログイン|パスワード/g)) {
-            const range = document.createRange();
-            range.setStart(node, match.index);
-            range.setEnd(node, match.index + match[0].length);
-            lines[match[0]] = range.getClientRects().length;
-          }
-        }
-      }
-      return lines;
-    });
-    assert.deepEqual(terms, { エージェント: 1, パスワード: 1, ログイン: 1 });
+    await expectIntactTerms(page, "#spec p:visible", ["エージェント", "ログイン", "パスワード", "質問", "検証計画"]);
   }
   await act(page, "confirm");
   await screen(page, "predict");
-  for (const width of [320, 375, 390, 402, 430]) {
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 874 });
     for (const phrase of predictionContext) {
       const singleLine = await page.getByText(phrase, { exact: true }).evaluate((el) => {
@@ -451,6 +483,17 @@ test("Japanese terms stay together on narrow screens without auto-phrase", async
       assert.ok(singleLine, `${phrase} wrapped at ${width}px`);
     }
   }
+  await page.setViewportSize({ width: 402, height: 874 });
+  await act(page, "pass");
+  await expectIntactTerms(page, "#records p:visible", ["記録", "パスワード"]);
+  await act(page, "toggle");
+  await page.locator("li [data-current=unspecified]:visible").waitFor();
+  await act(page, "toggle", "fix", "review");
+  await expectIntactTerms(page, "#review p:visible", ["修正"]);
+  await act(page, "ask");
+  await expectIntactTerms(page, "#tests p:visible", ["照合処理", "ください。"]);
+  await act(page, "read", "hold");
+  await expectIntactTerms(page, "#reflection :is(p, dd):visible", ["依頼", "モデル検査", "繰り返しましょう"]);
 });
 
 test("a malformed attempt cannot unlock a decision or overwrite other keys", async (t) => {

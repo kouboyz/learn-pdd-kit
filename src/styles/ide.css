@@ -190,19 +190,15 @@
   padding: 2px 7px;
   font-size: 13px;
 }
-.ide-composer textarea {
-  display: block;
-  width: 100%;
-  background: transparent;
+.ide-prompt {
   font-size: 16px;
   line-height: 1.6;
   margin: 10px 0;
-  resize: none;
-  field-sizing: content;
   min-height: 3lh;
-  word-break: auto-phrase;
-  text-wrap: pretty;
+  cursor: text;
+  user-select: text;
 }
+.ide-prompt, .ide-sent { text-wrap: balance; }
 .ide-send { justify-content: space-between; color: var(--secondary); }
 .ide-replies { display: grid; gap: 8px; margin-top: 16px; }
 .ide-workspace button[data-action] {
