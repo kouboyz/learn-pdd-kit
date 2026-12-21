@@ -3,7 +3,7 @@ import { after, before, test } from "node:test";
 import { preview } from "astro";
 import { chromium } from "playwright";
 import { progressKey } from "../src/lib/progress.ts";
-import { lessons } from "../src/data/lessons.ts";
+import { lessons, loginSource, originLabels } from "../src/data/lessons.ts";
 import { answers } from "../src/data/exercise.ts";
 import { checks, predictions } from "../src/data/checks.ts";
 import { decisions } from "../src/data/mergeReview.ts";
@@ -88,6 +88,53 @@ test("each available lesson opens a built page and planned lessons have no link"
     assert.match(await response.text(), /<h1\b/, url);
   }
   assert.equal(await value(page), null);
+});
+
+test("the catalog distinguishes adapted and original topics and links to the login example", async (t) => {
+  const page = await open(t);
+  await page.goto(home);
+  const source = page.getByRole("link", { name: "PDD Kit公式のログイン例" });
+  assert.equal(await source.getAttribute("href"), "https://githubnext.com/projects/pdd-kit/#introducing-pdd-kit");
+  const cards = page.locator(".lesson-card, .sample-grid a");
+  const topics = [
+    ["ログイン判定をレビューする", "公式例をアレンジ"],
+    ["手元でPDD Kitを動かす", "公式例をアレンジ"],
+    ["カード決済の二重計上を防ぐ", "独自の題材"],
+    ["Rust と Verus", "公式例をアレンジ"],
+    ["TypeScript と Lean", "公式例をアレンジ"],
+  ];
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await fitsViewport(page);
+    assert.ok(await source.isVisible());
+    for (const [title, label] of topics) {
+      const card = cards.filter({ has: page.getByRole("heading", { name: title }) });
+      assert.ok(await card.getByText(label, { exact: true }).isVisible(), `${title} at ${width}px`);
+    }
+  }
+});
+
+test("direct lesson links show the same badge and source even on a resumed review", async (t) => {
+  const page = await open(t);
+  const badge = page.getByText(originLabels[loginSource.origin], { exact: true });
+  const source = page.getByRole("link", { name: loginSource.title, exact: true });
+  for (const path of ["lessons/login/", "hands-on/", "review/"]) {
+    await page.goto(home + path);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await fitsViewport(page);
+      assert.ok(await badge.isVisible(), path);
+      assert.ok(await source.isVisible(), path);
+    }
+    assert.equal(await source.getAttribute("href"), loginSource.url);
+    assert.equal(await source.getAttribute("target"), "_blank");
+  }
+  await act(page, "send");
+  await screen(page, "intent");
+  await page.reload();
+  await screen(page, "intent");
+  assert.ok(await badge.isVisible());
+  assert.ok(await source.isVisible());
 });
 
 test("catalog descriptions keep short Japanese phrases together on mobile", async (t) => {

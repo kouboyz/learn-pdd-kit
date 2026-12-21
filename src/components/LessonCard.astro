@@ -1,5 +1,6 @@
 ---
 import type { Lesson } from "../data/lessons";
+import OriginBadge from "./OriginBadge.astro";
 import Phrases from "./Phrases.astro";
 
 interface Props {
@@ -10,7 +11,7 @@ const { lesson } = Astro.props;
 const Tag = lesson.path ? "a" : "article";
 ---
 <Tag class={`lesson-card ${lesson.icon}`} href={lesson.path && import.meta.env.BASE_URL + lesson.path}>
-  <div class="flex items-center gap-2.5">
+  <div class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5">
     <span class="lesson-icon">
       <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24">
         {lesson.icon === "review" && (
@@ -31,8 +32,11 @@ const Tag = lesson.path ? "a" : "article";
         )}
       </svg>
     </span>
-    <span class="text-[13px] font-semibold">{lesson.format}</span>
-    <span class="lesson-note">{lesson.note}</span>
+    <div class="text-[13px]">
+      <span class="font-semibold">{lesson.format}</span>
+      <span class="block text-muted">{lesson.note}</span>
+    </div>
+    <OriginBadge origin={lesson.origin} />
   </div>
   <h3>{lesson.title}</h3>
   <p><Phrases text={lesson.description} /></p>

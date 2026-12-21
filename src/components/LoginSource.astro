@@ -1,0 +1,25 @@
+---
+import { loginSource } from "../data/lessons";
+import OriginBadge from "./OriginBadge.astro";
+
+interface Props {
+  inCatalog?: boolean;
+}
+
+const { inCatalog = false } = Astro.props;
+---
+<div class:list={["flex flex-wrap items-center gap-x-3", inCatalog ? "-my-1.5" : "max-md:order-last max-md:basis-full"]}>
+  {!inCatalog && <OriginBadge origin={loginSource.origin} />}
+  <a
+    href={loginSource.url}
+    class="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent hover:underline"
+    target={inCatalog ? undefined : "_blank"}
+    rel="noopener noreferrer"
+    aria-description={inCatalog ? undefined : "新しいタブで開く"}
+  >
+    {loginSource.title}
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M14 4h6v6M20 4 10 14m9-1v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>
+    </svg>
+  </a>
+</div>

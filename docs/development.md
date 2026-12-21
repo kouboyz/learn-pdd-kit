@@ -4,6 +4,8 @@ Node.js 24.20 以上と npm を使用。起動は `npm ci && npm run dev`。ベ�
 
 教材一覧は [lessons.ts](../src/data/lessons.ts) で管理。公開する教材にはベースパスを除いた `path` とリンクの文言 `action` を指定。企画中は両方とも省略。
 
+教材と検証サンプルの `origin` は題材の出所を示す。[公式の例](examples/README.md#公式資料と今回の検証範囲)をアレンジした場合は `adapted`、独自の題材は `original`。公式ツールやテンプレートの使用だけでは `adapted` にしない。
+
 ## 静的サイトをビルドして確認する
 
 ```sh

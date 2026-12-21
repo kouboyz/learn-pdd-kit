@@ -1,5 +1,7 @@
 # 全員を拒否するのに、なぜ合格する？
 
+📖 **公式例をアレンジ** · [PDD Kit公式のログイン例](https://githubnext.com/projects/pdd-kit/#introducing-pdd-kit)
+
 [ブラウザ演習の記録](../../../src/data/checks.ts) と同じ条件を [Login.tla](Login.tla) に書き起こしました。ここでは手元の PDD Kit から TLC を呼び、ログイン判定の有限モデルを検査します。初回の合否を予想してから実行してください。
 
 ## 何を変えるか

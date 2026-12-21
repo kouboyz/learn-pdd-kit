@@ -1,5 +1,7 @@
 # TypeScript のログイン判定を LemmaScript で証明する
 
+📖 **公式例をアレンジ** · [PDD Kit公式のログイン例](https://githubnext.com/projects/pdd-kit/#introducing-pdd-kit)
+
 「違えば拒否」に「正しければ許可」を加えると、真偽値で受け取った照合結果が、そのまま返すべき値になります。[判定](sample/login.ts)の条件は `//@ ensures \result === passwordMatches`。入力が `true` のときの許可も要求するため、全員拒否はこの条件を満たせません。
 
 **[実際の依頼と応答を読む](dialogue.md)**　人が判断するのは、一致時の扱い、外部照合を前提にしてよいか、証明が通らないときに何を直すかです。
