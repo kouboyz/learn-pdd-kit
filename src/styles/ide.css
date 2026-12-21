@@ -119,7 +119,7 @@
   color: #88edb0;
 }
 .ide-branches { margin: 8px 0 24px; color: var(--secondary); }
-.ide-branches code, .ide-current {
+.ide-branches code, .ide-current, .ide-skill code {
   padding: 2px 7px;
   border-radius: 4px;
   color: var(--blue);
@@ -156,14 +156,15 @@
   font-size: 14px;
 }
 .ide-history-question { margin: 14px 0 10px; font-size: 14px; }
-.ide-activity {
+.ide-activity, .ide-skill {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 16px;
   font-size: 13px;
   color: var(--secondary);
 }
+.ide-activity { margin-top: 16px; }
+.ide-skill { flex-wrap: wrap; }
 .ide-activity svg { color: #7ee7a8; }
 .ide-forecast { font-size: 13px; color: var(--secondary); }
 .ide-forecast strong { margin-left: 8px; color: white; }

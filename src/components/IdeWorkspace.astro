@@ -1,5 +1,5 @@
 ---
-import { answers, intentQuestion, originalRequest, request } from "../data/exercise";
+import { answers, intentQuestion, originalRequest, planning, request } from "../data/exercise";
 import { predictions } from "../data/checks";
 import { pullRequest as pr } from "../data/pullRequest";
 import Phrases from "./Phrases.astro";
@@ -129,6 +129,14 @@ const panels = [
           エージェント
           <span>模擬対話</span>
         </div>
+        {(step === "intent" || step === "spec") && (
+          <div class="ide-skill">
+            <span>スキル</span>
+            <code>pdd-plan</code>
+            <span aria-hidden="true">→</span>
+            <span>{planning[step]}</span>
+          </div>
+        )}
         <slot />
       </div>
     </div>

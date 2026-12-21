@@ -240,6 +240,8 @@ for (const [width, intent, prediction, route, decision] of [
     await act(page, "send");
     await screen(page, "intent");
     assert.ok((await page.locator("#intent-chat").textContent()).includes(request.prompt.join("")));
+    const reply = await page.locator("#intent .ide-response").innerText();
+    assert.match(reply, /スキル.*pdd-plan.*意図を確認.*PDD Kit.*作業手順.*パスワード/s);
     await checkWorkspace(page, "intent", "required", "unspecified");
     await act(page, intent);
     await screen(page, "spec");
@@ -249,7 +251,8 @@ for (const [width, intent, prediction, route, decision] of [
     await checkWorkspace(page, "spec", "confirm");
     assert.ok((await page.locator("#spec-chat").innerText()).includes(answers[intent].label));
     const spec = [await page.locator("#spec").innerText(), plan].join("\n");
-    assert.match(spec, /pdd-plan.*意図.*検証計画.*仮定/s);
+    assert.match(await page.locator("#spec .ide-response").innerText(), /スキル.*pdd-plan.*検証計画を作成.*回答.*条件と仮定.*検査に進む/s);
+    assert.equal(await page.locator("#spec .ide-response [data-action=confirm] ~ p").count(), 0);
     assert.doesNotMatch(spec, /照合とは/);
     await act(page, "confirm");
     await screen(page, "predict");
@@ -455,6 +458,9 @@ test("Japanese terms stay together on narrow screens without auto-phrase", async
     for (const width of widths) {
       await page.setViewportSize({ width, height: 874 });
       await expectIntactTerms(page, `#${step} ${selector}`, promptTerms);
+      if (step === "intent") {
+        await expectIntactTerms(page, "#intent .ide-response p", ["検証計画", "エージェント", "作業手順", "パスワード"]);
+      }
       await fitsViewport(page);
     }
     await act(page, action);
@@ -468,7 +474,8 @@ test("Japanese terms stay together on narrow screens without auto-phrase", async
         .map((item) => item.textContent.trim()),
     );
     assert.deepEqual(wrappedItems, [], `Plan items wrapped at ${width}px`);
-    await expectIntactTerms(page, "#spec p:visible", ["エージェント", "ログイン", "パスワード", "質問", "検証計画"]);
+    await expectIntactTerms(page, "#spec .ide-skill", ["pdd-plan", "検証計画を作成"]);
+    await expectIntactTerms(page, "#spec p:visible", ["ログイン", "パスワード", "条件と仮定"]);
   }
   await act(page, "confirm");
   await screen(page, "predict");

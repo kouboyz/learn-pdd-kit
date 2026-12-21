@@ -1,8 +1,9 @@
 ---
 import {
-  answers, assumptions, decisionScope, planning, rejectMismatch, reviewPlan,
+  answers, assumptions, decisionScope, rejectMismatch, reviewPlan,
 } from "../data/exercise";
 import IdeWorkspace from "./IdeWorkspace.astro";
+import Phrases from "./Phrases.astro";
 import ReviewStep from "./ReviewStep.astro";
 import ReviewButton from "./ReviewButton.astro";
 ---
@@ -27,8 +28,7 @@ import ReviewButton from "./ReviewButton.astro";
         {assumptions.map((item) => <p><code>-</code> {item}</p>)}
       </div>
     </Fragment>
-    <p class="text-balance">{reviewPlan}</p>
+    <p><Phrases text={reviewPlan} /></p>
     <ReviewButton action="confirm">この仕様で検査に進む</ReviewButton>
-    <p class="ide-note">{planning}</p>
   </IdeWorkspace>
 </ReviewStep>

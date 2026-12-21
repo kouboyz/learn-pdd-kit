@@ -1,5 +1,5 @@
 ---
-import { answers, intentQuestion, request } from "../data/exercise";
+import { answers, intentQuestion, planning, request } from "../data/exercise";
 import { pullRequest as pr } from "../data/pullRequest";
 import IdeWorkspace from "./IdeWorkspace.astro";
 import Phrases from "./Phrases.astro";
@@ -34,7 +34,8 @@ import ReviewStep from "./ReviewStep.astro";
 
 <ReviewStep step="intent" title="ログインの条件を決める">
   <IdeWorkspace step="intent">
-    <p>{request.reply}</p>
+    <p class="ide-note"><Phrases text={planning.description} /></p>
+    <p><Phrases text={request.reply} /></p>
     <p class="ide-question"><Phrases text={intentQuestion} /></p>
     <div class="ide-replies">
       {Object.entries(answers).map(([key, answer]) => (

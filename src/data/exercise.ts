@@ -7,7 +7,7 @@ export const request = {
     "PDD Kitで、", "このPRの", "ログイン判定を", "検証する計画を", "立ててください。",
     "曖昧な点は", "私に質問し、", "守るべき条件と仮定を", "分けてください。",
   ],
-  reply: "元の依頼には、パスワードを間違えたときの動作だけが書かれています。",
+  reply: "パスワードが正しいときの動作は、元の依頼に書かれていません。",
 } as const;
 
 export const intentQuestion = "パスワードが正しければ、必ずログインを許可しますか？";
@@ -31,7 +31,11 @@ export const assumptions = [
   "パスワードの照合結果は正しい",
 ] as const;
 
-export const planning = "PDD Kitの「pdd-plan」は、エージェントが質問であなたの意図を確かめ、検証計画に条件と仮定をまとめるためのスキルです。";
+export const planning = {
+  intent: "意図を確認",
+  spec: "検証計画を作成",
+  description: ["PDD Kitで検証計画を作るための", "エージェント向けの作業手順です。"],
+} as const;
 export const reviewPlan = "回答をもとに草案を作りました。条件と仮定を確認してください。";
 export const decisionScope = [
   "照合後のログイン判定を検査する",

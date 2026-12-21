@@ -23,13 +23,13 @@ export const guidance = {
   intent: {
     stage: "意図",
     prompt: "パスワードが一致したときの動作で、まだ決めていない点を教えてください。",
-    explanation: "pdd-plan は、エージェントが質問であなたの意図を確かめ、仕様をまとめるためのスキルです。一致したらどうするかは、あなたが決めます。",
-    source: `${readme}#how-it-works`,
+    explanation: "エージェントは PDD Kit のスキル「pdd-plan」に沿って、依頼だけでは決められない点を質問します。この演習では、そのやり取りを再現しています。パスワードが一致したらどうするかは、あなたが決めます。",
+    source: `${docs}/apps/skills/core/pdd-plan/SKILL.md#1-settle-what-the-code-must-do`,
   },
   spec: {
     stage: "仕様",
     prompt: "ログイン判定が守る条件と、前提にする仮定を分けてください。",
-    explanation: "計画がファイルにまとまっていたら、plans/__plan__.md から各処理の仕様と仮定をたどれます。たとえば、照合結果を信頼してよいかを承認前に確かめます。",
+    explanation: "ここでは、エージェントがスキル「pdd-plan」を使って、演習2での回答を検証計画に反映する流れを再現しています。実際のプロジェクトでは、plans/__plan__.md から各処理の仕様と仮定をたどれます。",
     source: `${readme}#review-the-plan`,
   },
   predict: {
