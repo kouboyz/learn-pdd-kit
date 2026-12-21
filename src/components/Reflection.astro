@@ -7,6 +7,7 @@ import { reflection } from "../data/reflection";
 import CheckRecords from "./CheckRecords.astro";
 import ReviewButton from "./ReviewButton.astro";
 import ReviewComment from "./ReviewComment.astro";
+import VerificationReport from "./VerificationReport.astro";
 import ReviewStep from "./ReviewStep.astro";
 ---
 
@@ -19,28 +20,17 @@ import ReviewStep from "./ReviewStep.astro";
       </span>
     </div>
     <p class="bg-[#fff8c5] px-4 py-3 text-sm leading-6" data-report="legacy" hidden>{reflection.legacy}</p>
-    <dl class="report divide-y divide-line">
-      <div>
-        <dt>モデル検査<span class="bg-[#dafbe1] text-[#116329]">事前の記録</span></dt>
-        <dd>{reflection.model}</dd>
-      </div>
-      <div>
-        <dt>照合テスト<span class="bg-[#ddf4ff] text-[#0550ae]">模擬実行</span></dt>
-        <dd>{reflection.tests}</dd>
-      </div>
-      <div data-report="current" hidden>
-        <dt>差分テスト<span class="bg-[#ddf4ff] text-[#0550ae]">模擬実行</span></dt>
-        <dd>{reflection.comparison}</dd>
-      </div>
-      <div>
-        <dt>検査で置いた仮定</dt>
-        <dd>{reflection.trust}</dd>
-      </div>
-      <div>
-        <dt>確認できていないこと</dt>
-        <dd>{reflection.limit}</dd>
-      </div>
-    </dl>
+    <VerificationReport />
+  </div>
+  <div data-report="current" hidden>
+    <div data-scope="case" hidden class="rounded-lg border border-[#ffcecb] bg-[#fff1f0] px-4 py-3 leading-7">
+      <p data-decision="merge" hidden>{reflection.failure.merge}</p>
+      <p data-decision="hold" hidden>{reflection.failure.hold}</p>
+    </div>
+    <details data-scope="basic" hidden class="text-sm leading-6">
+      <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">大文字の例も計画に加えていたら？</summary>
+      <p>{reflection.alternative}</p>
+    </details>
   </div>
   <div>
     <h2 class="mb-2 font-semibold">今回のレビュー</h2>
@@ -97,9 +87,12 @@ import ReviewStep from "./ReviewStep.astro";
       <blockquote class="border-l-4 border-line pl-3">
         <span data-report="legacy" hidden>{reflection.legacyComment}</span>
         <span data-report="current" hidden>
-          {reflection.comment}
-          <span data-decision="merge" hidden>{reflection.merge}</span>
-          <span data-decision="hold" hidden>{reflection.hold}</span>
+          <span data-scope="basic" hidden>
+            {reflection.comment}
+            <span data-decision="merge" hidden>{reflection.merge}</span>
+            <span data-decision="hold" hidden>{reflection.hold}</span>
+          </span>
+          <span data-scope="case" hidden>{reflection.failure.comment}</span>
         </span>
       </blockquote>
     </details>
@@ -124,12 +117,6 @@ import ReviewStep from "./ReviewStep.astro";
     line-height: 1.65;
   }
   .report dt { font-weight: 600; }
-  .report dt span {
-    margin-left: 8px;
-    padding: 2px 7px;
-    border-radius: 20px;
-    font-size: 12px;
-  }
   @media (width < 40rem) {
     .report dd { font-size: 15px; }
   }

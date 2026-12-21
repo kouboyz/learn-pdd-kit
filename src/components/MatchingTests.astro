@@ -1,6 +1,7 @@
 ---
 import { Code } from "astro:components";
-import { matchingTests, registeredValue, review, testCode, testCommand, testFile } from "../data/mergeReview";
+import { matchingAssumption } from "../data/exercise";
+import { registeredValue, review, testPlans, testCommand, testFile } from "../data/mergeReview";
 import IdeWorkspace from "./IdeWorkspace.astro";
 import TestPrompt from "./TestPrompt.astro";
 import { comparisonCommand } from "../data/comparison";
@@ -12,11 +13,15 @@ import ReviewStep from "./ReviewStep.astro";
     <Fragment slot="document">
       <div class="ide-path"><code>{testFile}</code><span class="ide-pass">新規ファイル</span></div>
       <div class="ide-test-code">
-        <Code code={testCode} lang="js" theme="github-dark" />
+        {Object.entries(testPlans).map(([scope, plan]) => (
+          <div data-scope={scope} hidden><Code code={plan.code} lang="js" theme="github-dark" /></div>
+        ))}
       </div>
     </Fragment>
-    <p>{review.created}</p>
-    <p>{review.expectations}</p>
+    <p>「{matchingAssumption}」という仮定をテストします。</p>
+    {Object.entries(testPlans).map(([scope, plan]) => (
+      <p data-scope={scope} hidden>{plan.expectations}</p>
+    ))}
     <TestPrompt action="runTests" command={testCommand}>テストを実行</TestPrompt>
   </IdeWorkspace>
 </ReviewStep>
@@ -28,7 +33,15 @@ import ReviewStep from "./ReviewStep.astro";
         <div class="ide-path"><code>~/pet-store</code><span>模擬実行</span></div>
         <div class="ide-output">
           <code><span class="ide-pass">$</span> {testCommand}</code>
-          <p class="mt-2 flex gap-4 font-semibold"><span class="ide-pass">合格 {matchingTests.length}件</span><span class="ide-muted">失敗 0件</span></p>
+          {Object.entries(testPlans).map(([scope, { examples }]) => {
+            const failures = examples.filter(({ actual, expected }) => actual !== expected).length;
+            return (
+              <p data-scope={scope} hidden class="mt-2 flex gap-4 font-semibold">
+                <span class="ide-pass">合格 {examples.length - failures}件</span>
+                <span class={failures ? "ide-fail" : "ide-muted"}>失敗 {failures}件</span>
+              </p>
+            );
+          })}
         </div>
       </div>
       <div class="ide-results">
@@ -37,25 +50,33 @@ import ReviewStep from "./ReviewStep.astro";
           <thead>
             <tr><th scope="col">入力</th><th scope="col">期待値</th><th scope="col">照合結果</th></tr>
           </thead>
-          <tbody>
-            {matchingTests.map(({ input, expected, actual }) => (
-              <tr>
-                <th scope="row"><code>{input}</code></th>
-                <td><code>{String(expected)}</code></td>
-                <td class="ide-pass"><code>{String(actual)}</code>（{actual ? "一致" : "不一致"}）</td>
-              </tr>
-            ))}
-          </tbody>
+          {Object.entries(testPlans).map(([scope, { examples }]) => (
+            <tbody data-scope={scope} hidden>
+              {examples.map(({ input, expected, actual }) => (
+                <tr class:list={{ "ide-different": actual !== expected }}>
+                  <th scope="row"><code>{input}</code></th>
+                  <td><code>{String(expected)}</code></td>
+                  <td class={actual === expected ? "ide-pass" : "ide-fail"}>
+                    <code>{String(actual)}</code>（{actual ? "一致" : "不一致"}）{actual !== expected && " 失敗"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
         <details>
           <summary class="min-h-11 cursor-pointer py-2.5 text-[#8ac5ff]"><code>{testFile}</code> を見直す</summary>
           <div class="ide-test-code">
-            <Code code={testCode} lang="js" theme="github-dark" />
+            {Object.entries(testPlans).map(([scope, plan]) => (
+              <div data-scope={scope} hidden><Code code={plan.code} lang="js" theme="github-dark" /></div>
+            ))}
           </div>
         </details>
       </div>
     </Fragment>
-    <p>{review.result}</p>
+    {Object.entries(testPlans).map(([scope, plan]) => (
+      <p data-scope={scope} hidden class:list={{ "ide-fail": scope === "case" }}>{plan.result}</p>
+    ))}
     <p>{review.compare}</p>
     <TestPrompt action="compare" command={comparisonCommand}>差分テストを実行</TestPrompt>
   </IdeWorkspace>

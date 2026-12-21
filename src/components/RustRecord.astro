@@ -1,0 +1,38 @@
+---
+import { rustProof } from "../data/rustProof";
+
+interface Props {
+  repaired: boolean;
+}
+const { repaired } = Astro.props;
+---
+
+<div class:list={["ide-change", { "is-fixed": repaired }]}>
+  <h2 class="flex flex-wrap items-center gap-x-3">
+    教材のRust関数
+    <strong class={repaired ? "ide-pass" : "ide-fail"}>{repaired ? "形式証明に成功" : "形式証明に失敗"}</strong>
+  </h2>
+  <p class="ide-note">{rustProof.source}</p>
+  <p class="mt-1">{repaired ? rustProof.success : rustProof.failure}</p>
+  <details>
+    <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-[#8ac5ff]">条件と証明ログを読む</summary>
+    <div class="grid gap-2 text-[13px] leading-6">
+      <code>!matches ==&gt; !allowed<br />matches ==&gt; allowed</code>
+      {repaired ? (
+        <>
+          <p>修正後の関数本体　<code>matches</code></p>
+          <code>$ pdd-kit tool verus report<br /><span class="ide-pass">{rustProof.successOutput}</span></code>
+          <p>Rustの実行時テスト</p>
+          <code>$ cargo test --locked<br />{rustProof.runtimeOutput}</code>
+        </>
+      ) : (
+        <>
+          <p>全員拒否の関数本体　<code>false</code></p>
+          <code class="ide-fail">{rustProof.failureOutput}<br />14 | matches ==&gt; allowed,</code>
+        </>
+      )}
+      <p class="ide-muted">{rustProof.note}</p>
+      <a class="min-h-11 py-2 text-[#8ac5ff] hover:underline" href={rustProof.url} target="_blank" rel="noopener noreferrer">手元で再現する手順 ↗</a>
+    </div>
+  </details>
+</div>

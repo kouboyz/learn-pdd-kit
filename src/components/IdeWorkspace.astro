@@ -1,6 +1,6 @@
 ---
 import { answers, intentQuestion, matchingAssumption, originalRequest, planning, request } from "../data/exercise";
-import { review, testFile } from "../data/mergeReview";
+import { testPlans, testFile } from "../data/mergeReview";
 import { predictions } from "../data/checks";
 import { pullRequest as pr } from "../data/pullRequest";
 import "../styles/ide.css";
@@ -101,7 +101,9 @@ const panels = [
               <span>演習3の仮定 · <code>plans/login.md</code></span>
               <p>{matchingAssumption}</p>
             </div>
-            <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{review.request}</p>
+            {Object.entries(testPlans).map(([scope, plan]) => (
+              <p data-scope={scope} hidden class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{plan.request}</p>
+            ))}
             <div class="ide-activity">
               <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24">
                 <path d="m4 12 5 5L20 6" />

@@ -4,6 +4,36 @@ EXTENDS ReviewClients
 \* For a negative check, negate only the expectation. This keeps
 \* the example's starting point and rules out a vacuous initial failure.
 
+TestScope == state = Apply(Apply(Initial, "send"), "unspecified")
+
+\* Same login rule and prediction, with or without the capitalized password.
+ReportFor(choice, expected) ==
+    LET predict == Apply(state, choice)
+        first == Apply(predict, "pass")
+        compared == Apply(first, "toggle")
+        fixed == Apply(compared, "fix")
+        pr == Apply(fixed, "review")
+        code == Apply(pr, "ask")
+        examples == Apply(code, "runTests")
+        mismatch == Apply(examples, "compare")
+        patch == Apply(mismatch, "repair")
+        rerun == Apply(patch, "rerun")
+        report == Apply(rerun, "read")
+        result == Apply(report, "hold")
+    IN  /\ predict.step = "predict" /\ Apply(predict, "reconsider").scope = "-"
+        /\ pr.step = "review" /\ code.step = "testCode" /\ examples.step = "tests"
+        /\ mismatch.step = "mismatch" /\ patch.step = "patch" /\ rerun.step = "rechecked"
+        /\ report.step = "decide" /\ result.step = "reflection"
+        /\ \A s \in {predict, first, compared, fixed, pr, code, examples, mismatch, patch, rerun, report, result} :
+               s.scope = expected
+        /\ Apply(result, "restart") = Initial
+
+SelectedExamples ==
+    /\ state.step = "spec" /\ state.scope = "-" /\ Initial.scope = "-"
+    /\ ReportFor("confirm", "basic") /\ ReportFor("addCase", "case")
+
+SpotTestScope == TestScope => SelectedExamples
+
 RequiredFirst ==
     /\ state.step = "records" /\ state.mode = "first"
     /\ state.initialIntent = "required" /\ state.prediction = "pass"

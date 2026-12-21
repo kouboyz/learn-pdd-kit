@@ -8,7 +8,7 @@ import { isDeepStrictEqual } from "node:util";
 import { advance, canFix, initialState, visibleRecords } from "../../review.ts";
 
 const actions = [
-  "send", "required", "unspecified", "reconsider", "confirm", "pass", "violation", "toggle",
+  "send", "required", "unspecified", "reconsider", "confirm", "addCase", "pass", "violation", "toggle",
   "fix", "review", "earlyMerge", "ask", "runTests", "compare", "repair", "rerun",
   "read", "merge", "hold", "restart",
 ];
@@ -72,7 +72,7 @@ for (let i = 0; i < cases; i++) {
 assert.equal(states.size * actions.length, edges);
 
 const tuple = (values) => `<<${values.join(", ")}>>`;
-const fields = ["step", "initialIntent", "prediction", "mode", "condition", "earlyMerge", "decision"];
+const fields = ["step", "initialIntent", "scope", "prediction", "mode", "condition", "earlyMerge", "decision"];
 function observation({ state }) {
   for (const [key, value] of Object.entries(state)) {
     assert(fields.includes(key) && value !== "-");

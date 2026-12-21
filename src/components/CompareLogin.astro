@@ -1,6 +1,7 @@
 ---
 import { comparison, comparisonCases, comparisonCommand } from "../data/comparison";
 import IdeWorkspace from "./IdeWorkspace.astro";
+import RustRecord from "./RustRecord.astro";
 import ReviewButton from "./ReviewButton.astro";
 import ReviewStep from "./ReviewStep.astro";
 import TestPrompt from "./TestPrompt.astro";
@@ -22,10 +23,9 @@ import TestPrompt from "./TestPrompt.astro";
             <p>{comparison.plan}</p>
           </div>
           <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{repaired ? comparison.repair : comparison.prompt}</p>
-          <p class="ide-activity">
-            <span class="ide-pass" aria-hidden="true">✔</span>
-            {repaired ? "login.js を修正して再検査" : "照合テスト 2件合格"}
-          </p>
+          <p class="ide-activity" data-scope="basic" hidden><span class="ide-pass">✔</span>照合テスト 2件合格</p>
+          <p class="ide-activity" data-scope="case" hidden><span class="ide-fail">✕</span>照合テスト 3件中1件失敗</p>
+          {repaired && <p class="ide-activity"><span class="ide-pass">✔</span>login.js を修正して再検査</p>}
         </Fragment>
         <Fragment slot="document">
           <div class="ide-terminal">
@@ -57,23 +57,20 @@ import TestPrompt from "./TestPrompt.astro";
                 ))}
               </tbody>
             </table>
-            <div class:list={["ide-change", { "is-fixed": repaired }]}>
-              <h2>パスワードが正しいとき</h2>
-              <p>{repaired ? "実装の判定　拒否 → 許可" : "モデルは許可、実装は拒否しています。"}</p>
-            </div>
+            <RustRecord repaired={repaired} />
           </div>
         </Fragment>
         {repaired ? (
           <>
             <p>{comparison.result}</p>
-            <p class="ide-note">{comparison.limit}</p>
+            <p class="ide-note" data-scope="basic" hidden>{comparison.limit}</p>
+            <p class="ide-fail" data-scope="case" hidden>{comparison.warning}</p>
             <ReviewButton action="read">再検査の結果を確認してPRに戻る</ReviewButton>
           </>
         ) : (
           <>
             <p>{comparison.cause}</p>
-            <p class="ide-question">モデルに合わせて実装を修正しますか？</p>
-            <ReviewButton action="repair">エージェントに修正を依頼する</ReviewButton>
+            <ReviewButton action="repair">判定の修正とRustの証明を依頼する</ReviewButton>
           </>
         )}
       </IdeWorkspace>
@@ -100,7 +97,7 @@ import TestPrompt from "./TestPrompt.astro";
       <div class="ide-results">
         <dl class="ide-explanation">
           <dt class="ide-fail">削除</dt><dd><code>false</code> を返すと、全員を拒否します。</dd>
-          <dt class="ide-pass">追加</dt><dd><code>matches</code> を返すと、パスワードが一致したときだけ許可します。</dd>
+          <dt class="ide-pass">追加</dt><dd><code>matches</code> を返すと、照合結果が一致のときだけ許可します。</dd>
         </dl>
         <p class="ide-note mt-3">モデル <code>Login.tla</code> に変更はありません。</p>
       </div>

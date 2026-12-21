@@ -32,6 +32,8 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         </ul>
       </div>
     </Fragment>
+    <p class="ide-note" data-scope="basic" hidden>承認した計画 · 照合テストは基本の2例</p>
+    <p class="ide-note" data-scope="case" hidden>承認した計画 · 照合テストは大文字を含む3例</p>
     <p>{predictionContext}</p>
     <p class="ide-question">正しいパスワードでも拒否する判定は、今回の仕様を満たすでしょうか？</p>
     <div class="ide-replies">
@@ -102,19 +104,25 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         </p>
       </div>
     </Fragment>
-    <div data-mode="first compare" hidden>
-      <p data-record="unspecified" hidden class="mb-2">{checking.gap}</p>
-    </div>
     <div data-mode="fixed" hidden class="space-y-3">
       <p>{checking.fix}</p>
-      <ReviewButton action="review">模擬PRに戻る</ReviewButton>
+      <div class="ide-reference">
+        <span>更新した計画 · <code>plans/login.md</code></span>
+        <p>「違えば拒否」は維持</p>
+        <p data-intent="unspecified" class="ide-pass" hidden>＋「正しければ許可」を追加</p>
+        <p data-intent="required" class="ide-pass" hidden>「正しければ許可」を維持</p>
+        <p data-scope="basic" hidden>照合は基本の2例をテスト。</p>
+        <p data-scope="case" hidden>照合は「Mugi42」を含む3例をテスト。</p>
+      </div>
+      <ReviewButton action="review">計画を確認して模擬PRに戻る</ReviewButton>
     </div>
     <div data-mode="first compare" hidden>
       <div data-toggle="add" hidden class="space-y-3">
+        <p>{checking.gap}</p>
         <p data-mode="first" hidden>{checking.add}</p>
         <p data-mode="compare" hidden>{checking.restore}</p>
         <ReviewButton action="toggle" command={checkCommand(configFiles.required)}>
-          <span data-mode="first" hidden>ケース02と比べる</span>
+          <span data-mode="first" hidden>条件を加えてケース02と比べる</span>
           <span data-mode="compare" hidden>ケース02の条件に戻す</span>
         </ReviewButton>
       </div>

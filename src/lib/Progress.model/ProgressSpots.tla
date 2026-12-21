@@ -6,6 +6,32 @@ EXTENDS Progress
 Save == \E a \in Actions : Update(a, TRUE)
 Submit(a, ok) == Edit(state, path, saved, status, a, ok)
 
+SavedScope == path = <<"send", "unspecified">>
+
+\* Reload at each IDE checkpoint, then confirm the report and final choice.
+ResumeWith(choice, expected) ==
+    LET predict == Submit(choice, TRUE)
+        code == predict.stored \o <<"pass", "toggle", "fix", "review", "ask">>
+        tests == Append(code, "runTests")
+        diff == Append(tests, "compare")
+        patch == Append(diff, "repair")
+        fixed == Append(patch, "rerun")
+        report == Edit(Decode(fixed), fixed, fixed, "clean", "read", TRUE)
+        result == Edit(Decode(report.stored), report.stored, report.stored, "clean", "hold", TRUE)
+    IN /\ Decode(predict.stored).step = "predict"
+       /\ Decode(code).step = "testCode" /\ Decode(tests).step = "tests"
+       /\ Decode(diff).step = "mismatch" /\ Decode(patch).step = "patch"
+       /\ Decode(fixed).step = "rechecked" /\ Decode(report.stored).step = "decide"
+       /\ Decode(result.stored).step = "reflection" /\ Decode(result.stored).decision = "hold"
+       /\ \A p \in {predict.stored, code, tests, diff, patch, fixed, report.stored, result.stored} :
+              Decode(p).scope = expected
+
+RestoreExamples ==
+    /\ Decode(saved).scope = "-"
+    /\ ResumeWith("confirm", "basic") /\ ResumeWith("addCase", "case")
+
+SpotSavedScope == SavedScope => RestoreExamples
+
 First == path = <<"send", "required", "confirm", "pass">>
 NoShortcut ==
     /\ ~Valid(Append(saved, "fix"))

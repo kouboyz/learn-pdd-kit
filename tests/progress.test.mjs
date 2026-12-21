@@ -39,6 +39,9 @@ test("invalid data is rejected as a whole and replaced only on a valid action", 
     saved(first, { revision: "b".repeat(33) }), saved(first, { step: "reflection" }),
     saved(null), saved("send"), saved([["send"]]), saved(["send", "unknown"]),
     saved(["send", "send"]), saved(["send", "required", "reconsider"]),
+    saved(["send", "required", "confirm", "addCase"]),
+    saved(["send", "required", "addCase", "confirm"]),
+    saved(["send", "required", "addCase", "addCase"]),
     saved([...first, "fix"]), saved([...first, "toggle", "fix"]),
     saved([...first, "toggle", "toggle", "toggle"]), saved(Array(1000).fill("send")),
     saved([...review, "ask", "runTests"], { version: 1 }),
@@ -66,6 +69,33 @@ test("invalid data is rejected as a whole and replaced only on a valid action", 
   }
 });
 
+for (const [choice, scope] of [["confirm", "basic"], ["addCase", "case"]]) {
+  test(`version 3 preserves the ${scope} plan through reloads until reset`, async () => {
+    const { read, act, store } = storage();
+    const path = complete.with(2, choice);
+    for (const [index, action] of path.entries()) {
+      await act(read(), action);
+      const restored = read();
+      assert.equal(restored.status, "ready");
+      assert.deepEqual(restored.actions, path.slice(0, index + 1));
+      assert.equal(restored.state.scope, index < 2 ? undefined : scope);
+    }
+    const completed = read();
+    assert.equal(completed.state.step, "reflection");
+    assert.equal(completed.legacyCompleted, undefined);
+    assert.equal(await act(completed, "reconsider"), completed);
+    assert.equal(store.writes, path.length);
+    await act(completed, "restart");
+    assert.deepEqual(read().state, { step: "request" });
+    assert.deepEqual(read().actions, []);
+
+    for (const action of path.slice(0, -1)) await act(read(), action);
+    await act(read(), "reconsider");
+    assert.deepEqual(read().state, { step: "intent" });
+    assert.deepEqual(read().actions, ["send"]);
+  });
+}
+
 test("version 3 resumes the comparison, repair and recheck separately on both routes", async () => {
   for (const route of [[], ["earlyMerge"]]) {
     const actions = [...review, ...route];
@@ -87,9 +117,13 @@ test("version 3 resumes the comparison, repair and recheck separately on both ro
   }
 });
 
-for (const version of [1, 2]) {
-  test(`version ${version} resumes before comparison without adding new results`, async () => {
-    const ask = [...review, "ask"];
+for (const [version, choice, scope] of [
+  [1, "confirm", "basic"], [1, "addCase", "case"],
+  [2, "confirm", "basic"], [2, "addCase", "case"],
+]) {
+  const plan = review.with(2, choice);
+  test(`version ${version} resumes a ${scope} plan before comparison without adding new results`, async () => {
+    const ask = [...plan, "ask"];
     const tested = version === 1 ? ask : [...ask, "runTests"];
     assert.equal(storage(saved(ask, { version })).read().state.step, version === 1 ? "tests" : "testCode");
     for (const actions of [tested, [...tested, "read"]]) {
@@ -97,6 +131,7 @@ for (const version of [1, 2]) {
       const { read, act, store } = storage(raw);
       const progress = read();
       assert.equal(progress.state.step, "tests");
+      assert.equal(progress.state.scope, scope);
       assert.deepEqual(progress.actions, [...ask, "runTests"]);
       assert.equal(progress.raw, raw);
       assert.equal(await act(progress, "read"), progress);
@@ -109,13 +144,14 @@ for (const version of [1, 2]) {
       await act(failed, "repair");
       assert.equal(JSON.parse(store.raw).version, 3);
       assert.deepEqual(read().actions, [...ask, "runTests", "compare", "repair"]);
+      assert.equal(read().state.scope, scope);
     }
   });
 
-  test(`version ${version} retains completed decisions without inventing a recheck`, async () => {
+  test(`version ${version} retains ${scope} plan decisions without inventing a recheck`, async () => {
     for (const route of [[], ["earlyMerge"]]) {
       for (const decision of ["hold", "merge"]) {
-        const ask = [...review, ...route, "ask"];
+        const ask = [...plan, ...route, "ask"];
         const old = [...ask, ...(version === 1 ? [] : ["runTests"]), "read", decision];
         const raw = saved(old, { version });
         const { read, act, store } = storage(raw);
@@ -123,10 +159,13 @@ for (const version of [1, 2]) {
         assert.equal(progress.status, "ready");
         assert.equal(progress.legacyCompleted, true);
         assert.equal(progress.state.step, "reflection");
+        assert.equal(progress.state.scope, scope);
         assert.equal(progress.state.earlyMerge, route.length > 0);
         assert.equal(progress.state.decision, decision);
         assert.deepEqual(progress.actions, [...ask, "runTests", "read", decision]);
-        assert.equal(await act(progress, "compare"), progress);
+        for (const action of ["reconsider", "addCase", "confirm", "compare", "merge"]) {
+          assert.equal(await act(progress, action), progress);
+        }
         assert.equal(store.writes, 0);
         store.full = true;
         const failed = await act(progress, "restart");
@@ -136,6 +175,7 @@ for (const version of [1, 2]) {
         store.full = false;
         const reset = await act(failed, "restart");
         assert.equal(reset.legacyCompleted, undefined);
+        assert.deepEqual(read().state, { step: "request" });
         assert.equal(JSON.parse(store.raw).version, 3);
         assert.deepEqual(read().actions, []);
       }

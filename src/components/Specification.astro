@@ -28,7 +28,10 @@ import ReviewButton from "./ReviewButton.astro";
       </div>
     </Fragment>
     <p>{reviewPlan}</p>
-    <ReviewButton action="confirm">検証計画を承認する</ReviewButton>
+    <div class="ide-replies">
+      <ReviewButton action="confirm" kind="choice">基本の2例で検証計画を承認</ReviewButton>
+      <ReviewButton action="addCase" kind="choice">大文字の例も加えて承認</ReviewButton>
+    </div>
   </IdeWorkspace>
   <details slot="glossary" class="text-sm leading-6">
     <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">「pdd-plan」はどんなスキル？</summary>

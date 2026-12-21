@@ -34,9 +34,11 @@ function check(invariant, before, after, module = "MCProgress", file = "Progress
   }
 }
 
-// Overwrite the initial choice or forget that two toggles constitute a comparison.
+// Overwrite the initial choice, lose the extra test or forget the comparison.
 check("RoundTrip", "THEN Invalid ELSE Apply(s, a)",
   'THEN Invalid ELSE IF a = "toggle" THEN [Apply(s, a) EXCEPT !.initialIntent = s.condition] ELSE Apply(s, a)');
+check("RoundTrip", "THEN Invalid ELSE Apply(s, a)",
+  'THEN Invalid ELSE IF a = "addCase" THEN Apply(s, "confirm") ELSE Apply(s, a)');
 check("RoundTrip", "[] Third(p, a) ->", '[] a = "toggle" /\\ Len(p) = 5 -> SubSeq(p, 1, 4) [] Third(p, a) ->');
 
 // Accept a forged repair or skip showing or acknowledging the test results.
@@ -68,7 +70,7 @@ check("CommitForward", 'Snapshot(next, changed, changed, "clean")',
 
 // Keep each guard intact so that negating an expectation also tests reachability.
 const spots = [...files.get("ProgressSpots.tla").matchAll(/^(Spot\w+) == \w+ => \w+$/gm)];
-assert.equal(spots.length, 6);
+assert.equal(spots.length, 7);
 for (const [line, name] of spots) {
   check(name, line, line.replace("=> ", "=> ~"), "ProgressSpots", "ProgressSpots.tla");
 }

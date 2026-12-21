@@ -7,7 +7,7 @@ import { basename, join } from "node:path";
 import { progressKey, readProgress, updateProgress } from "../../progress.ts";
 
 const inputs = [
-  "send", "required", "unspecified", "reconsider", "confirm", "pass", "violation", "toggle",
+  "send", "required", "unspecified", "reconsider", "confirm", "addCase", "pass", "violation", "toggle",
   "fix", "review", "earlyMerge", "ask", "runTests", "compare", "repair", "rerun", "read",
   "merge", "hold", "restart",
 ];
@@ -94,7 +94,7 @@ for (const { actions, forward } of reachable.values()) {
     await trial(actions)(input, false);
   }
 }
-assert.equal(reachable.size, 94);
+assert.equal(reachable.size, 184);
 console.log(reachable.size + " restored paths x " + inputs.length + " inputs x 2 write outcomes");
 for (const { actions, forward } of reachable.values()) {
   if (!actions.length) continue;
@@ -119,7 +119,7 @@ for (let i = 0; i < cases; i++) {
 
 const tuple = (values) => "<<" + values.join(", ") + ">>";
 const literal = (x) => typeof x === "boolean" ? (x ? "TRUE" : "FALSE") : JSON.stringify(x);
-const fields = ["step", "initialIntent", "prediction", "mode", "condition", "earlyMerge", "decision"];
+const fields = ["step", "initialIntent", "scope", "prediction", "mode", "condition", "earlyMerge", "decision"];
 function screen(state) {
   const record = fields.map((field) => {
     let value = state[field] ?? "-";
@@ -139,6 +139,7 @@ function replay(dir) {
     ", stored |-> " + tuple(stored.map(literal)) + ", access |-> " + literal(access) + "]");
   writeFileSync(join(dir, "Observed.tla"), [
     "---- MODULE Observed ----",
+    "Inputs == {" + inputs.map(literal).join(", ") + "}",
     "Longest == " + Math.max(...rows.map(({ actions }) => actions.length)),
     "Samples == " + tuple(observed),
     "Restored == " + tuple(rows.map(({ restored }) => screen(restored))),

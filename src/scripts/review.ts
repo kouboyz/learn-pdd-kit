@@ -80,6 +80,7 @@ function render(previous?: State) {
   document.getElementById(previous?.step ?? "request")!.hidden = true;
   document.querySelectorAll("main details[open]").forEach((detail) => detail.removeAttribute("open"));
   show("intent", "initialIntent" in next ? next.initialIntent : "");
+  show("scope", "scope" in next ? next.scope : "");
   show("report", progress.legacyCompleted ? "legacy" : "current");
   show("prediction", "prediction" in next ? next.prediction : "");
   show("decision", next.step === "reflection" ? next.decision : "");

@@ -21,12 +21,15 @@ Record(a) ==
       [] OTHER -> events \cup {a}
 
 Value(x) == {x} \ {"-"}
-Blank(page) == [step |-> page, initialIntent |-> "-", prediction |-> "-",
+Blank(page) == [step |-> page, scope |-> "-", initialIntent |-> "-", prediction |-> "-",
                 mode |-> "-", condition |-> "-", earlyMerge |-> "-", decision |-> "-"]
 
-\* The first answer and prediction stay with the attempt through reflection.
+\* The first answer, planned test scope and prediction stay with the attempt through reflection.
 KeepChoices ==
     /\ Value(s.initialIntent) = (events \cap Answers)
+    /\ (s.scope = "case") <=> "addCase" \in events
+    /\ (s.scope = "basic") <=> "confirm" \in events
+    /\ (s.scope = "-") <=> s.step \in {"request", "intent", "spec"}
     /\ Value(s.prediction) = (events \cap Forecasts)
     /\ (s.step \in {"records"} \cup AfterFix) <=> s.prediction \in Forecasts
     /\ (s.step \in {"spec", "predict", "records"} \cup AfterFix) <=> s.initialIntent \in Answers
@@ -73,7 +76,7 @@ CleanStart ==
 Forward ==
     CASE s.step = "request" -> {"send"}
       [] s.step = "intent" -> Answers
-      [] s.step = "spec" -> {"confirm"}
+      [] s.step = "spec" -> {"confirm", "addCase"}
       [] s.step = "predict" -> Forecasts
       [] InRecords -> IF s.mode = "fixed" THEN {"review"}
                       ELSE IF Ready THEN {"toggle", "fix"} ELSE {"toggle"}
@@ -94,7 +97,7 @@ StageActions ==
         back == IF s.initialIntent \in Answers THEN {"reconsider"} ELSE {}
     IN  /\ enabled = Forward \cup back
         /\ Forward # {}
-        /\ (s.step \in {"predict", "records"} \cup AfterFix) <=> "confirm" \in events
+        /\ (s.step \in {"predict", "records"} \cup AfterFix) <=> (events \cap {"confirm", "addCase"} # {})
 
 \* The record list grows from the original result to both specifications and then the repair.
 RecordList ==

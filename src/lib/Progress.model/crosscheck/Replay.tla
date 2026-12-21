@@ -42,6 +42,7 @@ RejectAlternatives(e, target) ==
 \* Use the longest observed successful path as the length boundary. The
 \* external reset models invalidating a reader with a writable baseline.
 MatchesProtocol ==
+  /\ Actions = Inputs
   /\ (Before.actions = <<>> /\ Before.access = "clean" => Start)
   /\ (ENABLED OtherReset) = (Before.access \in {"clean", "dirty"})
   /\ WithinLimit(Before.actions)

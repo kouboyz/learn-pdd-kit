@@ -29,7 +29,7 @@ export const guidance = {
   spec: {
     stage: "仕様",
     prompt: "ログイン判定が守る条件、前提にする仮定、検証方法を計画にまとめてください。",
-    explanation: "実際の計画は plans/__plan__.md からたどれます。ここでは承認の流れを体験します。判定を単純化したモデルで仕様を検査し、その外にある照合処理を別にテストします。最後にモデルと実装の判定を比べます。",
+    explanation: "実際の計画は plans/__plan__.md からたどれます。ここでは承認の流れを体験します。判定を単純化したモデルで仕様を検査し、その外にある照合処理を別にテストします。比べる入力を選び、何をどこまで確かめるか決めます。",
     source: `${readme}#review-the-plan`,
   },
   predict: {
@@ -47,7 +47,7 @@ export const guidance = {
   review: {
     stage: "PR判断",
     prompt: "ログイン判定について、証明したこと、テストしたこと、仮定したことを分けてください。",
-    explanation: "エージェントの報告を読み、マージに必要な確認がそろったか判断します。この模擬PRで判定について読めるのはモデル検査の記録です。実装の証明は行っていません。",
+    explanation: "エージェントの報告を読み、マージに必要な確認がそろったか判断します。ここまで確認したのはモデルです。照合の仮定とPRの判定コードはまだ確認していません。",
     source: `${readme}#read-the-report-with-your-agent`,
   },
   gap: {
@@ -65,7 +65,7 @@ export const guidance = {
   tests: {
     stage: "PR判断",
     prompt: "照合テストの入力と、期待した値、実際に返った値を並べてください。",
-    explanation: "モデル検査では、照合後にログインを許可するかどうかを調べました。今回のテストでは、その手前でパスワードを照合する処理を取り上げ、2例の結果を模擬表示しています。",
+    explanation: "モデル検査では、照合後にログインを許可するかどうかを調べました。今回はその手前でパスワードを照合する処理を、計画した入力例で模擬テストします。",
     source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
   },
   mismatch: {
@@ -76,8 +76,8 @@ export const guidance = {
   },
   patch: {
     stage: "PR判断",
-    prompt: "一致時にログインを許可する条件はそのままで、実装を修正してください。",
-    explanation: "結果が食い違ったら、どちらが意図した動作かを確認します。今回はケース03のモデルが意図に合っているので、PRの判定コードだけを直します。",
+    prompt: "条件を変えずに判定を直し、教材のRust関数が両条件を満たすことも証明してください。",
+    explanation: "結果が食い違ったら、どちらが意図した動作かを確認します。ここではPRの判定を直し、同じ修正を加えたRust関数の証明記録を読みます。正式な手順では計画をレビューしてから証明を依頼します。",
     source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
   },
   rechecked: {
@@ -89,7 +89,7 @@ export const guidance = {
   decide: {
     stage: "PR判断",
     prompt: "モデルで検査した条件、テストで確かめた例、残っている仮定を分けて報告してください。",
-    explanation: "検証レポートでは、どの範囲が証明され、何をテストし、何を正しいと仮定しているかを区別します。この演習では実装を証明していません。",
+    explanation: "検証レポートでは、どの範囲が証明され、何をテストし、何を正しいと仮定しているかを区別します。今回証明したのは教材のRust関数です。PRのJavaScriptは模擬テストで比較しました。",
     source: `${readme}#read-the-report-with-your-agent`,
   },
   reflection: {
