@@ -10,7 +10,9 @@
 
 <p align="center">
   <a href="https://github.com/githubnext/pdd-kit/releases/tag/0.0.13"><img alt="PDD Kit 0.0.13" src="https://img.shields.io/badge/PDD_Kit-0.0.13-0969da"></a>
-  <a href="#クイックスタート"><img alt="Node.js 24.20 以上" src="https://img.shields.io/badge/Node.js-24.20%2B-2e7d32?logo=nodedotjs&amp;logoColor=white"></a>
+  <a href="#クイックスタート"><img alt="Node.js 24.20 以上" src="https://img.shields.io/badge/Node.js-24.20%2B-2e7d32?logo=nodedotjs&amp;logoColor=white"></a><br>
+  <a href="LICENSE"><img alt="コードのライセンス MIT" src="https://img.shields.io/badge/Code-MIT-0969da"></a>
+  <a href="https://creativecommons.org/licenses/by/4.0/deed.ja"><img alt="教材のライセンス CC BY 4.0" src="https://img.shields.io/badge/Content-CC_BY_4.0-555555"></a>
 </p>
 
 <p align="center">
@@ -102,3 +104,14 @@ CI では有限モデルを検査したうえで、モデルと TypeScript の�
 ## フィードバックと開発
 
 演習で迷った箇所や、手元で再現できなかった手順は [Issues](https://github.com/kouboyz/learn-pdd-kit/issues) へ。変更を提案する際は、[教材の設計方針](docs/vision.md)と[開発ガイド](docs/development.md)をご覧ください。
+
+## ライセンス
+
+- **コード**　アプリ、サンプルコード、検査モデルと設定ファイルには [MIT License](LICENSE) を適用します。
+- **教材**　模擬対話、設問、解説などの本文には [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) を適用します（[全文](docs/licenses/CC-BY-4.0.txt)）。ソースコードに書かれた教材の文章も対象です。
+
+教材を研修や勉強会で使うときは、次のように出典を示し、変更した場合はその旨も添えてください。
+
+> [Learn PDD Kit](https://kouboyz.github.io/learn-pdd-kit/) © 2026 kouboyz · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+第三者の著作物には、それぞれのライセンスが適用されます。[PDD Kit 由来のコードと出典](docs/examples/rust/README.md#生成したファイルの出典)もご覧ください。

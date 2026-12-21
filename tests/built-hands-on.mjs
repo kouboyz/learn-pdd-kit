@@ -56,14 +56,16 @@ test("all three agents receive the same prompt without giving away the results",
   assert.doesNotMatch(prompts[0], /PASS|COUNTEREXAMPLE|matches\s*=|allowed\s*=|AllowMatch/i);
 });
 
-test("the ZIP contains exactly the four original model files, byte for byte", () => {
+test("the ZIP contains the four original model files and the MIT license, byte for byte", () => {
   const link = lesson.match(/<a\b[^>]*\sdownload=["']login-model\.zip["'][^>]*>/);
   assert.ok(link);
   const data = link[0].match(/href=["']data:application\/zip;base64,([^"']+)["']/);
   assert.ok(data);
   const files = unzipSync(Buffer.from(data[1], "base64"));
-  assert.deepEqual(Object.keys(files).sort(), [...configs, "Login.tla"]);
-  for (const [name, bytes] of Object.entries(files)) {
+  const { LICENSE, ...modelFiles } = files;
+  assert.deepEqual(Buffer.from(LICENSE), readFileSync(new URL("../LICENSE", import.meta.url)));
+  assert.deepEqual(Object.keys(modelFiles).sort(), [...configs, "Login.tla"]);
+  for (const [name, bytes] of Object.entries(modelFiles)) {
     const original = readFileSync(new URL(`../docs/examples/login/${name}`, import.meta.url));
     assert.deepEqual(Buffer.from(bytes), original, name);
   }
