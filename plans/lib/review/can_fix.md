@@ -8,7 +8,7 @@ Status: draft
 
 # Summary
 
-- **What it does:** 仕様だけを変える段階と、判定だけを変える段階を分ける。
+- **What it does:** 仕様を比較してから、モデルの判定だけを変えられるようにする。
 - **Entrypoints:**
   - `canFix`: 両仕様の比較後、両条件が有効で未修正の場合だけ真を返す.
 
@@ -30,7 +30,7 @@ flowchart LR
 
 # Entrypoints
 
-## 1. [`canFix`](https://github.com/kouboyz/learn-pdd-kit/blob/2d6d94911d48af29f78035211e89f2fa14d32d93/src/lib/review.ts#L49-L51)
+## 1. [`canFix`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/review.ts#L49-L51)
 
 - **Description:** 両仕様の比較後、両条件が有効で未修正の場合だけ真を返す.
 
@@ -39,7 +39,7 @@ flowchart LR
 <details>
 <summary>Formal model</summary>
 
-[`ReviewSpec.tla:109-110`](https://github.com/kouboyz/learn-pdd-kit/blob/2d6d94911d48af29f78035211e89f2fa14d32d93/src/lib/Review.model/ReviewSpec.tla#L109-L110)
+[`ReviewSpec.tla:109-110`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L109-L110)
 
 ```tla
 \* Repair is offered exactly when both specifications were compared and the stronger one is active.
@@ -62,7 +62,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla:109-110`](https://github.com/kouboyz/learn-pdd-kit/blob/2d6d94911d48af29f78035211e89f2fa14d32d93/src/lib/Review.model/ReviewSpec.tla#L109-L110)
+[`ReviewSpec.tla:109-110`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L109-L110)
 
 ```tla
 \* Repair is offered exactly when both specifications were compared and the stronger one is active.

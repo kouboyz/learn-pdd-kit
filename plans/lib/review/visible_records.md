@@ -16,10 +16,10 @@ Status: draft
 
 ```mermaid
 flowchart LR
-  n00["最初の回答の1件"] --> n01["同じ判定の2件"] --> n02["修正を含む3件"] --> n03["PRで0件"]
+  n00["最初の回答の1件"] --> n01["同じ判定の2件"] --> n02["修正を含む3件"] --> n03["Rust の証明依頼後は0件"]
 ```
 
-**Caption:** 最初に読む記録は回答で決まる。比較するときは、設定ファイルと同じ番号順で読む。
+**Caption:** モデル検査の記録は回答に応じて1件から始め、比較後は設定の番号順で読む。Rust の証明記録はこの列に含めない。
 
 対象は単一の演習で初期状態から到達できる状態。外部への送信や保存は含めない。TLC はモデルを検査し、実装との対応はテストで調べる。
 
@@ -32,7 +32,7 @@ flowchart LR
 
 # Entrypoints
 
-## 1. [`visibleRecords`](https://github.com/kouboyz/learn-pdd-kit/blob/2d6d94911d48af29f78035211e89f2fa14d32d93/src/lib/review.ts#L42-L47)
+## 1. [`visibleRecords`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/review.ts#L42-L47)
 
 - **Description:** 現在の段階で参照できる検査記録のキーを教材の順で返す.
 
@@ -41,7 +41,7 @@ flowchart LR
 <details>
 <summary>Formal model</summary>
 
-[`ReviewSpec.tla:102-107`](https://github.com/kouboyz/learn-pdd-kit/blob/2d6d94911d48af29f78035211e89f2fa14d32d93/src/lib/Review.model/ReviewSpec.tla#L102-L107)
+[`ReviewSpec.tla:102-107`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L102-L107)
 
 ```tla
 \* The record list grows from the original result to both specifications and then the repair.
@@ -68,7 +68,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla:102-107`](https://github.com/kouboyz/learn-pdd-kit/blob/2d6d94911d48af29f78035211e89f2fa14d32d93/src/lib/Review.model/ReviewSpec.tla#L102-L107)
+[`ReviewSpec.tla:102-107`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L102-L107)
 
 ```tla
 \* The record list grows from the original result to both specifications and then the repair.
