@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="407.143" viewBox="0 0 1200 407.143" data-theme="light" data-layout-contract="readable-v2" role="img" lang="ja" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="signal-flow" data-quality-profile="showcase">
+<style>
+
+svg {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace;
+}
+
+.c-grid {
+  stroke: #d4e5ee;
+  fill: none;
+}
+
+.c-mask {
+  fill: #ffffff;
+  stroke: none;
+}
+
+.c-lane-rule {
+  stroke: #a9c5d5;
+  fill: none;
+  opacity: 0.7;
+}
+
+.c-lane-wash {
+  fill: rgba(232, 243, 248, 0.62);
+  stroke: none;
+}
+
+.c-frontend {
+  fill: rgba(6, 182, 212, 0.09);
+  stroke: #0789a1;
+}
+
+.c-backend {
+  fill: rgba(5, 150, 105, 0.09);
+  stroke: #087f69;
+}
+
+.c-database {
+  fill: rgba(124, 58, 237, 0.09);
+  stroke: #7254c7;
+}
+
+.c-cloud {
+  fill: rgba(217, 119, 6, 0.08);
+  stroke: #b9670b;
+}
+
+.c-security {
+  fill: rgba(225, 29, 72, 0.08);
+  stroke: #c53a59;
+}
+
+.c-messagebus {
+  fill: rgba(234, 88, 12, 0.08);
+  stroke: #c65f27;
+}
+
+.c-external {
+  fill: rgba(100, 116, 139, 0.1);
+  stroke: #607a8c;
+}
+
+.t-primary {
+  fill: #102638;
+}
+
+.t-muted {
+  fill: #587287;
+}
+
+.t-dim {
+  fill: #8aa2b4;
+}
+
+.t-frontend {
+  fill: #0789a1;
+}
+
+.t-backend {
+  fill: #087f69;
+}
+
+.t-database {
+  fill: #7254c7;
+}
+
+.t-cloud {
+  fill: #b9670b;
+}
+
+.t-security {
+  fill: #c53a59;
+}
+
+.t-messagebus {
+  fill: #c65f27;
+}
+
+.t-external {
+  fill: #607a8c;
+}
+
+.t-edge-default {
+  fill: #7b97aa;
+}
+
+.t-edge-emphasis {
+  fill: #0d9488;
+}
+
+.t-edge-security {
+  fill: #c53a59;
+}
+
+.t-edge-dashed {
+  fill: #7254c7;
+}
+
+svg .semantic-sigil {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.76;
+}
+
+svg .semantic-sigil > * {
+  vector-effect: non-scaling-stroke;
+}
+
+svg .semantic-sigil .sigil-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+svg .s-frontend {
+  color: #0789a1;
+}
+
+svg .s-backend {
+  color: #087f69;
+}
+
+svg .s-database {
+  color: #7254c7;
+}
+
+svg .s-cloud {
+  color: #b9670b;
+}
+
+svg .s-security {
+  color: #c53a59;
+}
+
+svg .s-messagebus {
+  color: #c65f27;
+}
+
+svg .s-external {
+  color: #607a8c;
+}
+
+svg .brand-mark-badge {
+  fill: #fff;
+  stroke: none;
+}
+
+svg .brand-mark-frame {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+svg .brand-mark-fallback {
+  fill: none;
+  stroke: #475569;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+svg[data-preset="blueprint"] .brand-mark-badge,
+svg[data-preset="blueprint"] .brand-mark-frame {
+  rx: 1px;
+}
+
+svg [data-detail-anchor] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.a-default {
+  stroke: #7b97aa;
+  fill: none;
+}
+
+.a-emphasis {
+  stroke: #0d9488;
+  fill: none;
+}
+
+.a-security {
+  stroke: #c53a59;
+  fill: none;
+  stroke-dasharray: 5,5;
+}
+
+.a-dashed {
+  stroke: #7254c7;
+  fill: none;
+  stroke-dasharray: 4,4;
+}
+
+.m-default {
+  fill: #7b97aa;
+}
+
+.m-emphasis {
+  fill: #0d9488;
+}
+
+.m-security {
+  fill: #c53a59;
+}
+
+.m-dashed {
+  fill: #7254c7;
+}
+
+svg [data-node-id] > .c-mask {
+  fill-opacity: 1;
+}
+
+svg[data-preset="editorial"] .c-grid {
+  stroke-dasharray: 1 4;
+  opacity: 0.48;
+}
+
+svg[data-preset="editorial"] .c-region {
+  fill: rgba(251, 191, 36, 0.05);
+  stroke-dasharray: 9 4;
+}
+
+svg[data-preset="blueprint"] .c-grid {
+  stroke-dasharray: 1 3;
+  opacity: 0.78;
+}
+
+svg[data-preset="blueprint"] .c-region {
+  fill: rgba(251, 191, 36, 0.05);
+  stroke-dasharray: 12 4 2 4;
+}
+
+svg[data-preset="blueprint"] .c-security-group,
+svg[data-preset="blueprint"] .c-lane {
+  stroke-dasharray: 7 3;
+}
+
+.c-security-group {
+  fill: transparent;
+  stroke: #c53a59;
+  stroke-dasharray: 4,4;
+}
+
+.c-region {
+  fill: rgba(251, 191, 36, 0.05);
+  stroke: #b9670b;
+  stroke-dasharray: 8,4;
+}
+
+.c-lane {
+  fill: rgba(232, 243, 248, 0.62);
+  stroke: #a9c5d5;
+  stroke-dasharray: 6,6;
+}
+</style>
+<metadata id="readmex-source-evidence">{&quot;schemaVersion&quot;:1,&quot;verified&quot;:true,&quot;repository&quot;:{&quot;url&quot;:&quot;https://github.com/kouboyz/learn-pdd-kit&quot;,&quot;revision&quot;:&quot;5519b577c3414d9fb3b81849d182d1fe93298fb2&quot;,&quot;shortRevision&quot;:&quot;5519b57&quot;,&quot;label&quot;:&quot;kouboyz/learn-pdd-kit&quot;,&quot;href&quot;:&quot;https://github.com/kouboyz/learn-pdd-kit/tree/5519b577c3414d9fb3b81849d182d1fe93298fb2&quot;},&quot;referenceCount&quot;:4,&quot;nodes&quot;:{&quot;plan&quot;:[{&quot;path&quot;:&quot;src/data/exercise.ts&quot;,&quot;line&quot;:11,&quot;endLine&quot;:32,&quot;href&quot;:&quot;https://github.com/kouboyz/learn-pdd-kit/blob/5519b577c3414d9fb3b81849d182d1fe93298fb2/src/data/exercise.ts#L11-L32&quot;}],&quot;compare&quot;:[{&quot;path&quot;:&quot;src/data/mergeReview.ts&quot;,&quot;line&quot;:9,&quot;endLine&quot;:16,&quot;href&quot;:&quot;https://github.com/kouboyz/learn-pdd-kit/blob/5519b577c3414d9fb3b81849d182d1fe93298fb2/src/data/mergeReview.ts#L9-L16&quot;}],&quot;decide&quot;:[{&quot;path&quot;:&quot;src/components/MergeReview.astro&quot;,&quot;line&quot;:73,&quot;endLine&quot;:90,&quot;href&quot;:&quot;https://github.com/kouboyz/learn-pdd-kit/blob/5519b577c3414d9fb3b81849d182d1fe93298fb2/src/components/MergeReview.astro#L73-L90&quot;},{&quot;path&quot;:&quot;src/lib/review.ts&quot;,&quot;line&quot;:103,&quot;endLine&quot;:108,&quot;href&quot;:&quot;https://github.com/kouboyz/learn-pdd-kit/blob/5519b577c3414d9fb3b81849d182d1fe93298fb2/src/lib/review.ts#L103-L108&quot;}]}}</metadata>
+<rect width="1200" height="407.143" fill="#f4f9fc"/>
+<g id="diagram-content" transform="scale(1.0714285714285714)">
+        <title id="archify-diagram-title">ログイン判定のレビュー</title>
+        <desc id="archify-diagram-description">条件を決め、モデルと実装を比べて、マージするかを判断する。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Swimlanes -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="1064" height="204" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="84" class="t-dim" font-size="28" font-weight="600">01 / レビューの流れ</text>
+
+        <!-- Phase headers -->
+
+
+        <!-- Workflow groups -->
+
+
+        <!-- Edge paths -->
+        <path data-edge-from="plan" data-edge-to="compare" data-edge-key="0" data-edge-id="one" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="376,177;424,177" d="M 376 177 L 424 177" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="compare" data-edge-to="decide" data-edge-key="1" data-edge-id="two" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="736,177;784,177" d="M 736 177 L 784 177" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+
+        <!-- Nodes -->
+        <g id="node-plan" data-node-id="plan" data-node-label="条件を決める" aria-label="条件を決める、許可と拒否, レビューの流れ" data-node-kind="frontend" data-node-sublabel="許可と拒否" data-node-context="レビューの流れ">
+          <title>条件を決める · 許可と拒否 · レビューの流れ</title>
+          <rect x="64" y="102" width="312" height="150" rx="6" class="c-mask"/>
+          <rect x="64" y="102" width="312" height="150" rx="6" class="c-frontend" stroke-width="1.5"/>
+
+          <text data-node-label="" data-detail-anchor="" x="220" y="171" class="t-primary" font-size="40" font-weight="600" text-anchor="middle">条件を決める</text>
+          <text data-detail="context" x="220" y="218.6" class="t-muted" font-size="28" text-anchor="middle">許可と拒否</text>
+        </g>
+
+        <g id="node-compare" data-node-id="compare" data-node-label="判定を比べる" aria-label="判定を比べる、モデルと実装, レビューの流れ" data-node-kind="backend" data-node-sublabel="モデルと実装" data-node-context="レビューの流れ">
+          <title>判定を比べる · モデルと実装 · レビューの流れ</title>
+          <rect x="424" y="102" width="312" height="150" rx="6" class="c-mask"/>
+          <rect x="424" y="102" width="312" height="150" rx="6" class="c-backend" stroke-width="1.5"/>
+
+          <text data-node-label="" data-detail-anchor="" x="580" y="171" class="t-primary" font-size="40" font-weight="600" text-anchor="middle">判定を比べる</text>
+          <text data-detail="context" x="580" y="218.6" class="t-muted" font-size="28" text-anchor="middle">モデルと実装</text>
+        </g>
+
+        <g id="node-decide" data-node-id="decide" data-node-label="結果から選ぶ" aria-label="結果から選ぶ、マージか保留, レビューの流れ" data-node-kind="security" data-node-sublabel="マージか保留" data-node-context="レビューの流れ">
+          <title>結果から選ぶ · マージか保留 · レビューの流れ</title>
+          <rect x="784" y="102" width="312" height="150" rx="6" class="c-mask"/>
+          <rect x="784" y="102" width="312" height="150" rx="6" class="c-security" stroke-width="1.5"/>
+
+          <text data-node-label="" data-detail-anchor="" x="940" y="171" class="t-primary" font-size="40" font-weight="600" text-anchor="middle">結果から選ぶ</text>
+          <text data-detail="context" x="940" y="218.6" class="t-muted" font-size="28" text-anchor="middle">マージか保留</text>
+        </g>
+
+        <!-- Edge labels -->
+
+
+
+        <!-- Legend -->
+
+
+</g>
+</svg>
