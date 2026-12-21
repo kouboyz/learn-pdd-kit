@@ -7,7 +7,7 @@ import ReviewComment from "./ReviewComment.astro";
   {pr.comments.map(({ user, time, body }) => (
     <li class="pb-3 sm:pb-5">
       <ReviewComment user={user} context={time}>
-        <p class="text-balance">{body}</p>
+        <p>{body}</p>
       </ReviewComment>
     </li>
   ))}

@@ -199,7 +199,6 @@
   cursor: text;
   user-select: text;
 }
-.ide-prompt, .ide-sent { text-wrap: balance; }
 .ide-send { justify-content: space-between; color: var(--secondary); }
 .ide-replies { display: grid; gap: 8px; margin-top: 16px; }
 .ide-workspace button[data-action] {

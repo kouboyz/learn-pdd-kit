@@ -2,7 +2,6 @@
 import { answers, intentQuestion, planning, request } from "../data/exercise";
 import { pullRequest as pr } from "../data/pullRequest";
 import IdeWorkspace from "./IdeWorkspace.astro";
-import Phrases from "./Phrases.astro";
 import ReviewButton from "./ReviewButton.astro";
 import ReviewStep from "./ReviewStep.astro";
 ---
@@ -18,7 +17,7 @@ import ReviewStep from "./ReviewStep.astro";
         #{pr.number} {pr.title}
       </div>
       <div class="ide-prompt" role="textbox" aria-label="依頼文" aria-readonly="true" aria-multiline="true" tabindex="0">
-        <Phrases text={request.prompt} />
+        {request.prompt}
       </div>
       <div class="ide-send">
         <small>用意された依頼文</small>
@@ -34,9 +33,9 @@ import ReviewStep from "./ReviewStep.astro";
 
 <ReviewStep step="intent" title="ログインの条件を決める">
   <IdeWorkspace step="intent">
-    <p class="ide-note"><Phrases text={planning.description} /></p>
-    <p><Phrases text={request.reply} /></p>
-    <p class="ide-question"><Phrases text={intentQuestion} /></p>
+    <p class="ide-note">{planning.description}</p>
+    <p>{request.reply}</p>
+    <p class="ide-question">{intentQuestion}</p>
     <div class="ide-replies">
       {Object.entries(answers).map(([key, answer]) => (
         <ReviewButton action={key as keyof typeof answers} kind="choice">{answer.label}</ReviewButton>

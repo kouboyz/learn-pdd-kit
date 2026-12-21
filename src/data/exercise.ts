@@ -3,10 +3,7 @@ export const rejectMismatch = "パスワードが誤っていれば拒否する"
 
 export const request = {
   introduction: "このPRについて、何を確認しましょうか？",
-  prompt: [
-    "PDD Kitで、", "このPRの", "ログイン判定を", "検証する計画を", "立ててください。",
-    "曖昧な点は", "私に質問し、", "守るべき条件と仮定を", "分けてください。",
-  ],
+  prompt: "PDD Kitで、このPRのログイン判定を検証する計画を立ててください。曖昧な点は私に質問し、守るべき条件と仮定を分けてください。",
   reply: "パスワードが正しいときの動作は、元の依頼に書かれていません。",
 } as const;
 
@@ -34,7 +31,7 @@ export const assumptions = [
 export const planning = {
   intent: "意図を確認",
   spec: "検証計画を作成",
-  description: ["PDD Kitで検証計画を作るための", "エージェント向けの作業手順です。"],
+  description: "PDD Kitで検証計画を作るためのエージェント向けの作業手順です。",
   definition: "スキルはAIエージェント向けの手順書です。PDD Kitの「pdd-plan」には、検証計画の立て方が書かれています。",
   example: "演習2でエージェントが質問したのは、パスワードが正しいときの動作です。演習3では、回答をもとに条件と仮定を分けて草案にまとめました。",
   simulation: "この演習では手順の一部を再現しています。ブラウザでスキルは実行していません。",

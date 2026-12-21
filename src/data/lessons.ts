@@ -12,7 +12,7 @@ export const loginSource = {
 export type Lesson = {
   title: string;
   origin: keyof typeof originLabels;
-  description: readonly string[];
+  description: string;
   icon: "review" | "terminal" | "card";
   format: string;
 } & (
@@ -23,10 +23,7 @@ export type Lesson = {
 export const loginReview = {
   title: "ログイン判定をレビューする",
   origin: loginSource.origin,
-  description: [
-    "テストはすべて合格。", "マージしてもいい？",
-    "仕様を", "1行変えて、", "検査結果を見比べます。",
-  ],
+  description: "テストはすべて合格。マージしてもいい？仕様を1行変えて、検査結果を見比べます。",
   icon: "review",
   format: "ブラウザ演習",
   note: "約5分",
@@ -39,10 +36,7 @@ export const lessons: readonly Lesson[] = [
   {
     title: "手元でPDD Kitを動かす",
     origin: loginSource.origin,
-    description: [
-      "ログイン判定のモデルを", "PCで検査します。",
-      "3つの設定で、", "反例が出る条件を探します。",
-    ],
+    description: "ログイン判定のモデルをPCで検査します。3つの設定で、反例が出る条件を探します。",
     icon: "terminal",
     format: "ハンズオン",
     note: "PC向け",
@@ -52,10 +46,7 @@ export const lessons: readonly Lesson[] = [
   {
     title: "カード決済の二重計上を防ぐ",
     origin: "original",
-    description: [
-      "架空の売上通知が", "A\u00a0→\u00a0B\u00a0→\u00a0Aの順で", "届きました。",
-      "直前の取引IDと", "比べるだけで、", "再送に気づけますか？",
-    ],
+    description: "架空の売上通知がA\u00a0→\u00a0B\u00a0→\u00a0Aの順で届きました。直前の取引IDと比べるだけで、再送に気づけますか？",
     icon: "card",
     format: "応用演習",
     note: "企画中",

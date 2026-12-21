@@ -12,11 +12,10 @@ test("each screen has a request example and a versioned official reference", () 
 });
 
 test("the exercise explains the deliberately flawed decision without disclosing results", () => {
-  const rationale = predictionContext.join("");
-  assert.match(rationale, /仕様.*不具合.*わざと全員を拒否/);
+  assert.match(predictionContext, /仕様.*不具合.*わざと全員を拒否/);
   for (const step of ["request", "intent", "spec", "predict"]) {
     const { prompt, explanation } = guidance[step];
-    const text = prompt + explanation + (step === "predict" ? rationale : "");
+    const text = prompt + explanation + (step === "predict" ? predictionContext : "");
     assert.doesNotMatch(text, /PASS|COUNTEREXAMPLE|反例|matches|allowed|条件を満たす|条件に違反/);
     if (step !== "predict") assert.doesNotMatch(text, /全員/);
   }

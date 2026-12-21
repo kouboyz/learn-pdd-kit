@@ -138,8 +138,6 @@
 .lesson-card h3 {
   margin: 17px 0 8px;
   color: var(--color-ink);
-  word-break: auto-phrase;
-  text-wrap: balance;
   font-size: 1.175rem;
   line-height: 1.55;
   letter-spacing: -0.025em;
@@ -149,9 +147,6 @@
   font-size: .9375rem;
   color: var(--color-muted);
   line-height: 1.75;
-}
-.lesson-card p {
-  text-wrap: balance;
 }
 .lesson-action {
   display: flex;
@@ -250,7 +245,6 @@ a.lesson-card:hover h3, .sample-grid a:hover h3 {
     font-size-adjust: ic-width 1;
   }
   .hero .lead {
-    text-wrap: wrap;
     font-size: clamp(.9375rem, 4.2vw, 1.0625rem);
   }
   .lesson-card p {

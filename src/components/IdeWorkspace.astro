@@ -2,7 +2,6 @@
 import { answers, intentQuestion, originalRequest, planning, request } from "../data/exercise";
 import { predictions } from "../data/checks";
 import { pullRequest as pr } from "../data/pullRequest";
-import Phrases from "./Phrases.astro";
 import "../styles/ide.css";
 
 interface Props {
@@ -66,7 +65,7 @@ const panels = [
           <h2>{pr.title} <span>#{pr.number}</span></h2>
           <p class="ide-branches"><code>{pr.base}</code> ← <code>{pr.head}</code></p>
           <h3>元の依頼</h3>
-          <p class="font-semibold"><Phrases text={originalRequest} /></p>
+          <p class="font-semibold">{originalRequest}</p>
           <p class="ide-test-result">
             <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>
             {pr.tests}
@@ -88,15 +87,15 @@ const panels = [
         {step === "request" ? (
           <div class="ide-reference">
             <span>PR #{pr.number} の依頼</span>
-            <p><Phrases text={originalRequest} /></p>
+            <p>{originalRequest}</p>
           </div>
         ) : (
           <>
-            <p class="ide-sent"><span class="sr-only">あなたの依頼</span><Phrases text={request.prompt} /></p>
+            <p class="ide-sent"><span class="sr-only">あなたの依頼</span>{request.prompt}</p>
             {!isPr && (
               <>
                 <div class="ide-history-question">
-                  <span class="sr-only">エージェントの質問</span><Phrases text={intentQuestion} />
+                  <span class="sr-only">エージェントの質問</span>{intentQuestion}
                 </div>
                 <div class="ide-sent">
                   <span class="sr-only">あなたの回答</span>

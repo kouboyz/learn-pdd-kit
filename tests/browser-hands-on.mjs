@@ -70,8 +70,22 @@ test("mobile handoff copies only the lesson URL and the PR request stops at plan
   await request.getByText("コピーしました", { exact: true }).waitFor();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   assert.equal(copied, await request.locator(".message code").textContent());
+  assert.doesNotMatch(copied, /[\r\n\u200b\u00ad]/);
   assert.match(copied, /このPR.*守るべき条件.*仮定する処理.*仕様が不足.*質問.*検証計画を作成するところまで/s);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+});
+
+test("the PR request flows as a single paragraph at phone and desktop widths", async () => {
+  const page = await openLesson(402, []);
+  const code = page.locator("#own-pr .message code");
+  assert.equal(await code.locator("*").count(), 0);
+  assert.equal(await code.evaluate((el) => getComputedStyle(el).wordBreak), "normal");
+  const text = await code.textContent();
+  for (const width of [320, 360, 375, 390, 393, 402, 430, 1440]) {
+    await page.setViewportSize({ width, height: 874 });
+    assert.equal(await code.innerText(), text);
+    assert.ok(await code.evaluate(({ parentElement }) => parentElement.scrollWidth <= parentElement.clientWidth));
+  }
 });
 
 test("denied clipboard access leaves one current selection and no stale feedback after switching", async () => {

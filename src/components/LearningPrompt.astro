@@ -1,6 +1,5 @@
 ---
 import { pullRequest as pr } from "../data/pullRequest";
-import Phrases from "./Phrases.astro";
 ---
 
 <section aria-labelledby="question" class="flex gap-4">
@@ -17,10 +16,10 @@ import Phrases from "./Phrases.astro";
   </div>
   <div class="flex min-w-0 grow flex-col justify-between gap-4 rounded-lg border border-[#b6d7ff] bg-[#f2f8ff] p-4 sm:py-6 md:flex-row md:items-center lg:px-6">
     <div>
-      <h2 id="question" class="text-xl leading-snug font-semibold text-balance sm:text-2xl">{pr.question}</h2>
+      <h2 id="question" class="text-xl leading-snug font-semibold sm:text-2xl">{pr.question}</h2>
       <p id="introduction" class="mt-2 text-[15px] leading-relaxed text-muted md:max-lg:text-sm">
         {pr.description.replace("PDD Kit", "PDD\u00a0Kit")}
-        <span class="mt-1 block font-medium text-ink"><Phrases text={pr.exercise} /></span>
+        <span class="mt-1 block font-medium text-ink">{pr.exercise}</span>
       </p>
       <p id="saved-progress" hidden class="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <span class="rounded-full border border-line bg-white px-2 py-0.5 font-medium text-muted">保存済み</span>

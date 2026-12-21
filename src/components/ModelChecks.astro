@@ -4,7 +4,6 @@ import { answers, rejectMismatch } from "../data/exercise";
 import { checkCommand } from "../data/handsOn";
 import CheckCommand from "./CheckCommand.astro";
 import IdeWorkspace from "./IdeWorkspace.astro";
-import Phrases from "./Phrases.astro";
 import ReviewButton from "./ReviewButton.astro";
 import ReviewStep from "./ReviewStep.astro";
 
@@ -33,8 +32,8 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         </ul>
       </div>
     </Fragment>
-    <p><Phrases text={predictionContext} /></p>
-    <p class="ide-question"><Phrases text="正しいパスワードでも拒否する判定は、今回の仕様を満たすでしょうか？" /></p>
+    <p>{predictionContext}</p>
+    <p class="ide-question">正しいパスワードでも拒否する判定は、今回の仕様を満たすでしょうか？</p>
     <div class="ide-replies">
       <ReviewButton action="pass" kind="choice">{predictions.pass}</ReviewButton>
       <ReviewButton action="violation" kind="choice">{predictions.violation}</ReviewButton>
@@ -80,17 +79,17 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
                 <code class={checks[key].result === "COUNTEREXAMPLE" ? "ide-fail" : "ide-pass"}>{checks[key].result}</code>
               </div>
               <p>
-                <span class="ide-muted">判定</span> <Phrases text={checks[key].decision} />
+                <span class="ide-muted">判定</span> {checks[key].decision}
                 <span data-current={key} hidden class="ide-current float-right">比較中</span>
               </p>
-              <p><span class="ide-muted">仕様</span> <Phrases text={checks[key].conditions} /></p>
+              <p><span class="ide-muted">仕様</span> {checks[key].conditions}</p>
             </li>
           ))}
         </ol>
         <div data-record="required" hidden class="ide-trace">
           <h3>ケース02の反例（条件違反の例）</h3>
           <p><code>AllowMatch</code>（正しければ許可）</p>
-          <p><Phrases text={counterexample.explanation} /></p>
+          <p>{counterexample.explanation}</p>
           <p>
             <span class="inline-block"><code>{counterexample.input}</code>（一致）</span>
             <span class="inline-block">→ <code>{counterexample.output}</code>（拒否）</span>
@@ -104,27 +103,27 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
       </div>
     </Fragment>
     <div data-mode="first compare" hidden>
-      <p data-record="unspecified" hidden class="mb-2"><Phrases text={checking.gap} /></p>
+      <p data-record="unspecified" hidden class="mb-2">{checking.gap}</p>
     </div>
     <div data-mode="fixed" hidden class="space-y-3">
-      <p><Phrases text={checking.fix} /></p>
+      <p>{checking.fix}</p>
       <ReviewButton action="review">模擬PRに戻る</ReviewButton>
     </div>
     <div data-mode="first compare" hidden>
       <div data-toggle="add" hidden class="space-y-3">
-        <p data-mode="first" hidden><Phrases text={checking.add} /></p>
-        <p data-mode="compare" hidden><Phrases text={checking.restore} /></p>
+        <p data-mode="first" hidden>{checking.add}</p>
+        <p data-mode="compare" hidden>{checking.restore}</p>
         <ReviewButton action="toggle" command={checkCommand(configFiles.required)}>
           <span data-mode="first" hidden>ケース02と比べる</span>
           <span data-mode="compare" hidden>ケース02の条件に戻す</span>
         </ReviewButton>
       </div>
       <div data-toggle="remove" hidden class="space-y-3">
-        <p><Phrases text={checking.remove} /></p>
+        <p>{checking.remove}</p>
         <ReviewButton action="toggle" command={checkCommand(configFiles.unspecified)}>ケース01（元の依頼）と比べる</ReviewButton>
       </div>
       <div data-fix hidden>
-        <p class="mb-3"><Phrases text={checking.goal} /></p>
+        <p class="mb-3">{checking.goal}</p>
         <ReviewButton action="fix" command={checkCommand(configFiles.fixed)}>一致時だけ許可に直す</ReviewButton>
         <div><ReviewButton action="toggle" command={checkCommand(configFiles.unspecified)} kind="link">ケース01の仕様に戻して比較</ReviewButton></div>
       </div>

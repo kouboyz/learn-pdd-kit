@@ -182,21 +182,16 @@ test("direct lesson links show the same badge and source even on a resumed revie
   assert.ok(await source.isVisible());
 });
 
-test("catalog descriptions keep short Japanese phrases together on mobile", async (t) => {
+const mobileWidths = [320, 360, 375, 390, 393, 402, 430];
+
+test("catalog prose flows without inserted phrase boundaries", async (t) => {
   const page = await open(t);
   await page.goto(home);
-  const descriptions = page.locator(".lead, .lesson-card p");
-  for (const width of [320, 375, 390, 402, 430]) {
+  assert.equal(await page.locator("main wbr, .lead span, .lesson-card p span").count(), 0);
+  assert.deepEqual(await page.locator(".lesson-card p").allTextContents(), lessons.map(({ description }) => description));
+  for (const width of mobileWidths) {
     await page.setViewportSize({ width, height: 874 });
     await fitsViewport(page);
-    for (const phrase of ["AIエージェントと", "PRをマージして", "マージしてもいい？", "3つの設定"]) {
-      const fitsLine = await descriptions.getByText(phrase).evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return range.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight);
-      });
-      assert.ok(fitsLine, `${phrase} wrapped at ${width}px`);
-    }
   }
 });
 
@@ -236,11 +231,11 @@ for (const [width, intent, prediction, route, decision] of [
     await screen(page, "request");
     const draft = page.getByRole("textbox", { name: "依頼文" });
     assert.equal(await draft.getAttribute("aria-readonly"), "true");
-    assert.equal((await draft.textContent()).trim(), request.prompt.join(""));
+    assert.equal((await draft.textContent()).trim(), request.prompt);
     await checkWorkspace(page, "request", "send");
     await act(page, "send");
     await screen(page, "intent");
-    assert.ok((await page.locator("#intent-chat").textContent()).includes(request.prompt.join("")));
+    assert.ok((await page.locator("#intent-chat").textContent()).includes(request.prompt));
     const reply = await page.locator("#intent .ide-response").innerText();
     assert.match(reply, /スキル.*pdd-plan.*意図を確認.*PDD Kit.*作業手順.*パスワード/s);
     await checkWorkspace(page, "intent", "required", "unspecified");
@@ -416,122 +411,50 @@ test("the simulated terminal only accepts commands for available review actions"
   assert.deepEqual(JSON.parse(saved).actions, ["send", "required", "confirm", "pass", "toggle", "toggle", "fix"]);
 });
 
-// Measure rendered characters across text nodes, including repeated words and <wbr>.
-async function expectIntactTerms(page, selector, terms) {
-  const paragraphs = page.locator(selector);
-  await paragraphs.first().waitFor();
-  const rows = await paragraphs.evaluateAll((elements) => {
-    const rows = [];
-    const range = document.createRange();
-    for (const element of elements) {
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-      let top;
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (node.parentElement.closest(".sr-only, [hidden]")) continue;
-        for (let i = 0; i < node.length; i++) {
-          range.setStart(node, i);
-          range.setEnd(node, i + 1);
-          const rect = range.getBoundingClientRect();
-          if (!rect.width) continue;
-          if (top === undefined || Math.abs(rect.top - top) > 6) rows.push("");
-          rows[rows.length - 1] += node.data[i];
-          top = rect.top;
-        }
-      }
-    }
-    return rows;
-  });
-  for (const term of terms) {
-    const expected = rows.join("").split(term).length - 1;
-    assert.ok(expected > 0, `Missing ${term} in ${selector}`);
-    const actual = rows.join("\n").split(term).length - 1;
-    assert.equal(actual, expected, `${term} split at ${page.viewportSize().width}px: ${rows.join(" / ")}`);
-  }
-}
-
-async function checkJapaneseWrapping(t, fallback) {
-  const page = await open(t, 402);
-  if (fallback) await page.addInitScript(() => {
-    const supports = CSS.supports.bind(CSS);
-    CSS.supports = (...args) => args[1] !== "auto-phrase" && supports(...args);
-  });
+test("review prose uses the browser's wrapping without splitting the text into phrases", async (t) => {
+  const page = await open(t);
   await page.goto(home + "review/");
-  if (fallback) await page.addStyleTag({ content: "main :is(p, dd, h1) { word-break: normal }" });
-  const widths = [320, 360, 375, 390, 393, 402, 430];
-  async function checkWidths(selector, terms) {
-    for (const width of widths) {
-      await page.setViewportSize({ width, height: 874 });
-      await expectIntactTerms(page, selector, terms);
-      await fitsViewport(page);
-    }
-  }
-  const promptTerms = ["PDD Kit", "ログイン判定", "検証する", "ください。", "質問", "守るべき"];
-  for (const [step, selector, action] of [
-    ["request", ".ide-prompt", "send"],
-    ["intent", ".ide-sent", "required"],
+  await screen(page, "request");
+  assert.equal(await page.locator("main wbr, main .break-keep").count(), 0);
+  assert.equal(await page.locator(".ide-prompt *, .ide-response p span.inline-block").count(), 0);
+  assert.equal(await page.locator(".ide-prompt").evaluate((el) => getComputedStyle(el).wordBreak), "normal");
+  assert.equal((await page.locator(".ide-prompt").textContent()).trim(), request.prompt);
+  await act(page, "send", "required", "confirm");
+  await screen(page, "predict");
+  const context = page.getByText(predictionContext, { exact: true });
+  assert.equal(await context.locator("*").count(), 0);
+  assert.equal(await context.innerText(), predictionContext);
+});
+
+test("the review fits narrow screens through comparison, the merge decision and reflection", async (t) => {
+  const page = await open(t);
+  await page.goto(home + "review/");
+  for (const [step, action, state] of [
+    ["request", "send"], ["intent", "required"], ["spec", "confirm"], ["predict", "pass"],
+    ["records", "toggle", "[data-toggle=remove]"], ["records", "toggle", "[data-toggle=add]"],
+    ["records", "fix", "[data-fix]"], ["records", "review", "[data-run=fixed]"],
+    ["review", "ask"], ["tests", "read"], ["decide", "hold"], ["reflection", null],
   ]) {
     await screen(page, step);
-    for (const width of widths) {
+    if (state) await page.locator(`#records ${state}`).waitFor();
+    if (step === "reflection") await page.locator("#reflection summary").filter({ hasText: "モデル検査" }).click();
+    for (const width of mobileWidths) {
       await page.setViewportSize({ width, height: 874 });
-      await expectIntactTerms(page, `#${step} ${selector}`, promptTerms);
-      if (step === "intent") {
-        await expectIntactTerms(page, "#intent .ide-response p", ["検証計画", "エージェント", "作業手順", "パスワード"]);
-      }
       await fitsViewport(page);
+      if (step === "spec" || step === "review") {
+        const selector = step === "spec" ? "#spec .ide-markdown p:visible" : "#review dd p:first-child";
+        const rows = page.locator(selector);
+        assert.ok(await rows.count() > 0);
+        const wrappedItems = await rows.evaluateAll((items) =>
+          items.filter((item) => item.clientHeight > parseFloat(getComputedStyle(item).lineHeight) * 1.5)
+            .map((item) => item.textContent.trim()),
+        );
+        assert.deepEqual(wrappedItems, [], `Short ${step} items wrapped at ${width}px`);
+      }
     }
-    await act(page, action);
+    if (action) await act(page, action);
   }
-  await screen(page, "spec");
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: 874 });
-    await screen(page, "spec");
-    const wrappedItems = await page.locator("#spec .ide-markdown p:visible").evaluateAll((items) =>
-      items.filter((item) => item.clientHeight > parseFloat(getComputedStyle(item).lineHeight) * 1.5)
-        .map((item) => item.textContent.trim()),
-    );
-    assert.deepEqual(wrappedItems, [], `Plan items wrapped at ${width}px`);
-    await expectIntactTerms(page, "#spec .ide-skill", ["pdd-plan", "検証計画を作成"]);
-    await expectIntactTerms(page, "#spec p:visible", ["ログイン", "パスワード", "条件と仮定"]);
-  }
-  await act(page, "confirm");
-  await screen(page, "predict");
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: 874 });
-    for (const phrase of predictionContext) {
-      const singleLine = await page.getByText(phrase, { exact: true }).evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return range.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight);
-      });
-      assert.ok(singleLine, `${phrase} wrapped at ${width}px`);
-    }
-  }
-  await page.setViewportSize({ width: 402, height: 874 });
-  await act(page, "pass");
-  const allow = "正しければ許可";
-  const reject = "違えば拒否";
-  await checkWidths("#records p:visible", [allow, reject, "パスワード", "全員を拒否する判定", "条件違反ですか？"]);
-  await act(page, "toggle");
-  await page.locator("li [data-current=unspecified]:visible").waitFor();
-  await checkWidths("#records p:visible", [allow, reject, "ケース01", "ケース02"]);
-  await act(page, "toggle", "fix");
-  await button(page, "review").waitFor();
-  await checkWidths("#records p:visible", [allow, reject, checks.fixed.decision, "一致時だけ許可"]);
-  await act(page, "review");
-  await checkWidths("#review dd p:visible", [checks.fixed.decision]);
-  await act(page, "ask");
-  await checkWidths("#tests p:visible", ["照合処理", "ください。", "許可・拒否"]);
-  await act(page, "read");
-  await checkWidths("#decide dd:visible", [allow, reject, "一致・不一致", "許可・拒否"]);
-  await act(page, "hold");
-  await checkWidths("#reflection p:visible", [allow, reject, checks.fixed.decision, "依頼", "モデル検査", "繰り返しましょう"]);
-  await page.locator("#reflection summary").filter({ hasText: "モデル検査" }).click();
-  await checkWidths("#reflection li:visible", [allow, reject, checks.fixed.decision]);
-}
-
-test("Japanese terms stay together on narrow screens", (t) => checkJapaneseWrapping(t, false));
-test("Japanese terms stay together on narrow screens without auto-phrase", (t) => checkJapaneseWrapping(t, true));
+});
 
 test("a malformed attempt cannot unlock a decision or overwrite other keys", async (t) => {
   const page = await open(t);
