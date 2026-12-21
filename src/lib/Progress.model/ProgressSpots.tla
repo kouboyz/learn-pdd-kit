@@ -23,6 +23,15 @@ TwoToggles ==
        /\ Decode(third.stored).condition = "unspecified"
 SpotRestored == Restored => TwoToggles
 
+TestCode == state.step = "testCode"
+MustShowResults ==
+    LET shown == Submit("runTests", TRUE)
+    IN /\ Decode(saved) = state
+       /\ ~Valid(Append(saved, "read"))
+       /\ Submit("read", TRUE) = Snapshot(state, path, saved, status)
+       /\ Decode(shown.stored) = [state EXCEPT !.step = "tests"]
+SpotTestCode == TestCode => MustShowResults
+
 Awaiting == state.step = "tests" /\ state.earlyMerge = "direct"
 NoDecision ==
     LET failed == Submit("read", FALSE)

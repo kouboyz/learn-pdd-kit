@@ -6,8 +6,9 @@ CONSTANTS Move(_, _), Inputs, Rows(_), OffersFix(_)
 Answers == {"required", "unspecified"}
 Forecasts == {"pass", "violation"}
 Choices == {"merge", "hold"}
-AfterFix == {"review", "gap", "tests", "decide", "reflection"}
-AfterRequest == {"tests", "decide", "reflection"}
+AfterRun == {"tests", "decide", "reflection"}
+AfterRequest == {"testCode"} \cup AfterRun
+AfterFix == {"review", "gap"} \cup AfterRequest
 
 \* Record accepted learner actions, independently of the reducer's fields.
 \* Repeated comparisons need only a presence bit. Check each flip separately.
@@ -44,9 +45,10 @@ RepairOrder ==
     /\ ("fix" \in events => Compared)
     /\ IF InRecords THEN Selection ELSE s.mode = "-" /\ s.condition = "-"
 
-\* Both routes require requesting and acknowledging the examples before the final choice.
+\* Both routes require requesting test code, running the simulated tests and acknowledging the results before the final choice.
 DecisionOrder ==
     /\ (s.step \in AfterRequest) <=> "ask" \in events
+    /\ (s.step \in AfterRun) <=> "runTests" \in events
     /\ (s.step \in {"decide", "reflection"}) <=> "read" \in events
     /\ (s.step = "reflection") <=> (s.decision \in Choices)
     /\ Value(s.decision) = (events \cap Choices)
@@ -71,6 +73,7 @@ Forward ==
                       ELSE IF Ready THEN {"toggle", "fix"} ELSE {"toggle"}
       [] s.step = "review" -> {"earlyMerge", "ask"}
       [] s.step = "gap" -> {"ask"}
+      [] s.step = "testCode" -> {"runTests"}
       [] s.step = "tests" -> {"read"}
       [] s.step = "decide" -> Choices
       [] s.step = "reflection" -> {"restart"}

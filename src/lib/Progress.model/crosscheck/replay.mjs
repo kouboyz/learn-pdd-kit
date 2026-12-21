@@ -8,7 +8,7 @@ import { progressKey, readProgress, updateProgress } from "../../progress.ts";
 
 const inputs = [
   "send", "required", "unspecified", "reconsider", "confirm", "pass", "violation", "toggle",
-  "fix", "review", "earlyMerge", "ask", "read", "merge", "hold", "restart",
+  "fix", "review", "earlyMerge", "ask", "runTests", "read", "merge", "hold", "restart",
 ];
 const cases = Number(process.env.PDD_CASES ?? 100);
 assert(Number.isSafeInteger(cases) && cases >= 0);
@@ -21,7 +21,7 @@ function pick(options) {
 
 const trials = [];
 const samples = new Map();
-const snapshot = (actions) => JSON.stringify({ version: 1, revision: "0".repeat(32), actions });
+const snapshot = (actions) => JSON.stringify({ version: 2, revision: "0".repeat(32), actions });
 function from(raw) {
   return readProgress(() => ({ getItem: () => raw }));
 }
@@ -93,7 +93,7 @@ for (const { actions, forward } of reachable.values()) {
     await trial(actions)(input, false);
   }
 }
-assert.equal(reachable.size, 62);
+assert.equal(reachable.size, 70);
 console.log(reachable.size + " restored paths x " + inputs.length + " inputs x 2 write outcomes");
 for (const { actions, forward } of reachable.values()) {
   if (!actions.length) continue;

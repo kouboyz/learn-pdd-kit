@@ -337,3 +337,60 @@
   .ide-response { font-size: 14px; }
   .ide-question { font-size: 15px; }
 }
+
+/* Example test file and simulated prompt */
+.ide-test-code pre {
+  margin: 0;
+  background: transparent !important;
+  padding: 12px 6px 12px 0;
+  font-size: clamp(12px, 3.5vw, 15px);
+  line-height: 1.55;
+  counter-reset: line;
+  tab-size: 2;
+}
+.ide-test-code .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  color: #8b9ab1;
+  text-align: right;
+  width: 2.2em;
+  margin-right: 1em;
+  user-select: none;
+}
+.ide-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #090e14;
+  border: 1px solid #536984;
+  border-radius: 6px;
+  font: 16px/1.5 ui-monospace, monospace;
+  padding: 0 10px;
+  margin-top: 4px;
+}
+.ide-shell input { min-width: 0; flex: 1; min-height: 44px; }
+.ide-shell:focus-within { border-color: var(--blue); }
+.ide-test-table { width: 100%; text-align: left; }
+.ide-test-table th, .ide-test-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+  font-weight: 400;
+}
+.ide-test-table thead { color: var(--secondary); }
+.ide-results .ide-test-code { margin-inline: calc(-1 * var(--pad)); }
+@media (width < 54rem) {
+  #testCode .ide-path { display: none; }
+  .ide-test-code pre {
+    font-size: clamp(12px, 3.35vw, 14px);
+    line-height: 1.45;
+    padding-block: 9px;
+  }
+  .ide-test-code .line::before { width: 2em; margin-right: .8em; }
+  .ide-results:has(.ide-test-table) { padding-bottom: 0; }
+}
+@media (width < 350px) {
+  .ide-test-code .line::before { display: none; }
+  .ide-test-code pre { padding-inline: 6px 0; }
+  .ide-shell { padding: 0 6px; gap: 5px; font-size: 14px; }
+}

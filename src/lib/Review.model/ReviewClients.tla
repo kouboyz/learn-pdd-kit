@@ -12,7 +12,7 @@ Reaches(s, path, goal) ==
 Complete(i, p, route, d) ==
     LET compare == IF i = "required" THEN <<"toggle", "toggle">> ELSE <<"toggle">>
         ask == IF route = "early" THEN <<"earlyMerge", "ask">> ELSE <<"ask">>
-        path == <<"send", i, "confirm", p>> \o compare \o <<"fix", "review">> \o ask \o <<"read", d>>
+        path == <<"send", i, "confirm", p>> \o compare \o <<"fix", "review">> \o ask \o <<"runTests", "read", d>>
         goal == [Initial EXCEPT !.step = "reflection", !.initialIntent = i,
                                 !.prediction = p, !.earlyMerge = route, !.decision = d]
     IN Reaches(Initial, path, goal)

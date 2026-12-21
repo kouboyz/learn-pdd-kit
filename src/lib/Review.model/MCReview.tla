@@ -27,7 +27,7 @@ RejectWrongEvidence ==
            ~Intent(state, Without(a))!KeepChoices
     /\ \A a \in history \cap {"fix", "review", "toggle"} :
            ~Intent(state, Without(a))!RepairOrder
-    /\ \A a \in history \cap {"earlyMerge", "ask", "read", "merge", "hold"} :
+    /\ \A a \in history \cap {"earlyMerge", "ask", "runTests", "read", "merge", "hold"} :
            ~Intent(state, Without(a))!DecisionOrder
     /\ ("confirm" \in history => ~Intent(state, Without("confirm"))!StageActions)
     /\ (state.step \in {"request", "intent"} =>
@@ -44,6 +44,8 @@ RejectWrongState ==
            ~Intent([state EXCEPT !.step = "intent"], history)!KeepChoices)
     /\ (state.step = "records" =>
            ~Intent([state EXCEPT !.step = "predict"], history)!KeepChoices)
+    /\ (state.step = "testCode" =>
+           ~Intent([state EXCEPT !.step = "tests"], history)!DecisionOrder)
     /\ (state.step = "reflection" =>
            ~Intent([state EXCEPT !.step = "decide"], history)!DecisionOrder)
     /\ (state.step # "records" =>

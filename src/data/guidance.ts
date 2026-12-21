@@ -56,16 +56,22 @@ export const guidance = {
     explanation: "エージェントは、正しさを仮定した外部の処理にもテストを提案できます。あなたは、照合を誤ると何が起きるか考え、追加で確かめたい例を伝えます。",
     source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
   },
+  testCode: {
+    stage: "PR判断",
+    prompt: "検証計画で正しいと仮定した照合処理について、一致と不一致のテストコードを書いてください。",
+    explanation: "計画で仮定を切り分けたので、モデルの外で何をテストするかが分かります。ここでは照合関数 match の戻り値を、assert.strictEqual で期待値と比べます。演習ではテストコードの作成と実行を再現しています。端末でコマンドを実行することはありません。",
+    source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
+  },
   tests: {
     stage: "PR判断",
     prompt: "照合テストの入力と、期待した値、実際に返った値を並べてください。",
-    explanation: "エージェントは外部の処理をテストし、仮定どおりに動いたか報告します。ここでは模擬テストの2例を読み、一致と不一致の両方を確認できたか判断します。",
+    explanation: "モデル検査では、照合後にログインを許可するかどうかを調べました。今回のテストでは、その手前でパスワードを照合する処理を取り上げ、2例の結果を模擬表示しています。",
     source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
   },
   decide: {
     stage: "PR判断",
     prompt: "モデルと実際のログイン判定を、同じ入力で比べた結果はありますか？",
-    explanation: "エージェントはモデルと実装の動作をテストで比較できます。今回の模擬テストは照合処理だけです。未確認の点を踏まえて、マージするかはあなたが決めます。",
+    explanation: "エージェントはモデルと実装の動作をテストで比較できます。今回のテストコードが扱うのは照合処理だけです。未確認の点を踏まえて、マージするかはあなたが決めます。",
     source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
   },
   reflection: {

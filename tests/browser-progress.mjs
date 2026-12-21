@@ -59,8 +59,11 @@ async function returnToCatalog(page) {
 async function screen(page, step) {
   await page.locator(`#${step}:visible`).waitFor();
   assert.equal(await page.locator("main section:visible").count(), 1);
-  if (["review", "gap", "tests", "decide", "reflection"].includes(step)) {
+  if (["review", "gap", "decide", "reflection"].includes(step)) {
     assert.equal(await page.locator(".ide-workspace:visible").count(), 0);
+  }
+  if (["review", "gap", "testCode", "tests", "decide"].includes(step)) {
+    assert.match(await page.locator(`#${step}-progress`).innerText(), /演習 5\/6\s+PR判断/);
   }
   await fitsViewport(page);
 }
@@ -319,9 +322,58 @@ for (const [width, intent, prediction, route, decision] of [
       await screen(page, "gap");
     }
     await act(page, "ask");
+    await screen(page, "testCode");
+    const requested = await value(page);
+    const { version, actions } = JSON.parse(requested);
+    assert.equal(version, 2);
+    assert.equal(actions.at(-1), "ask");
+    assert.equal(await button(page, "read").count(), 0);
+    const code = await page.locator("#testCode-document").innerText();
+    const title = page.locator("#testCode [data-view=document]:visible, #testCode-document .ide-panel-title:visible");
+    assert.equal((await title.innerText()).trim(), "match.test.js");
+    assert.match(code, /mugi42.*true.*mugi43.*false/s);
+    const response = await page.locator("#testCode .ide-response").innerText();
+    assert.match(response, /パスワードの照合結果は正しい/);
+    assert.match(response, /シミュレーション/);
+    await capture(page, width + "-test-code");
+    await checkWorkspace(page, "testCode", "runTests");
+    await page.reload();
+    await screen(page, "testCode");
+    await checkWorkspace(page, "testCode");
+    assert.equal(await value(page), requested);
+    if (route === "early") {
+      const input = page.locator("#testCode form input");
+      await input.fill("node --test wrong-file.js");
+      await act(page, "runTests");
+      await page.locator("#testCode").getByRole("alert").waitFor();
+      assert.equal(await value(page), requested);
+      assert.equal(await button(page, "read").count(), 0);
+      await input.fill("node --test match.test.js");
+      await input.press("Enter");
+    } else {
+      await act(page, "runTests");
+    }
     await screen(page, "tests");
+    const tested = await value(page);
+    assert.deepEqual(JSON.parse(tested).actions, [...actions, "runTests"]);
+    assert.doesNotMatch(tested, /wrong-file|match\.test\.js/);
+    const terminal = await page.locator("#tests-document .ide-terminal").innerText();
+    assert.match(terminal, /node --test match\.test\.js/);
+    assert.match(await page.locator("#tests-document").innerText(), /模擬|シミュレーション/);
+    assert.match(terminal, /合格\s*2件/);
+    const cells = page.locator("#tests-document tbody tr > *");
+    assert.deepEqual(await cells.allTextContents(), ["mugi42", "true", "true（一致）", "mugi43", "false", "false（不一致）"]);
+    assert.match(await page.locator("#tests .ide-response").innerText(), /2例.*ほかの入力.*未確認/s);
+    await capture(page, width + "-test-results");
+    await page.locator("#tests-document summary").click();
+    assert.equal(await page.locator("#tests-document pre").innerText(), await page.locator("#testCode-document pre").textContent());
+    assert.equal(await value(page), tested);
+    await checkWorkspace(page, "tests", "read");
     await page.reload();
     await screen(page, "tests");
+    await checkWorkspace(page, "tests");
+    assert.equal(await value(page), tested);
+    assert.equal(await page.locator("#tests-document .ide-terminal").innerText(), terminal);
     assert.equal(await button(page, "merge").count(), 0);
     await act(page, "read");
     await screen(page, "decide");
@@ -433,7 +485,7 @@ test("the review fits narrow screens through comparison, the merge decision and 
     ["request", "send"], ["intent", "required"], ["spec", "confirm"], ["predict", "pass"],
     ["records", "toggle", "[data-toggle=remove]"], ["records", "toggle", "[data-toggle=add]"],
     ["records", "fix", "[data-fix]"], ["records", "review", "[data-run=fixed]"],
-    ["review", "ask"], ["tests", "read"], ["decide", "hold"], ["reflection", null],
+    ["review", "ask"], ["testCode", "runTests"], ["tests", "read"], ["decide", "hold"], ["reflection", null],
   ]) {
     await screen(page, step);
     if (state) await page.locator(`#records ${state}`).waitFor();
@@ -441,6 +493,12 @@ test("the review fits narrow screens through comparison, the merge decision and 
     for (const width of mobileWidths) {
       await page.setViewportSize({ width, height: 874 });
       await fitsViewport(page);
+      if (step === "testCode") {
+        for (const selector of ["#testCode pre", "#test-command"]) {
+          assert.ok(await page.locator(selector).evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+            `${selector} is clipped at ${width}px`);
+        }
+      }
       if (step === "spec" || step === "review") {
         const selector = step === "spec" ? "#spec .ide-markdown p:visible" : "#review dd p:first-child";
         const rows = page.locator(selector);
@@ -454,6 +512,23 @@ test("the review fits narrow screens through comparison, the merge decision and 
     }
     if (action) await act(page, action);
   }
+});
+
+test("a version 1 request resumes at its results and upgrades only on the next action", async (t) => {
+  const page = await open(t);
+  const actions = ["send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "earlyMerge", "ask"];
+  const old = JSON.stringify({ version: 1, revision: "a".repeat(32), actions });
+  await page.goto(home);
+  await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [progressKey, old]);
+  await page.goto(home + "review/");
+  await screen(page, "tests");
+  await checkWorkspace(page, "tests", "read");
+  assert.equal(await value(page), old);
+  await act(page, "read");
+  await screen(page, "decide");
+  const updated = JSON.parse(await value(page));
+  assert.equal(updated.version, 2);
+  assert.deepEqual(updated.actions, [...actions, "runTests", "read"]);
 });
 
 test("a malformed attempt cannot unlock a decision or overwrite other keys", async (t) => {
@@ -485,7 +560,7 @@ test("storage access denied leaves the lesson playable", async (t) => {
     Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Denied", "SecurityError"); } });
   });
   await page.goto(home + "review/");
-  await act(page, "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "read", "merge");
+  await act(page, "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "runTests", "read", "merge");
   await screen(page, "reflection");
   assert.match(await page.locator("#progress-status").innerText(), /保存/);
 });
@@ -563,7 +638,7 @@ test("choosing again needs confirmation and persists only the request", async (t
 test("a completed review stops claiming it is saved when a different tab starts over", async (t) => {
   const page = await open(t, 1440);
   await page.goto(home + "review/");
-  await act(page, "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "read", "hold");
+  await act(page, "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "runTests", "read", "hold");
   await screen(page, "reflection");
   const other = await page.context().newPage();
   await other.goto(home);

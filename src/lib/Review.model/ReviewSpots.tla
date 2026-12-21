@@ -37,10 +37,14 @@ EarlyAttempt ==
     /\ state.initialIntent = "required" /\ state.prediction = "pass"
 
 AskBeforeDeciding ==
-    LET examples == Apply(state, "ask")
+    LET code == Apply(state, "ask")
+        examples == Apply(code, "runTests")
         ready == Apply(examples, "read")
         result == Apply(ready, "hold")
     IN  /\ Apply(state, "merge") = state /\ Apply(state, "read") = state
+        /\ Apply(state, "runTests") = state
+        /\ code.step = "testCode" /\ Apply(code, "read") = code
+        /\ Apply(code, "hold") = code
         /\ examples.step = "tests" /\ Apply(examples, "hold") = examples
         /\ ready.step = "decide"
         /\ result.step = "reflection" /\ result.decision = "hold"
@@ -53,10 +57,14 @@ DirectRequest ==
     /\ state.initialIntent = "unspecified" /\ state.prediction = "violation"
 
 ConfirmBeforeMerging ==
-    LET examples == Apply(state, "ask")
+    LET code == Apply(state, "ask")
+        examples == Apply(code, "runTests")
         ready == Apply(examples, "read")
         result == Apply(ready, "merge")
-    IN  /\ examples.step = "tests" /\ Apply(examples, "merge") = examples
+    IN  /\ Apply(state, "runTests") = state
+        /\ code.step = "testCode" /\ Apply(code, "read") = code
+        /\ Apply(code, "merge") = code
+        /\ examples.step = "tests" /\ Apply(examples, "merge") = examples
         /\ ready.step = "decide"
         /\ result.step = "reflection" /\ result.decision = "merge"
         /\ result.earlyMerge = "direct"

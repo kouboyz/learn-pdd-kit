@@ -1,8 +1,9 @@
 ---
 import { checks } from "../data/checks";
-import { assumptions } from "../data/exercise";
-import { decisions, matchingTests, review } from "../data/mergeReview";
+import { assumptions, matchingAssumption } from "../data/exercise";
+import { decisions, review } from "../data/mergeReview";
 import { pullRequest as pr } from "../data/pullRequest";
+import MatchingTests from "./MatchingTests.astro";
 import ReviewButton from "./ReviewButton.astro";
 import ReviewComment from "./ReviewComment.astro";
 import ReviewStep from "./ReviewStep.astro";
@@ -36,22 +37,21 @@ import ReviewStep from "./ReviewStep.astro";
         <dt class="font-semibold">検査で置いた仮定</dt>
         <dd>
           <ul class="list-disc pl-5 marker:text-muted">
-            {assumptions.map((assumption) => <li>{assumption}</li>)}
+            {assumptions.map((assumption) => <li class:list={[assumption === matchingAssumption && "font-semibold"]}>{assumption}</li>)}
           </ul>
         </dd>
       </div>
-      <div class="grid px-4 py-1.5 sm:grid-cols-[10rem_1fr] sm:gap-1 sm:px-5 sm:py-3">
-        <dt class="font-semibold">既存のテスト</dt>
-        <dd>{review.existing}</dd>
-      </div>
     </dl>
   </div>
+  <ReviewComment user="エージェント" context="模擬対話">
+    <p>{review.suggestion}</p>
+  </ReviewComment>
   <div>
-    <p class="mb-2 text-sm leading-6 text-muted sm:mb-3">{review.simulation}</p>
     <div class="grid gap-3 sm:grid-cols-2">
       <ReviewButton action="earlyMerge" kind="choice">既存のテストを信じてマージ</ReviewButton>
-      <ReviewButton action="ask" kind="choice">照合テストを追加で依頼する</ReviewButton>
+      <ReviewButton action="ask" kind="choice">{review.ask}</ReviewButton>
     </div>
+    <p class="mt-2 text-sm leading-6 text-muted">{review.simulation}</p>
   </div>
 </ReviewStep>
 
@@ -62,40 +62,11 @@ import ReviewStep from "./ReviewStep.astro";
   </ReviewComment>
   <div class="sm:pl-15">
     <p class="mb-3 text-sm leading-6 text-muted">{review.simulation}</p>
-    <ReviewButton action="ask">照合テストを追加で依頼する</ReviewButton>
+    <ReviewButton action="ask">{review.ask}</ReviewButton>
   </div>
 </ReviewStep>
 
-<ReviewStep step="tests" title="照合テストの結果を読む">
-  <ReviewComment user="あなた" context="追加のテスト依頼（模擬）">
-    <p>{review.request}</p>
-  </ReviewComment>
-  <ReviewComment user="エージェント" context="模擬テストの結果">
-    <p>{review.example}</p>
-    <div class="rounded-lg border border-line">
-      <table aria-label="照合の模擬テスト" class="w-full text-left text-xs min-[360px]:text-[13px] sm:text-base max-[360px]:[&_tr>*]:px-1">
-        <thead class="bg-subtle">
-          <tr>
-            <th scope="col" class="rounded-tl-lg px-2 py-2">入力</th>
-            <th scope="col" class="px-2 py-2">期待</th>
-            <th scope="col" class="rounded-tr-lg px-2 py-2">結果</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-line border-t border-line">
-          {matchingTests.map((example) => (
-            <tr>
-              <th scope="row" class="px-2 py-3 font-normal whitespace-nowrap"><code>{example.input}</code></th>
-              <td class="px-2 py-3">{example.expected}</td>
-              <td class="px-2 py-3 font-medium text-success">{example.actual}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="text-sm leading-6 text-muted">{review.boundary}</p>
-  </ReviewComment>
-  <div class="sm:pl-15"><ReviewButton action="read">2例を確認して判断に進む</ReviewButton></div>
-</ReviewStep>
+<MatchingTests />
 
 <ReviewStep step="decide" title="このPRをマージしますか？">
   <dl class="divide-y divide-line rounded-lg border border-line leading-7">

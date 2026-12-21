@@ -1,0 +1,81 @@
+---
+import { Code } from "astro:components";
+import { matchingTests, registeredValue, review, testCode, testCommand, testFile } from "../data/mergeReview";
+import IdeWorkspace from "./IdeWorkspace.astro";
+import ReviewButton from "./ReviewButton.astro";
+import ReviewStep from "./ReviewStep.astro";
+---
+
+<ReviewStep step="testCode" title="照合のテストコードを読む">
+  <IdeWorkspace step="testCode">
+    <Fragment slot="document">
+      <div class="ide-path"><code>{testFile}</code><span class="ide-pass">新規ファイル</span></div>
+      <div class="ide-test-code">
+        <Code code={testCode} lang="js" theme="github-dark" />
+      </div>
+    </Fragment>
+    <p>{review.created}</p>
+    <p>{review.expectations}</p>
+    <form id="test-prompt" autocomplete="off">
+      <label for="test-command" class="ide-muted flex items-center justify-between text-sm">
+        ターミナル
+        <span class="text-xs">シミュレーション</span>
+      </label>
+      <div class="ide-shell">
+        <span aria-hidden="true" class="ide-pass">$</span>
+        <input id="test-command" value={testCommand} aria-label="テスト実行コマンド"
+          spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
+      </div>
+      <p role="alert" hidden class="ide-fail text-sm">コマンドを確認してください。<code>{testCommand}</code></p>
+      <button type="submit" data-action="runTests" class="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-md border font-semibold">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg>
+        テストを実行
+      </button>
+    </form>
+  </IdeWorkspace>
+</ReviewStep>
+
+<ReviewStep step="tests" title="照合のテスト結果を確認する">
+  <IdeWorkspace step="tests">
+    <Fragment slot="document">
+      <div class="ide-terminal">
+        <div class="ide-path"><code>~/pet-store</code><span>模擬実行</span></div>
+        <div class="ide-output">
+          <code><span class="ide-pass">$</span> {testCommand}</code>
+          <ul class="my-3">
+            {matchingTests.map(({ name }) => (
+              <li><span class="ide-pass" aria-hidden="true">✔</span> {name}</li>
+            ))}
+          </ul>
+          <p class="flex gap-4 font-semibold"><span class="ide-pass">合格 {matchingTests.length}件</span><span class="ide-muted">失敗 0件</span></p>
+        </div>
+      </div>
+      <div class="ide-results">
+        <h2 class="mb-2 font-semibold">登録した値 <code class="ide-current">{registeredValue}</code></h2>
+        <table aria-label="照合テストの模擬実行結果" class="ide-test-table">
+          <thead>
+            <tr><th scope="col">入力</th><th scope="col">期待値</th><th scope="col">照合結果</th></tr>
+          </thead>
+          <tbody>
+            {matchingTests.map(({ input, expected, actual }) => (
+              <tr>
+                <th scope="row"><code>{input}</code></th>
+                <td><code>{String(expected)}</code></td>
+                <td class="ide-pass"><code>{String(actual)}</code>（{actual ? "一致" : "不一致"}）</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <details>
+          <summary class="min-h-11 cursor-pointer py-2.5 text-[#8ac5ff]"><code>{testFile}</code> を見直す</summary>
+          <div class="ide-test-code">
+            <Code code={testCode} lang="js" theme="github-dark" />
+          </div>
+        </details>
+      </div>
+    </Fragment>
+    <p>{review.result}</p>
+    <p>{review.boundary}</p>
+    <ReviewButton action="read">2例を確認してPRに戻る</ReviewButton>
+  </IdeWorkspace>
+</ReviewStep>

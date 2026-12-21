@@ -2,7 +2,7 @@
 \* synth: One page, one key and an external reset. A write is one serialized
 \* synth: compare-and-set. A fresh revision is abstracted by a matching or
 \* synth: stale reader. Identity collisions and unlocked races are outside.
-\* synth: Paths are already parsed. JSON, version and ID checks are external.
+\* synth: Paths are already parsed. JSON, version migration and ID checks are external.
 \* synth: A denied page cannot write for its lifetime. Warnings are UI only.
 EXTENDS Review, Naturals                                                \* synth: Use the Phase 4-A reducer.
 VARIABLES path, saved, status                                           \* synth: In-memory path, durable path and reader status.
@@ -14,7 +14,7 @@ Move(s, a) ==                                                          \* synth:
 \* synth: In a valid prefix comparisons are consecutive and occur only in records.
 Third(p, a) ==                                                         \* synth: A third comparison is redundant.
     a = "toggle" /\ SelectSeq(p, LAMBDA x : x = "toggle") = <<"toggle", "toggle">>  \* synth: Two flips already represented.
-WithinLimit(p) == Len(p) <= 12                                         \* synth: Bound even malformed input before replay.
+WithinLimit(p) == Len(p) <= 13                                         \* synth: Bound even malformed input before replay.
 Encode(p, a) ==                                                        \* synth: Only called on accepted actions.
     CASE a = "restart" -> <<>>                                         \* synth: Clear the entire attempt.
       [] a = "reconsider" -> <<"send">>                                \* synth: Keep the request only.

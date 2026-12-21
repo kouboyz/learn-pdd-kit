@@ -7,6 +7,9 @@ const practice = document.getElementById("command-practice")!;
 const examples = practice.querySelectorAll<HTMLButtonElement>("[data-example]");
 const commandInput = practice.querySelector("input")!;
 const commandError = practice.querySelector<HTMLElement>('[role="alert"]')!;
+const testPrompt = document.querySelector<HTMLFormElement>("#test-prompt")!;
+const testInput = testPrompt.querySelector("input")!;
+const testError = testPrompt.querySelector<HTMLElement>('[role="alert"]')!;
 let progress = readProgress();
 let pending = false;
 
@@ -44,6 +47,16 @@ practice.querySelector("form")!.addEventListener("submit", (event) => {
 });
 commandInput.addEventListener("input", () => { commandError.hidden = true; });
 
+testPrompt.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (pending || testPrompt.closest("[hidden]")) return;
+  const matches = testInput.value.trim().replace(/\s+/g, " ") === testInput.defaultValue;
+  testError.hidden = matches;
+  if (matches) perform("runTests");
+  else testInput.focus();
+});
+testInput.addEventListener("input", () => { testError.hidden = true; });
+
 function show(attribute: string, ...values: string[]) {
   document.querySelectorAll<HTMLElement>(`main [data-${attribute}]`).forEach((part) => {
     const options = part.dataset[attribute]?.split(" ") ?? [];
@@ -79,6 +92,8 @@ function render(previous?: State) {
   const workspace = section.querySelector<HTMLElement>(".ide-workspace");
   if (workspace) selectPane(workspace, workspace.dataset.defaultView!);
   section.hidden = false;
+  testPrompt.reset();
+  testError.hidden = true;
   commandInput.value = "";
   commandError.hidden = true;
   const commands = availableCommands();
@@ -97,19 +112,22 @@ function display(result: Progress) {
   render(previous);
 }
 
-document.querySelectorAll<HTMLButtonElement>("main button[data-action]").forEach((button) => {
-  button.addEventListener("click", async () => {
+async function perform(action: Action) {
+  if (action === "restart" || action === "reconsider") {
+    const message = action === "restart" ? confirmRestart : confirmReconsider;
+    if (!window.confirm(progress.status === "unavailable" ? confirmLocalRestart : message)) return;
+  }
+  pending = true;
+  const previous = progress;
+  const result = await updateProgress(previous, action);
+  pending = false;
+  if (previous === progress) display(result);
+}
+
+document.querySelectorAll<HTMLButtonElement>('main button[type="button"][data-action]').forEach((button) => {
+  button.addEventListener("click", () => {
     if (pending || button.closest("[hidden]")) return;
-    const action = button.dataset.action as Action;
-    if (action === "restart" || action === "reconsider") {
-      const message = action === "restart" ? confirmRestart : confirmReconsider;
-      if (!window.confirm(progress.status === "unavailable" ? confirmLocalRestart : message)) return;
-    }
-    pending = true;
-    const previous = progress;
-    const result = await updateProgress(previous, action);
-    pending = false;
-    if (previous === progress) display(result);
+    perform(button.dataset.action as Action);
   });
 });
 

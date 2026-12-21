@@ -39,8 +39,12 @@ check("RoundTrip", "THEN Invalid ELSE Apply(s, a)",
   'THEN Invalid ELSE IF a = "toggle" THEN [Apply(s, a) EXCEPT !.initialIntent = s.condition] ELSE Apply(s, a)');
 check("RoundTrip", "[] Third(p, a) ->", '[] a = "toggle" /\\ Len(p) = 5 -> SubSeq(p, 1, 4) [] Third(p, a) ->');
 
-// Accept a forged repair before comparison or a decision without acknowledging the tests.
-for (const [action, context] of [["fix", 's.mode = "first"'], ["merge", 's.step = "tests"']]) {
+// Accept a forged repair or skip showing or acknowledging the test results.
+for (const [action, context] of [
+  ["fix", 's.mode = "first"'],
+  ["read", 's.step = "testCode"'],
+  ["merge", 's.step = "tests"'],
+]) {
   check("RejectInvalid", "Third(prior, a) \\/ Apply(s, a) = s",
     'Third(prior, a) \\/ (Apply(s, a) = s /\\ ~(a = "' + action + '" /\\ ' + context + "))");
 }
@@ -61,7 +65,7 @@ check("CommitForward", 'Snapshot(next, changed, changed, "clean")',
 
 // Keep each guard intact so that negating an expectation also tests reachability.
 const spots = [...files.get("ProgressSpots.tla").matchAll(/^(Spot\w+) == \w+ => \w+$/gm)];
-assert.equal(spots.length, 4);
+assert.equal(spots.length, 5);
 for (const [line, name] of spots) {
   check(name, line, line.replace("=> ", "=> ~"), "ProgressSpots", "ProgressSpots.tla");
 }

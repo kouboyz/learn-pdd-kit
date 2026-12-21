@@ -24,12 +24,12 @@ export type State =
   | { step: "spec" | "predict"; initialIntent: Intent }
   | Records
   | (Session & { step: "review" | "gap" })
-  | (Review & { step: "tests" | "decide" })
+  | (Review & { step: "testCode" | "tests" | "decide" })
   | (Review & { step: "reflection"; decision: "merge" | "hold" });
 
 export type Action =
   | "send" | Intent | "reconsider" | "confirm" | Prediction | "toggle" | "fix"
-  | "review" | "earlyMerge" | "ask" | "read" | "merge" | "hold" | "restart";
+  | "review" | "earlyMerge" | "ask" | "runTests" | "read" | "merge" | "hold" | "restart";
 
 export const initialState: State = { step: "request" };
 
@@ -85,7 +85,10 @@ export function advance(state: State, action: Action): State {
     return { ...state, step: "gap" };
   }
   if ((state.step === "review" || state.step === "gap") && action === "ask") {
-    return { ...state, step: "tests", earlyMerge: state.step === "gap" };
+    return { ...state, step: "testCode", earlyMerge: state.step === "gap" };
+  }
+  if (state.step === "testCode" && action === "runTests") {
+    return { ...state, step: "tests" };
   }
   if (state.step === "tests" && action === "read") {
     return { ...state, step: "decide" };

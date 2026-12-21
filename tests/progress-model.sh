@@ -21,7 +21,7 @@ const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
 assert.deepEqual(report.errors, []);
 assert.equal(report.mode, "replay");
 assert.equal(report.cases, 100);
-assert.equal(report.edge_cases, 62 * 16 * 2 + 61);
+assert.equal(report.edge_cases, 70 * 17 * 2 + 69);
 assert.equal(report.disagreements, 0);
 JS
 

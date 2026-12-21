@@ -21,9 +21,17 @@ function thirdToggle(actions: Action[], action: Action) {
 function decode(raw: string): Pick<Progress, "state" | "actions"> | null {
   if (raw.length > 1024) return null;
   const record = JSON.parse(raw);
-  if (record?.version !== 1 || Object.keys(record).length !== 3 ||
+  const legacy = record?.version === 1;
+  if ((!legacy && record?.version !== 2) || Object.keys(record).length !== 3 ||
       typeof record.revision !== "string" || !/^[a-f0-9]{32}$/.test(record.revision) ||
-      !Array.isArray(record.actions) || record.actions.length > 12) return null;
+      !Array.isArray(record.actions) || record.actions.length > (legacy ? 12 : 13)) return null;
+
+  if (legacy) {
+    // Version 1 opened the simulated results on ask. Only migrate the in-memory copy.
+    if (record.actions.includes("runTests")) return null;
+    const ask = record.actions.indexOf("ask");
+    if (ask !== -1) record.actions.splice(ask + 1, 0, "runTests");
+  }
 
   let state = initialState;
   const actions: Action[] = [];
@@ -83,7 +91,7 @@ export async function updateProgress(
     // A new revision distinguishes a restart followed by the very same answers in a different tab.
     const revision = Array.from(crypto.getRandomValues(new Uint8Array(16)),
       (byte) => byte.toString(16).padStart(2, "0")).join("");
-    const raw = JSON.stringify({ version: 1, revision, actions });
+    const raw = JSON.stringify({ version: 2, revision, actions });
     storage.setItem(progressKey, raw);
     return { state, actions, raw, status: "ready" };
   }

@@ -1,11 +1,12 @@
 ---
-import { answers, intentQuestion, originalRequest, planning, request } from "../data/exercise";
+import { answers, intentQuestion, matchingAssumption, originalRequest, planning, request } from "../data/exercise";
+import { review, testFile } from "../data/mergeReview";
 import { predictions } from "../data/checks";
 import { pullRequest as pr } from "../data/pullRequest";
 import "../styles/ide.css";
 
 interface Props {
-  step: "request" | "intent" | "spec" | "predict" | "records";
+  step: "request" | "intent" | "spec" | "predict" | "records" | "testCode" | "tests";
 }
 
 const { step } = Astro.props;
@@ -17,10 +18,12 @@ const documentTitle = {
   spec: "login.md",
   predict: "Login.tla",
   records: "ターミナル",
+  testCode: testFile,
+  tests: "ターミナル",
 }[step];
 const documentIcon = isPr
   ? "M5 3v18M18 20V10q0-5-5-5h-2m3-3-3 3 3 3M3 3h4M3 21h4m9 0h4"
-  : step === "records" ? "m4 5 7 7-7 7m9 0h8" : "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 5h8";
+  : step === "records" || step === "tests" ? "m4 5 7 7-7 7m9 0h8" : "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 5h8";
 const panels = [
   { key: "document", label: documentTitle, path: documentIcon },
   { key: "chat", label: "チャット", path: "M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2ZM7 8h10M7 13h6" },
@@ -89,6 +92,20 @@ const panels = [
             <span>PR #{pr.number} の依頼</span>
             <p>{originalRequest}</p>
           </div>
+        ) : step === "testCode" || step === "tests" ? (
+          <>
+            <div class="ide-reference">
+              <span>演習3の仮定 · <code>plans/login.md</code></span>
+              <p>{matchingAssumption}</p>
+            </div>
+            <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{review.request}</p>
+            <div class="ide-activity">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24">
+                <path d="m4 12 5 5L20 6" />
+              </svg>
+              <code>{testFile}</code> を作成
+            </div>
+          </>
         ) : (
           <>
             <p class="ide-sent"><span class="sr-only">あなたの依頼</span>{request.prompt}</p>

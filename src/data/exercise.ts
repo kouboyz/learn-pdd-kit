@@ -22,10 +22,11 @@ export const answers = {
   },
 } as const;
 
+export const matchingAssumption = "パスワードの照合結果は正しい";
 export const assumptions = [
   "対象は登録済みの利用者に限る",
   "外部サービスは正常に動いている",
-  "パスワードの照合結果は正しい",
+  matchingAssumption,
 ] as const;
 
 export const planning = {
