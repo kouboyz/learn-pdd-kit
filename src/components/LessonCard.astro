@@ -1,5 +1,7 @@
 ---
 import type { Lesson } from "../data/lessons";
+import Phrases from "./Phrases.astro";
+
 interface Props {
   lesson: Lesson;
 }
@@ -33,7 +35,7 @@ const Tag = lesson.path ? "a" : "article";
     <span class="lesson-note">{lesson.note}</span>
   </div>
   <h3>{lesson.title}</h3>
-  <p>{lesson.description}</p>
+  <p><Phrases text={lesson.description} /></p>
   {lesson.action && (
     <span class="lesson-action">
       {lesson.action}

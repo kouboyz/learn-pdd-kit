@@ -90,6 +90,24 @@ test("each available lesson opens a built page and planned lessons have no link"
   assert.equal(await value(page), null);
 });
 
+test("catalog descriptions keep short Japanese phrases together on mobile", async (t) => {
+  const page = await open(t);
+  await page.goto(home);
+  const descriptions = page.locator(".lead, .lesson-card p");
+  for (const width of [320, 375, 390, 402, 430]) {
+    await page.setViewportSize({ width, height: 874 });
+    await fitsViewport(page);
+    for (const phrase of ["AIエージェントと", "PRをマージして", "マージしてもいい？", "3つの設定"]) {
+      const fitsLine = await descriptions.getByText(phrase).evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight);
+      });
+      assert.ok(fitsLine, `${phrase} wrapped at ${width}px`);
+    }
+  }
+});
+
 test("the catalog links directly to the hands-on lesson without starting a review", async (t) => {
   const page = await open(t);
   await page.goto(home);
