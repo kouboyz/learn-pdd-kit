@@ -6,7 +6,7 @@ import { pullRequest as pr } from "../data/pullRequest";
 import "../styles/ide.css";
 
 interface Props {
-  step: "request" | "intent" | "spec" | "predict" | "records" | "testCode" | "tests";
+  step: "request" | "intent" | "spec" | "predict" | "records" | "testCode" | "tests" | "mismatch" | "patch" | "rechecked";
 }
 
 const { step } = Astro.props;
@@ -20,10 +20,13 @@ const documentTitle = {
   records: "ターミナル",
   testCode: testFile,
   tests: "ターミナル",
+  mismatch: "ターミナル",
+  patch: "login.js",
+  rechecked: "ターミナル",
 }[step];
 const documentIcon = isPr
   ? "M5 3v18M18 20V10q0-5-5-5h-2m3-3-3 3 3 3M3 3h4M3 21h4m9 0h4"
-  : step === "records" || step === "tests" ? "m4 5 7 7-7 7m9 0h8" : "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 5h8";
+  : documentTitle === "ターミナル" ? "m4 5 7 7-7 7m9 0h8" : "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 5h8";
 const panels = [
   { key: "document", label: documentTitle, path: documentIcon },
   { key: "chat", label: "チャット", path: "M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2ZM7 8h10M7 13h6" },
@@ -87,7 +90,7 @@ const panels = [
         チャット
       </div>
       <div id={`${step}-chat`} data-pane="chat">
-        {step === "request" ? (
+        {Astro.slots.has("history") ? <slot name="history" /> : step === "request" ? (
           <div class="ide-reference">
             <span>PR #{pr.number} の依頼</span>
             <p>{originalRequest}</p>

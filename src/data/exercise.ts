@@ -1,3 +1,13 @@
+export const introduction = {
+  goal: "この演習では、PDD Kitを使ってAIが書いたログイン判定が意図どおりに動くかを確かめます。",
+  steps: [
+    { title: "何を守るか決める", description: "エージェントの質問に答え、ログインを許可する条件と検証計画を確認します。" },
+    { title: "モデルとコードを比べる", description: "判定の仕組みをモデルにし、コードと同じ結果になるか確かめます。" },
+    { title: "マージするか判断する", description: "検証レポートを読み、変更を取り込むかどうかと、その理由を考えます。" },
+  ],
+  scope: "ブラウザだけで体験できます。モデル検査は事前の記録を使い、対話やコード修正、テストは模擬操作です。",
+} as const;
+
 export const originalRequest = "パスワードが間違っていたら、ログインを拒否する";
 export const rejectMismatch = "パスワードが誤っていれば拒否する";
 
@@ -37,8 +47,9 @@ export const planning = {
   example: "演習2でエージェントが質問したのは、パスワードが正しいときの動作です。演習3では、回答をもとに条件と仮定を分けて草案にまとめました。",
   simulation: "この演習では手順の一部を再現しています。ブラウザでスキルは実行していません。",
 } as const;
-export const reviewPlan = "回答をもとに草案を作りました。条件と仮定を確認してください。";
-export const decisionScope = [
-  "照合後のログイン判定を検査する",
-  "パスワードの照合処理は対象外",
+export const reviewPlan = "TLA+という言語でログイン判定をモデル化します。モデルに含めない照合処理は、別にテストします。";
+export const verificationMethods = [
+  "ログイン判定をモデルで検査する",
+  "照合処理をテストする",
+  "モデルと実装の判定を比べる",
 ] as const;

@@ -11,7 +11,7 @@ Checkpoint ==
     (Accepted(durable) /\ Restore(durable) = checkpoint)
       /\ (access = "clean" => <<local, screen>> = <<durable, checkpoint>>)
 
-Fits(p) == Len(p) <= 13
+Fits(p) == Len(p) <= 16
 
 \* The in-memory path restores the exact page, including the first choices and comparison mode.
 RoundTrip ==

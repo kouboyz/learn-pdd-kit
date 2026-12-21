@@ -9,7 +9,8 @@ import { advance, canFix, initialState, visibleRecords } from "../../review.ts";
 
 const actions = [
   "send", "required", "unspecified", "reconsider", "confirm", "pass", "violation", "toggle",
-  "fix", "review", "earlyMerge", "ask", "runTests", "read", "merge", "hold", "restart",
+  "fix", "review", "earlyMerge", "ask", "runTests", "compare", "repair", "rerun",
+  "read", "merge", "hold", "restart",
 ];
 const cases = Number(process.env.PDD_CASES ?? 100);
 assert(Number.isSafeInteger(cases) && cases >= 0);

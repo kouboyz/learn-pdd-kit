@@ -7,9 +7,7 @@ const practice = document.getElementById("command-practice")!;
 const examples = practice.querySelectorAll<HTMLButtonElement>("[data-example]");
 const commandInput = practice.querySelector("input")!;
 const commandError = practice.querySelector<HTMLElement>('[role="alert"]')!;
-const testPrompt = document.querySelector<HTMLFormElement>("#test-prompt")!;
-const testInput = testPrompt.querySelector("input")!;
-const testError = testPrompt.querySelector<HTMLElement>('[role="alert"]')!;
+const testPrompts = document.querySelectorAll<HTMLFormElement>("[data-test-prompt]");
 let progress = readProgress();
 let pending = false;
 
@@ -47,15 +45,21 @@ practice.querySelector("form")!.addEventListener("submit", (event) => {
 });
 commandInput.addEventListener("input", () => { commandError.hidden = true; });
 
-testPrompt.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (pending || testPrompt.closest("[hidden]")) return;
-  const matches = testInput.value.trim().replace(/\s+/g, " ") === testInput.defaultValue;
-  testError.hidden = matches;
-  if (matches) perform("runTests");
-  else testInput.focus();
-});
-testInput.addEventListener("input", () => { testError.hidden = true; });
+for (const form of testPrompts) {
+  const input = form.querySelector("input")!;
+  const error = form.querySelector<HTMLElement>('[role="alert"]')!;
+  const button = form.querySelector<HTMLButtonElement>("button[data-action]")!;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (pending || form.closest("[hidden]")) return;
+    const matches = input.value.trim().replace(/\s+/g, " ") === input.defaultValue;
+    error.hidden = matches;
+    if (matches) perform(button.dataset.action as Action);
+    else input.focus();
+  });
+  input.addEventListener("input", () => { error.hidden = true; });
+  form.addEventListener("reset", () => { error.hidden = true; });
+}
 
 function show(attribute: string, ...values: string[]) {
   document.querySelectorAll<HTMLElement>(`main [data-${attribute}]`).forEach((part) => {
@@ -76,6 +80,7 @@ function render(previous?: State) {
   document.getElementById(previous?.step ?? "request")!.hidden = true;
   document.querySelectorAll("main details[open]").forEach((detail) => detail.removeAttribute("open"));
   show("intent", "initialIntent" in next ? next.initialIntent : "");
+  show("report", progress.legacyCompleted ? "legacy" : "current");
   show("prediction", "prediction" in next ? next.prediction : "");
   show("decision", next.step === "reflection" ? next.decision : "");
   show("route", "earlyMerge" in next ? (next.earlyMerge ? "early" : "direct") : "");
@@ -92,8 +97,7 @@ function render(previous?: State) {
   const workspace = section.querySelector<HTMLElement>(".ide-workspace");
   if (workspace) selectPane(workspace, workspace.dataset.defaultView!);
   section.hidden = false;
-  testPrompt.reset();
-  testError.hidden = true;
+  for (const form of testPrompts) form.reset();
   commandInput.value = "";
   commandError.hidden = true;
   const commands = availableCommands();

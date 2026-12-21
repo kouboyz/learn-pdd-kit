@@ -14,7 +14,7 @@ Move(s, a) ==                                                          \* synth:
 \* synth: In a valid prefix comparisons are consecutive and occur only in records.
 Third(p, a) ==                                                         \* synth: A third comparison is redundant.
     a = "toggle" /\ SelectSeq(p, LAMBDA x : x = "toggle") = <<"toggle", "toggle">>  \* synth: Two flips already represented.
-WithinLimit(p) == Len(p) <= 13                                         \* synth: Bound even malformed input before replay.
+WithinLimit(p) == Len(p) <= 16                                         \* synth: Bound even malformed input before replay.
 Encode(p, a) ==                                                        \* synth: Only called on accepted actions.
     CASE a = "restart" -> <<>>                                         \* synth: Clear the entire attempt.
       [] a = "reconsider" -> <<"send">>                                \* synth: Keep the request only.

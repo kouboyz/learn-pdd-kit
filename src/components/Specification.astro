@@ -1,13 +1,13 @@
 ---
 import {
-  answers, assumptions, decisionScope, planning, rejectMismatch, reviewPlan,
+  answers, assumptions, planning, rejectMismatch, reviewPlan, verificationMethods,
 } from "../data/exercise";
 import IdeWorkspace from "./IdeWorkspace.astro";
 import ReviewStep from "./ReviewStep.astro";
 import ReviewButton from "./ReviewButton.astro";
 ---
 
-<ReviewStep step="spec" title="条件と仮定を確認する">
+<ReviewStep step="spec" title="検証計画をレビューする">
   <IdeWorkspace step="spec">
     <Fragment slot="document">
       <div class="ide-path"><code>plans/login.md</code><span>草案</span></div>
@@ -21,14 +21,14 @@ import ReviewButton from "./ReviewButton.astro";
             <code>{key === "required" ? "+" : ">"}</code> {meaning}
           </p>
         ))}
-        <h3><code>##</code> 検査の範囲</h3>
-        {decisionScope.map((item) => <p><code>-</code> {item}</p>)}
         <h3><code>##</code> 検査で置く仮定</h3>
         {assumptions.map((item) => <p><code>-</code> {item}</p>)}
+        <h3><code>##</code> 検証方法</h3>
+        {verificationMethods.map((item, index) => <p><code>{index + 1}.</code> {item}</p>)}
       </div>
     </Fragment>
     <p>{reviewPlan}</p>
-    <ReviewButton action="confirm">この仕様で検査に進む</ReviewButton>
+    <ReviewButton action="confirm">検証計画を承認する</ReviewButton>
   </IdeWorkspace>
   <details slot="glossary" class="text-sm leading-6">
     <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">「pdd-plan」はどんなスキル？</summary>

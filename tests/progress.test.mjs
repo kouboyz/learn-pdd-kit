@@ -4,8 +4,8 @@ import { progressKey, readProgress, updateProgress } from "../src/lib/progress.t
 
 const first = ["send", "required", "confirm", "pass"];
 const review = [...first, "toggle", "toggle", "fix", "review"];
-const complete = [...review, "earlyMerge", "ask", "runTests", "read", "hold"];
-const saved = (actions, fields) => JSON.stringify({ version: 2, revision: "a".repeat(32), actions, ...fields });
+const complete = [...review, "earlyMerge", "ask", "runTests", "compare", "repair", "rerun", "read", "hold"];
+const saved = (actions, fields) => JSON.stringify({ version: 3, revision: "a".repeat(32), actions, ...fields });
 
 function storage(raw = null) {
   const store = {
@@ -34,7 +34,7 @@ function storage(raw = null) {
 
 test("invalid data is rejected as a whole and replaced only on a valid action", async () => {
   for (const raw of [
-    "", "{", "null", "[]", "{}", saved(first, { version: 3 }), saved(first, { version: "1" }),
+    "", "{", "null", "[]", "{}", saved(first, { version: 4 }), saved(first, { version: "1" }),
     saved(first, { revision: undefined }), saved(first, { revision: "G".repeat(32) }),
     saved(first, { revision: "b".repeat(33) }), saved(first, { step: "reflection" }),
     saved(null), saved("send"), saved([["send"]]), saved(["send", "unknown"]),
@@ -44,7 +44,14 @@ test("invalid data is rejected as a whole and replaced only on a valid action", 
     saved([...review, "ask", "runTests"], { version: 1 }),
     saved([...review, "ask", "merge"], { version: 1 }),
     saved([...review, "ask", "read"]),
-    ...["confirm", "review", "ask", "runTests", "read"].map((skip) => saved(complete.filter((a) => a !== skip))),
+    saved([...review, "ask", "runTests", "read"]),
+    saved([...review, "ask", "read"], { version: 2 }),
+    ...[1, 2].flatMap((version) => {
+      const tests = [...review, "ask", ...(version === 1 ? [] : ["runTests"])];
+      return [["compare"], ["read", "rerun"], ["read", "merge", "hold"], ["hold"]]
+        .map((tail) => saved([...tests, ...tail], { version }));
+    }),
+    ...["confirm", "review", "ask", "runTests", "compare", "repair", "rerun", "read"].map((skip) => saved(complete.filter((a) => a !== skip))),
   ]) {
     const { read, act, store } = storage(raw);
     const invalid = read();
@@ -59,50 +66,82 @@ test("invalid data is rejected as a whole and replaced only on a valid action", 
   }
 });
 
-test("version 2 restores the code and simulated results as separate checkpoints", async () => {
-  const { read, act, store } = storage(saved(review));
-  await act(read(), "ask");
-  assert.equal(JSON.parse(store.raw).version, 2);
-  const code = read();
-  assert.equal(code.state.step, "testCode");
-  assert.equal(await act(code, "read"), code);
-  await act(code, "runTests");
-  assert.equal(read().state.step, "tests");
-  assert.deepEqual(read().actions, [...review, "ask", "runTests"]);
-});
-
-test("version 1 resumes at the original screen on both routes without rewriting storage", () => {
+test("version 3 resumes the comparison, repair and recheck separately on both routes", async () => {
   for (const route of [[], ["earlyMerge"]]) {
-    const asked = [...review, ...route, "ask"];
-    for (const [tail, step] of [
-      [[], "tests"], [["read"], "decide"], [["read", "merge"], "reflection"], [["read", "hold"], "reflection"],
+    const actions = [...review, ...route];
+    const { read, act, store } = storage(saved(actions));
+    for (const [action, step] of [
+      ["ask", "testCode"], ["runTests", "tests"], ["compare", "mismatch"],
+      ["repair", "patch"], ["rerun", "rechecked"], ["read", "decide"], ["hold", "reflection"],
     ]) {
-      const raw = saved([...asked, ...tail], { version: 1 });
-      const { read, store } = storage(raw);
+      const before = read();
+      if (action !== "read") assert.equal(await act(before, "read"), before);
+      await act(before, action);
+      actions.push(action);
+      assert.equal(JSON.parse(store.raw).version, 3);
       const progress = read();
-      assert.equal(progress.status, "ready");
       assert.equal(progress.state.step, step);
-      assert.equal(progress.state.earlyMerge, route.length > 0);
-      assert.equal(progress.state.decision, tail[1]);
-      assert.deepEqual(progress.actions, [...asked, "runTests", ...tail]);
-      assert.equal(progress.raw, raw);
-      assert.equal(store.writes, 0);
+      assert.deepEqual(progress.actions, actions);
+      assert.equal(progress.legacyCompleted, undefined);
     }
   }
 });
 
-test("a legacy attempt upgrades only on the next successful write", async () => {
-  const raw = saved([...review, "ask"], { version: 1 });
-  const { read, act, store } = storage(raw);
-  store.full = true;
-  const failed = await act(read(), "read");
-  assert.equal(failed.status, "unsaved");
-  assert.equal(store.raw, raw);
-  store.full = false;
-  await act(failed, "hold");
-  assert.equal(JSON.parse(store.raw).version, 2);
-  assert.deepEqual(read().actions, [...review, "ask", "runTests", "read", "hold"]);
-});
+for (const version of [1, 2]) {
+  test(`version ${version} resumes before comparison without adding new results`, async () => {
+    const ask = [...review, "ask"];
+    const tested = version === 1 ? ask : [...ask, "runTests"];
+    assert.equal(storage(saved(ask, { version })).read().state.step, version === 1 ? "tests" : "testCode");
+    for (const actions of [tested, [...tested, "read"]]) {
+      const raw = saved(actions, { version });
+      const { read, act, store } = storage(raw);
+      const progress = read();
+      assert.equal(progress.state.step, "tests");
+      assert.deepEqual(progress.actions, [...ask, "runTests"]);
+      assert.equal(progress.raw, raw);
+      assert.equal(await act(progress, "read"), progress);
+      assert.equal(store.writes, 0);
+      store.full = true;
+      const failed = await act(progress, "compare");
+      assert.equal(failed.status, "unsaved");
+      assert.equal(store.raw, raw);
+      store.full = false;
+      await act(failed, "repair");
+      assert.equal(JSON.parse(store.raw).version, 3);
+      assert.deepEqual(read().actions, [...ask, "runTests", "compare", "repair"]);
+    }
+  });
+
+  test(`version ${version} retains completed decisions without inventing a recheck`, async () => {
+    for (const route of [[], ["earlyMerge"]]) {
+      for (const decision of ["hold", "merge"]) {
+        const ask = [...review, ...route, "ask"];
+        const old = [...ask, ...(version === 1 ? [] : ["runTests"]), "read", decision];
+        const raw = saved(old, { version });
+        const { read, act, store } = storage(raw);
+        const progress = read();
+        assert.equal(progress.status, "ready");
+        assert.equal(progress.legacyCompleted, true);
+        assert.equal(progress.state.step, "reflection");
+        assert.equal(progress.state.earlyMerge, route.length > 0);
+        assert.equal(progress.state.decision, decision);
+        assert.deepEqual(progress.actions, [...ask, "runTests", "read", decision]);
+        assert.equal(await act(progress, "compare"), progress);
+        assert.equal(store.writes, 0);
+        store.full = true;
+        const failed = await act(progress, "restart");
+        assert.equal(failed.status, "resetFailed");
+        assert.equal(failed.legacyCompleted, true);
+        assert.equal(store.raw, raw);
+        store.full = false;
+        const reset = await act(failed, "restart");
+        assert.equal(reset.legacyCompleted, undefined);
+        assert.equal(JSON.parse(store.raw).version, 3);
+        assert.deepEqual(read().actions, []);
+      }
+    }
+  });
+}
 
 test("unreadable storage stays untouched even if access returns during the lesson", async () => {
   function denied() { throw new DOMException("Denied", "SecurityError"); }

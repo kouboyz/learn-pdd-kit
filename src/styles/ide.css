@@ -394,3 +394,49 @@
   .ide-test-code pre { padding-inline: 6px 0; }
   .ide-shell { padding: 0 6px; gap: 5px; font-size: 14px; }
 }
+
+/* Compare the same two inputs before and after the edit. */
+.ide-file-pair {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 12px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.ide-file-pair code { color: var(--blue); }
+.ide-comparison th, .ide-comparison td {
+  text-align: center;
+  padding-block: 10px;
+}
+.ide-comparison .ide-different { background: #3d202a; }
+.ide-comparison .ide-different td:last-child { font-weight: 600; }
+.ide-change {
+  padding: 0 12px;
+  margin: 18px 0 6px;
+  border-left: 3px solid #ef8b89;
+}
+.ide-change.is-fixed { border-color: #61d498; }
+.ide-change h2 { font-weight: 600; margin-bottom: 4px; }
+.ide-patch {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: clamp(12px, 3.5vw, 15px);
+  line-height: 2;
+}
+.ide-patch span {
+  display: inline-block;
+  text-align: center;
+  width: 2.3em;
+  user-select: none;
+}
+.ide-patch .remove { color: #ffbdba; background: #48242d; }
+.ide-patch .add { color: #b8f6cb; background: #12392b; }
+.ide-explanation {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+.ide-explanation code { color: var(--blue); }

@@ -1,0 +1,26 @@
+---
+interface Props {
+  command: string;
+  action: "runTests" | "compare" | "rerun";
+}
+
+const { command, action } = Astro.props;
+const id = `${action}-command`;
+---
+
+<form data-test-prompt autocomplete="off">
+  <label for={id} class="ide-muted flex items-center justify-between text-sm">
+    ターミナル
+    <span class="text-xs">シミュレーション</span>
+  </label>
+  <div class="ide-shell">
+    <span aria-hidden="true" class="ide-pass">$</span>
+    <input id={id} value={command} aria-label="テスト実行コマンド"
+      spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
+  </div>
+  <p role="alert" hidden class="ide-fail text-sm">コマンドを確認してください。<code>{command}</code></p>
+  <button type="submit" data-action={action} class="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-md border font-semibold">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg>
+    <slot />
+  </button>
+</form>

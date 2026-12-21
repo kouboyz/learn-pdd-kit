@@ -44,12 +44,23 @@ async function fitsViewport(page) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
 }
 async function openLoginIntro(page) {
+  const saved = await value(page);
   assert.match(await page.locator("#start").innerText(), /始める/);
+  await page.locator("#start").click();
+  await page.waitForURL(home + "lessons/login/intro/");
+  const overview = await page.locator("#introduction").innerText();
+  assert.match(overview, /PDD\s+Kit/);
+  assert.match(overview, /ログイン判定/);
+  assert.equal(await page.getByRole("list", { name: "レビューの会話" }).count(), 0);
+  assert.match(await page.locator("#start").innerText(), /模擬\s*PRを開く/);
+  await fitsViewport(page);
+  await capture(page, page.viewportSize().width + "-intro");
   await page.locator("#start").click();
   await page.waitForURL(home + "lessons/login/");
   await page.getByRole("list", { name: "レビューの会話" }).waitFor();
   assert.match(await page.locator('[aria-label="レビューの会話"] li').first().innerText(), /sota.*マージして！/s);
   assert.match(await page.locator("#start").innerText(), /ブラウザで演習を始める/);
+  assert.equal(await value(page), saved);
   await fitsViewport(page);
 }
 async function returnToCatalog(page) {
@@ -62,7 +73,7 @@ async function screen(page, step) {
   if (["review", "gap", "decide", "reflection"].includes(step)) {
     assert.equal(await page.locator(".ide-workspace:visible").count(), 0);
   }
-  if (["review", "gap", "testCode", "tests", "decide"].includes(step)) {
+  if (["review", "gap", "testCode", "tests", "mismatch", "patch", "rechecked", "decide"].includes(step)) {
     assert.match(await page.locator(`#${step}-progress`).innerText(), /演習 5\/6\s+PR判断/);
   }
   await fitsViewport(page);
@@ -94,6 +105,43 @@ async function checkWorkspace(page, step, ...actions) {
   await checkPanes(page, step, other, actions);
   assert.equal(await value(page), saved);
   await fitsViewport(page);
+}
+async function checkWorkspaceResume(page, step, action) {
+  const saved = await value(page);
+  await checkWorkspace(page, step, action);
+  await page.reload();
+  await screen(page, step);
+  await checkWorkspace(page, step);
+  assert.equal(await value(page), saved);
+}
+async function runComparison(page, step, action, useEnter) {
+  const input = page.locator(`#${step} form input`);
+  const command = "node --test login.test.js";
+  assert.equal(await input.inputValue(), command);
+  assert.equal(await button(page, "read").count(), 0);
+  if (useEnter) {
+    const saved = await value(page);
+    await input.fill("node --test match.test.js");
+    await input.press("Enter");
+    await page.locator(`#${step}`).getByRole("alert").waitFor();
+    assert.equal(await value(page), saved);
+    await input.fill(command);
+    await input.press("Enter");
+  } else {
+    await act(page, action);
+  }
+}
+async function checkComparison(page, step) {
+  const panel = page.locator(`#${step}-document`);
+  assert.match(await panel.innerText(), /模擬|シミュレーション/);
+  assert.match(await panel.locator(".ide-terminal").innerText(), /node --test login\.test\.js/);
+  const rows = await panel.locator("tbody tr").evaluateAll((items) =>
+    items.map((row) => Array.from(row.cells, (cell) => cell.innerText.trim())),
+  );
+  const changed = step === "rechecked";
+  assert.deepEqual(rows.find(([input]) => input === "不一致"), ["不一致", "拒否", "拒否", "なし"]);
+  assert.deepEqual(rows.find(([input]) => input === "一致"),
+    ["一致", "許可", changed ? "許可" : "拒否", changed ? "なし" : "あり"]);
 }
 async function checkGlossary(page, ...verdicts) {
   const glossary = page.locator("#records details").filter({ has: page.locator("summary", { hasText: "用語" }) });
@@ -130,6 +178,7 @@ test("each available lesson opens a built page and planned lessons have no link"
       continue;
     }
     const url = home + lesson.path;
+    if (lesson.icon === "review") assert.equal(url, home + "lessons/login/intro/");
     assert.equal(await card.evaluate((el) => el.href), url);
     const response = await page.request.get(url);
     assert.equal(response.status(), 200, url);
@@ -166,7 +215,7 @@ test("direct lesson links show the same badge and source even on a resumed revie
   const page = await open(t);
   const badge = page.getByText(originLabels[loginSource.origin], { exact: true });
   const source = page.getByRole("link", { name: loginSource.title, exact: true });
-  for (const path of ["lessons/login/", "hands-on/", "review/"]) {
+  for (const path of ["lessons/login/intro/", "lessons/login/", "hands-on/", "review/"]) {
     await page.goto(home + path);
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
@@ -229,7 +278,7 @@ for (const [width, intent, prediction, route, decision] of [
     assert.match(introduction, /ブラウザ/);
     assert.match(introduction, /全6ステップ/);
     assert.doesNotMatch(introduction, /続きはPC/);
-    assert.match(await page.locator("#duration").innerText(), /模擬.*約5分/);
+    assert.match(await page.locator("#duration").innerText(), /模擬.*分/);
     await page.locator("#start").click();
     await screen(page, "request");
     const draft = page.getByRole("textbox", { name: "依頼文" });
@@ -246,11 +295,14 @@ for (const [width, intent, prediction, route, decision] of [
     await screen(page, "spec");
     const plan = await page.locator("#spec").innerText();
     assert.match(plan, /plans\/login\.md/);
+    for (const label of ["仮定", "モデル", "テスト", "実装"]) assert.ok(plan.includes(label), label);
+    assert.match(await button(page, "confirm").innerText(), /検証計画を承認/);
+    await capture(page, width + "-plan");
     assert.ok((await page.locator("#spec-document [data-intent]:visible").textContent()).includes(answers[intent].meaning));
     await checkWorkspace(page, "spec", "confirm");
     assert.ok((await page.locator("#spec-chat").innerText()).includes(answers[intent].label));
     const spec = [await page.locator("#spec").innerText(), plan].join("\n");
-    assert.match(await page.locator("#spec .ide-response").innerText(), /スキル.*pdd-plan.*検証計画を作成.*回答.*条件と仮定.*検査に進む/s);
+    assert.match(await page.locator("#spec .ide-response").innerText(), /スキル.*pdd-plan.*検証計画を作成.*承認/s);
     assert.equal(await page.locator("#spec .ide-response [data-action=confirm] ~ p").count(), 0);
     assert.doesNotMatch(spec, /照合とは/);
     const skill = page.locator("#spec details").filter({ has: page.locator("summary", { hasText: "pdd-plan" }) });
@@ -325,7 +377,7 @@ for (const [width, intent, prediction, route, decision] of [
     await screen(page, "testCode");
     const requested = await value(page);
     const { version, actions } = JSON.parse(requested);
-    assert.equal(version, 2);
+    assert.equal(version, 3);
     assert.equal(actions.at(-1), "ask");
     assert.equal(await button(page, "read").count(), 0);
     const code = await page.locator("#testCode-document").innerText();
@@ -336,11 +388,7 @@ for (const [width, intent, prediction, route, decision] of [
     assert.match(response, /パスワードの照合結果は正しい/);
     assert.match(response, /シミュレーション/);
     await capture(page, width + "-test-code");
-    await checkWorkspace(page, "testCode", "runTests");
-    await page.reload();
-    await screen(page, "testCode");
-    await checkWorkspace(page, "testCode");
-    assert.equal(await value(page), requested);
+    await checkWorkspaceResume(page, "testCode", "runTests");
     if (route === "early") {
       const input = page.locator("#testCode form input");
       await input.fill("node --test wrong-file.js");
@@ -363,26 +411,45 @@ for (const [width, intent, prediction, route, decision] of [
     assert.match(terminal, /合格\s*2件/);
     const cells = page.locator("#tests-document tbody tr > *");
     assert.deepEqual(await cells.allTextContents(), ["mugi42", "true", "true（一致）", "mugi43", "false", "false（不一致）"]);
-    assert.match(await page.locator("#tests .ide-response").innerText(), /2例.*ほかの入力.*未確認/s);
+    assert.match(await page.locator("#tests .ide-response").innerText(), /モデル/);
     await capture(page, width + "-test-results");
     await page.locator("#tests-document summary").click();
     assert.equal(await page.locator("#tests-document pre").innerText(), await page.locator("#testCode-document pre").textContent());
     assert.equal(await value(page), tested);
-    await checkWorkspace(page, "tests", "read");
-    await page.reload();
-    await screen(page, "tests");
-    await checkWorkspace(page, "tests");
-    assert.equal(await value(page), tested);
+    await checkWorkspaceResume(page, "tests", "compare");
     assert.equal(await page.locator("#tests-document .ide-terminal").innerText(), terminal);
     assert.equal(await button(page, "merge").count(), 0);
+    await runComparison(page, "tests", "compare", route === "direct");
+    await screen(page, "mismatch");
+    await checkComparison(page, "mismatch");
+    assert.equal(await button(page, "read").count(), 0);
+    assert.equal(await button(page, "rerun").count(), 0);
+    assert.match(await button(page, "repair").innerText(), /修正/);
+    await capture(page, width + "-mismatch");
+    await checkWorkspaceResume(page, "mismatch", "repair");
+    await checkComparison(page, "mismatch");
+    await act(page, "repair");
+    await screen(page, "patch");
+    const patch = await page.locator("#patch-document").innerText();
+    assert.match(patch, /return false.*return matches/s);
+    assert.match(await page.locator("#patch").innerText(), /login\.js/);
+    await capture(page, width + "-patch");
+    await checkWorkspaceResume(page, "patch", "rerun");
+    await runComparison(page, "patch", "rerun", route === "early");
+    await screen(page, "rechecked");
+    await checkComparison(page, "rechecked");
+    const rerun = await value(page);
+    assert.deepEqual(JSON.parse(rerun).actions, [...actions, "runTests", "compare", "repair", "rerun"]);
+    assert.doesNotMatch(rerun, /node --test|\.test\.js/);
+    assert.equal(await button(page, "merge").count(), 0);
+    await capture(page, width + "-rechecked");
+    await checkWorkspaceResume(page, "rechecked", "read");
+    await checkComparison(page, "rechecked");
     await act(page, "read");
     await screen(page, "decide");
-    const evidence = await page.locator("#decide dd").allInnerTexts();
-    assert.equal(evidence.length, 3);
-    assert.match(evidence[0], /違えば拒否.*正しければ許可.*違反/);
-    assert.match(evidence[1], /一致.*不一致.*2例/);
-    assert.match(evidence[2], /モデル.*未確認/);
-    assert.match(await page.locator("#decide").innerText(), /自分の言葉/);
+    const evidence = await page.locator("#decide").innerText();
+    for (const label of ["モデル検査", "照合", "差分テスト", "自分の言葉"]) assert.ok(evidence.includes(label), label);
+    assert.match(evidence, /未証明|証明していません|証明されていません/);
     for (const choice of ["merge", "hold"]) assert.ok(await button(page, choice).isEnabled());
     await act(page, decision);
     await screen(page, "reflection");
@@ -395,6 +462,10 @@ for (const [width, intent, prediction, route, decision] of [
     await screen(page, "reflection");
     const summary = page.locator("#reflection");
     const text = await summary.innerText();
+    for (const label of ["検証レポート", "モデル検査", "照合テスト", "差分テスト", "仮定"]) {
+      assert.ok(text.includes(label), label);
+    }
+    assert.match(text, /未証明|証明していません|証明されていません/);
     assert.match(text, /ブラウザ演習はここまで.*PC向けのハンズオン/s);
     for (const expected of [answers[intent].label, predictions[prediction], reflection[route], decisions[decision]]) {
       assert.ok(text.includes(expected), expected);
@@ -485,7 +556,8 @@ test("the review fits narrow screens through comparison, the merge decision and 
     ["request", "send"], ["intent", "required"], ["spec", "confirm"], ["predict", "pass"],
     ["records", "toggle", "[data-toggle=remove]"], ["records", "toggle", "[data-toggle=add]"],
     ["records", "fix", "[data-fix]"], ["records", "review", "[data-run=fixed]"],
-    ["review", "ask"], ["testCode", "runTests"], ["tests", "read"], ["decide", "hold"], ["reflection", null],
+    ["review", "ask"], ["testCode", "runTests"], ["tests", "compare"], ["mismatch", "repair"],
+    ["patch", "rerun"], ["rechecked", "read"], ["decide", "hold"], ["reflection", null],
   ]) {
     await screen(page, step);
     if (state) await page.locator(`#records ${state}`).waitFor();
@@ -493,11 +565,11 @@ test("the review fits narrow screens through comparison, the merge decision and 
     for (const width of mobileWidths) {
       await page.setViewportSize({ width, height: 874 });
       await fitsViewport(page);
-      if (step === "testCode") {
-        for (const selector of ["#testCode pre", "#test-command"]) {
-          assert.ok(await page.locator(selector).evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
-            `${selector} is clipped at ${width}px`);
-        }
+      if (["testCode", "tests", "mismatch", "patch", "rechecked"].includes(step)) {
+        const content = page.locator(`#${step} :is(pre, input, table):visible`);
+        assert.ok(await content.count() > 0);
+        assert.ok(await content.evaluateAll((items) => items.every((el) => el.scrollWidth <= el.clientWidth + 1)),
+          `${step} is clipped at ${width}px`);
       }
       if (step === "spec" || step === "review") {
         const selector = step === "spec" ? "#spec .ide-markdown p:visible" : "#review dd p:first-child";
@@ -514,22 +586,50 @@ test("the review fits narrow screens through comparison, the merge decision and 
   }
 });
 
-test("a version 1 request resumes at its results and upgrades only on the next action", async (t) => {
-  const page = await open(t);
-  const actions = ["send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "earlyMerge", "ask"];
-  const old = JSON.stringify({ version: 1, revision: "a".repeat(32), actions });
-  await page.goto(home);
-  await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [progressKey, old]);
-  await page.goto(home + "review/");
-  await screen(page, "tests");
-  await checkWorkspace(page, "tests", "read");
-  assert.equal(await value(page), old);
-  await act(page, "read");
-  await screen(page, "decide");
-  const updated = JSON.parse(await value(page));
-  assert.equal(updated.version, 2);
-  assert.deepEqual(updated.actions, [...actions, "runTests", "read"]);
-});
+for (const version of [1, 2]) {
+  const asked = ["send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "earlyMerge", "ask"];
+  const tested = version === 1 ? asked : [...asked, "runTests"];
+  async function resumeLegacy(page, actions) {
+    const old = JSON.stringify({ version, revision: "a".repeat(32), actions });
+    await page.goto(home);
+    await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [progressKey, old]);
+    await page.reload();
+    await page.locator("#start").filter({ hasText: /続きから|振り返る/ }).click();
+    await page.waitForURL(home + "review/");
+    return old;
+  }
+  test(`an unfinished v${version} review requires comparison before a new decision`, async (t) => {
+    const page = await open(t);
+    for (const actions of [tested, [...tested, "read"]]) {
+      const old = await resumeLegacy(page, actions);
+      await screen(page, "tests");
+      await checkWorkspace(page, "tests", "compare");
+      assert.equal(await value(page), old);
+      assert.equal(await button(page, "read").count(), 0);
+      await act(page, "compare");
+      await screen(page, "mismatch");
+      const updated = JSON.parse(await value(page));
+      assert.equal(updated.version, 3);
+      assert.deepEqual(updated.actions, [...asked, "runTests", "compare"]);
+    }
+  });
+  test(`a completed v${version} review preserves the decision without claiming a repair`, async (t) => {
+    const page = await open(t);
+    const decision = version === 1 ? "merge" : "hold";
+    const old = await resumeLegacy(page, [...tested, "read", decision]);
+    await screen(page, "reflection");
+    const report = await page.locator("#reflection").innerText();
+    assert.ok(report.includes(decisions[decision]));
+    assert.match(report, /旧版|以前|未確認|未実施/);
+    assert.doesNotMatch(report, /差分テスト[^。\n]*(?:合格|再検査|2件とも|2例とも)/);
+    assert.equal(await value(page), old);
+    await reset(page, true);
+    await screen(page, "request");
+    const resetRecord = JSON.parse(await value(page));
+    assert.equal(resetRecord.version, 3);
+    assert.deepEqual(resetRecord.actions, []);
+  });
+}
 
 test("a malformed attempt cannot unlock a decision or overwrite other keys", async (t) => {
   const page = await open(t);
@@ -560,7 +660,8 @@ test("storage access denied leaves the lesson playable", async (t) => {
     Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Denied", "SecurityError"); } });
   });
   await page.goto(home + "review/");
-  await act(page, "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "runTests", "read", "merge");
+  await act(page, "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "runTests",
+    "compare", "repair", "rerun", "read", "merge");
   await screen(page, "reflection");
   assert.match(await page.locator("#progress-status").innerText(), /保存/);
 });
@@ -638,7 +739,8 @@ test("choosing again needs confirmation and persists only the request", async (t
 test("a completed review stops claiming it is saved when a different tab starts over", async (t) => {
   const page = await open(t, 1440);
   await page.goto(home + "review/");
-  await act(page, "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "runTests", "read", "hold");
+  await act(page, "send", "unspecified", "confirm", "pass", "toggle", "fix", "review", "ask", "runTests",
+    "compare", "repair", "rerun", "read", "hold");
   await screen(page, "reflection");
   const other = await page.context().newPage();
   await other.goto(home);

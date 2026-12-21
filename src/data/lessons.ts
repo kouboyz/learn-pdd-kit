@@ -27,7 +27,7 @@ export const loginReview = {
   icon: "review",
   format: "ブラウザ演習",
   note: "約5分",
-  path: "lessons/login/",
+  path: "lessons/login/intro/",
   action: "演習を開く",
 } as const satisfies Lesson;
 

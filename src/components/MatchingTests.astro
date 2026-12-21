@@ -2,7 +2,8 @@
 import { Code } from "astro:components";
 import { matchingTests, registeredValue, review, testCode, testCommand, testFile } from "../data/mergeReview";
 import IdeWorkspace from "./IdeWorkspace.astro";
-import ReviewButton from "./ReviewButton.astro";
+import TestPrompt from "./TestPrompt.astro";
+import { comparisonCommand } from "../data/comparison";
 import ReviewStep from "./ReviewStep.astro";
 ---
 
@@ -16,22 +17,7 @@ import ReviewStep from "./ReviewStep.astro";
     </Fragment>
     <p>{review.created}</p>
     <p>{review.expectations}</p>
-    <form id="test-prompt" autocomplete="off">
-      <label for="test-command" class="ide-muted flex items-center justify-between text-sm">
-        ターミナル
-        <span class="text-xs">シミュレーション</span>
-      </label>
-      <div class="ide-shell">
-        <span aria-hidden="true" class="ide-pass">$</span>
-        <input id="test-command" value={testCommand} aria-label="テスト実行コマンド"
-          spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
-      </div>
-      <p role="alert" hidden class="ide-fail text-sm">コマンドを確認してください。<code>{testCommand}</code></p>
-      <button type="submit" data-action="runTests" class="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-md border font-semibold">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg>
-        テストを実行
-      </button>
-    </form>
+    <TestPrompt action="runTests" command={testCommand}>テストを実行</TestPrompt>
   </IdeWorkspace>
 </ReviewStep>
 
@@ -42,12 +28,7 @@ import ReviewStep from "./ReviewStep.astro";
         <div class="ide-path"><code>~/pet-store</code><span>模擬実行</span></div>
         <div class="ide-output">
           <code><span class="ide-pass">$</span> {testCommand}</code>
-          <ul class="my-3">
-            {matchingTests.map(({ name }) => (
-              <li><span class="ide-pass" aria-hidden="true">✔</span> {name}</li>
-            ))}
-          </ul>
-          <p class="flex gap-4 font-semibold"><span class="ide-pass">合格 {matchingTests.length}件</span><span class="ide-muted">失敗 0件</span></p>
+          <p class="mt-2 flex gap-4 font-semibold"><span class="ide-pass">合格 {matchingTests.length}件</span><span class="ide-muted">失敗 0件</span></p>
         </div>
       </div>
       <div class="ide-results">
@@ -75,7 +56,7 @@ import ReviewStep from "./ReviewStep.astro";
       </div>
     </Fragment>
     <p>{review.result}</p>
-    <p>{review.boundary}</p>
-    <ReviewButton action="read">2例を確認してPRに戻る</ReviewButton>
+    <p>{review.compare}</p>
+    <TestPrompt action="compare" command={comparisonCommand}>差分テストを実行</TestPrompt>
   </IdeWorkspace>
 </ReviewStep>

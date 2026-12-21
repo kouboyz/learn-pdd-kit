@@ -49,7 +49,14 @@ test("progress follows the active screen through comparison, early merge and ret
   assert.equal(state.step, "testCode");
   move("runTests", 5);
   assert.equal(state.step, "tests");
+  move("compare", 5);
+  assert.equal(state.step, "mismatch");
+  move("repair", 5);
+  assert.equal(state.step, "patch");
+  move("rerun", 5);
+  assert.equal(state.step, "rechecked");
   move("read", 5);
+  assert.equal(state.step, "decide");
   move("hold", 6);
   move("restart", 1);
 });

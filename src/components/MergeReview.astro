@@ -3,6 +3,7 @@ import { checks } from "../data/checks";
 import { assumptions, matchingAssumption } from "../data/exercise";
 import { decisions, review } from "../data/mergeReview";
 import { pullRequest as pr } from "../data/pullRequest";
+import CompareLogin from "./CompareLogin.astro";
 import MatchingTests from "./MatchingTests.astro";
 import ReviewButton from "./ReviewButton.astro";
 import ReviewComment from "./ReviewComment.astro";
@@ -67,6 +68,7 @@ import ReviewStep from "./ReviewStep.astro";
 </ReviewStep>
 
 <MatchingTests />
+<CompareLogin />
 
 <ReviewStep step="decide" title="このPRをマージしますか？">
   <dl class="divide-y divide-line rounded-lg border border-line leading-7">

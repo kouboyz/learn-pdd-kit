@@ -32,23 +32,31 @@ KeepBothConditions ==
 
 SpotAddedRequirement == AddedRequirement => KeepBothConditions
 
+FinishReview(route, choice) ==
+    LET code == Apply(state, "ask")
+        examples == Apply(code, "runTests")
+        mismatch == Apply(examples, "compare")
+        patch == Apply(mismatch, "repair")
+        rerun == Apply(patch, "rerun")
+        ready == Apply(rerun, "read")
+        result == Apply(ready, choice)
+    IN  /\ Apply(state, "runTests") = state
+        /\ code.step = "testCode"
+        /\ examples.step = "tests" /\ Apply(examples, "repair") = examples
+        /\ mismatch.step = "mismatch" /\ Apply(mismatch, "rerun") = mismatch
+        /\ patch.step = "patch" /\ Apply(patch, "repair") = patch
+        /\ rerun.step = "rechecked" /\ Apply(rerun, choice) = rerun
+        /\ \A s \in {state, code, examples, mismatch, patch} :
+               Apply(s, "read") = s /\ Apply(s, choice) = s
+        /\ ready.step = "decide"
+        /\ result.step = "reflection" /\ result.decision = choice
+        /\ result.earlyMerge = route
+
 EarlyAttempt ==
     /\ state.step = "gap"
     /\ state.initialIntent = "required" /\ state.prediction = "pass"
 
-AskBeforeDeciding ==
-    LET code == Apply(state, "ask")
-        examples == Apply(code, "runTests")
-        ready == Apply(examples, "read")
-        result == Apply(ready, "hold")
-    IN  /\ Apply(state, "merge") = state /\ Apply(state, "read") = state
-        /\ Apply(state, "runTests") = state
-        /\ code.step = "testCode" /\ Apply(code, "read") = code
-        /\ Apply(code, "hold") = code
-        /\ examples.step = "tests" /\ Apply(examples, "hold") = examples
-        /\ ready.step = "decide"
-        /\ result.step = "reflection" /\ result.decision = "hold"
-        /\ result.earlyMerge = "early"
+AskBeforeDeciding == Apply(state, "merge") = state /\ FinishReview("early", "hold")
 
 SpotEarlyAttempt == EarlyAttempt => AskBeforeDeciding
 
@@ -56,18 +64,7 @@ DirectRequest ==
     /\ state.step = "review"
     /\ state.initialIntent = "unspecified" /\ state.prediction = "violation"
 
-ConfirmBeforeMerging ==
-    LET code == Apply(state, "ask")
-        examples == Apply(code, "runTests")
-        ready == Apply(examples, "read")
-        result == Apply(ready, "merge")
-    IN  /\ Apply(state, "runTests") = state
-        /\ code.step = "testCode" /\ Apply(code, "read") = code
-        /\ Apply(code, "merge") = code
-        /\ examples.step = "tests" /\ Apply(examples, "merge") = examples
-        /\ ready.step = "decide"
-        /\ result.step = "reflection" /\ result.decision = "merge"
-        /\ result.earlyMerge = "direct"
+ConfirmBeforeMerging == FinishReview("direct", "merge")
 
 SpotDirectRequest == DirectRequest => ConfirmBeforeMerging
 

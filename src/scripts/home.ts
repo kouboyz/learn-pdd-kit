@@ -16,7 +16,7 @@ function render() {
   const started = step !== "request";
   const complete = step === "reflection";
   const stage = guidance[step].stage;
-  // A new visitor reads the conversation first. Saved reviews open at the saved step.
+  // New visitors start with the lesson overview. Saved reviews open at the saved step.
   start.href = started ? reviewUrl : initialUrl;
   const intro = document.getElementById("introduction");
   if (intro) intro.hidden = started;
