@@ -10,7 +10,7 @@ export const pullRequest = {
     {
       user: "sota",
       time: "3分前",
-      body: "AIが実装してくれた。テストも全部通ってるよ。",
+      body: "AIが実装してくれた。テストも全部通ってるよ。マージして！",
     },
     {
       user: "yui",

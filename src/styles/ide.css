@@ -201,6 +201,7 @@
   field-sizing: content;
   min-height: 3lh;
   word-break: auto-phrase;
+  text-wrap: pretty;
 }
 .ide-send { justify-content: space-between; color: var(--secondary); }
 .ide-replies { display: grid; gap: 8px; margin-top: 16px; }

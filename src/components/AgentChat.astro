@@ -9,7 +9,7 @@ import ReviewStep from "./ReviewStep.astro";
 
 <ReviewStep step="request" title="エージェントに検証を依頼する">
   <IdeWorkspace step="request">
-    <p><Phrases text={request.introduction} /></p>
+    <p>{request.introduction}</p>
     <div class="ide-composer">
       <div class="ide-context">
         <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
@@ -17,7 +17,7 @@ import ReviewStep from "./ReviewStep.astro";
         </svg>
         #{pr.number} {pr.title}
       </div>
-      <textarea aria-label="依頼文（読み取り専用）" rows="6" readonly>{request.prompt.join("")}</textarea>
+      <textarea aria-label="依頼文（読み取り専用）" rows="6" readonly>{request.prompt}</textarea>
       <div class="ide-send">
         <small>用意された依頼文</small>
         <ReviewButton action="send">
@@ -32,7 +32,7 @@ import ReviewStep from "./ReviewStep.astro";
 
 <ReviewStep step="intent" title="ログインの条件を決める">
   <IdeWorkspace step="intent">
-    <p><Phrases text={request.reply} /></p>
+    <p>{request.reply}</p>
     <p class="ide-question"><Phrases text={intentQuestion} /></p>
     <div class="ide-replies">
       {Object.entries(answers).map(([key, answer]) => (

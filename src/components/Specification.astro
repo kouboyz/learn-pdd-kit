@@ -1,9 +1,8 @@
 ---
 import {
-  answers, assumptions, decisionScope, originalRequest, planning, reviewPlan,
+  answers, assumptions, decisionScope, planning, rejectMismatch, reviewPlan,
 } from "../data/exercise";
 import IdeWorkspace from "./IdeWorkspace.astro";
-import Phrases from "./Phrases.astro";
 import ReviewStep from "./ReviewStep.astro";
 import ReviewButton from "./ReviewButton.astro";
 ---
@@ -15,21 +14,21 @@ import ReviewButton from "./ReviewButton.astro";
       <div class="ide-markdown">
         <h2><code>#</code> ログイン判定の検証計画</h2>
         <h3><code>##</code> 守る条件</h3>
-        <p><code>-</code> <Phrases text={originalRequest} /></p>
+        <p><code>-</code> {rejectMismatch}</p>
         {Object.entries(answers).map(([key, { change, meaning }]) => (
           <p data-intent={key} hidden class={key === "required" ? "ide-added" : "ide-muted"}>
             <span class="sr-only">{change}</span>
-            <code>{key === "required" ? "+" : ">"}</code> <Phrases text={meaning} />
+            <code>{key === "required" ? "+" : ">"}</code> {meaning}
           </p>
         ))}
-        <h3><code>##</code> 検査する処理</h3>
-        <p><Phrases text={decisionScope} /></p>
+        <h3><code>##</code> 検査の範囲</h3>
+        {decisionScope.map((item) => <p><code>-</code> {item}</p>)}
         <h3><code>##</code> 検査で置く仮定</h3>
         {assumptions.map((item) => <p><code>-</code> {item}</p>)}
       </div>
     </Fragment>
-    <p><Phrases text={reviewPlan} /></p>
+    <p class="text-balance">{reviewPlan}</p>
     <ReviewButton action="confirm">この仕様で検査に進む</ReviewButton>
-    <p class="ide-note"><Phrases text={planning} /></p>
+    <p class="ide-note">{planning}</p>
   </IdeWorkspace>
 </ReviewStep>

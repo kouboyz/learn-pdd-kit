@@ -1,6 +1,6 @@
 ---
 import { checking, checks, configFiles, counterexample, modelChecking, predictionContext, predictions } from "../data/checks";
-import { answers, originalRequest } from "../data/exercise";
+import { answers, rejectMismatch } from "../data/exercise";
 import { checkCommand } from "../data/handsOn";
 import CheckCommand from "./CheckCommand.astro";
 import IdeWorkspace from "./IdeWorkspace.astro";
@@ -28,8 +28,8 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         </div>
         <h2>今回の仕様</h2>
         <ul class="list-disc pl-5">
-          <li><Phrases text={originalRequest} /></li>
-          <li data-intent="required" hidden><Phrases text={answers.required.meaning} /></li>
+          <li>{rejectMismatch}</li>
+          <li data-intent="required" hidden>{answers.required.meaning}</li>
         </ul>
       </div>
     </Fragment>
@@ -86,7 +86,7 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         </ol>
         <div data-record="required" hidden class="ide-trace">
           <h3>02の反例（条件に違反する例）</h3>
-          <p><code>AllowMatch</code><Phrases text={counterexample.explanation} /></p>
+          <p><code>AllowMatch</code>{counterexample.explanation}</p>
           <p>
             <span class="inline-block"><code>{counterexample.input}</code>（一致）</span>
             <span class="inline-block">→ <code>{counterexample.output}</code>（拒否）</span>

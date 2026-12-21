@@ -92,7 +92,7 @@ const panels = [
           </div>
         ) : (
           <>
-            <div class="ide-sent"><span class="sr-only">あなたの依頼</span><Phrases text={request.prompt} /></div>
+            <p class="ide-sent"><span class="sr-only">あなたの依頼</span>{request.prompt}</p>
             {!isPr && (
               <>
                 <div class="ide-history-question">

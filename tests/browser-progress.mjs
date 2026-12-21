@@ -48,6 +48,7 @@ async function openLoginIntro(page) {
   await page.locator("#start").click();
   await page.waitForURL(home + "lessons/login/");
   await page.getByRole("list", { name: "レビューの会話" }).waitFor();
+  assert.match(await page.locator('[aria-label="レビューの会話"] li').first().innerText(), /sota.*マージして！/s);
   assert.match(await page.locator("#start").innerText(), /ブラウザで演習を始める/);
   await fitsViewport(page);
 }
@@ -236,7 +237,7 @@ for (const [width, intent, prediction, route, decision] of [
     await checkWorkspace(page, "request", "send");
     await act(page, "send");
     await screen(page, "intent");
-    assert.ok((await page.locator("#intent-chat").textContent()).includes(request.prompt.join("")));
+    assert.ok((await page.locator("#intent-chat").textContent()).includes(request.prompt));
     await checkWorkspace(page, "intent", "required", "unspecified");
     await act(page, intent);
     await screen(page, "spec");
@@ -411,9 +412,14 @@ test("Japanese terms stay together on narrow screens without auto-phrase", async
   await act(page, "send", "required");
   await screen(page, "spec");
   assert.equal(await page.locator("#spec p .break-keep").filter({ hasText: "エージェント" }).count(), 1);
-  for (const width of [320, 375, 402]) {
+  for (const width of [320, 375, 393, 402]) {
     await page.setViewportSize({ width, height: 874 });
     await screen(page, "spec");
+    const wrappedItems = await page.locator("#spec .ide-markdown p:visible").evaluateAll((items) =>
+      items.filter((item) => item.clientHeight > parseFloat(getComputedStyle(item).lineHeight) * 1.5)
+        .map((item) => item.textContent.trim()),
+    );
+    assert.deepEqual(wrappedItems, [], `Plan items wrapped at ${width}px`);
     const terms = await page.locator("#spec p").evaluateAll((paragraphs) => {
       const lines = {};
       for (const paragraph of paragraphs) {
