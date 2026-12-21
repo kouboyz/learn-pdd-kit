@@ -209,4 +209,4 @@ pdd-kit tool verus spec-quality --unit login --phase prove --report ../code.json
 
 ## 生成したファイルの出典
 
-[verus_specs.rs](src/verus_specs.rs) は、PDD Kit 0.0.12 の [Verus 用テンプレート](https://github.com/githubnext/pdd-kit/blob/0.0.12/packages/core/src/backends/verus/scaffold.ts#L204-L213) から生成しました。テンプレートの著作権表示と利用条件は [PDD Kit の MIT ライセンス](https://github.com/githubnext/pdd-kit/blob/0.0.12/LICENSE.md)（Copyright GitHub, Inc.）をご覧ください。
+[verus_specs.rs](src/verus_specs.rs) は、PDD Kit 0.0.12 の [Verus 用テンプレート](https://github.com/githubnext/pdd-kit/blob/0.0.12/packages/core/src/backends/verus/scaffold.ts#L204-L213) から生成しました。[PDD Kit の MIT ライセンス](https://github.com/githubnext/pdd-kit/blob/0.0.12/LICENSE.md)（Copyright GitHub, Inc.）の[写し](../../licenses/pdd-kit.md)を同梱しています。

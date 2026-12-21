@@ -155,6 +155,40 @@ for (const [width, intent, prediction, route, decision] of [
   });
 }
 
+test("Japanese terms stay together on narrow screens without auto-phrase", async (t) => {
+  const page = await open(t, 402);
+  await page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS);
+    CSS.supports = (...args) => args[1] !== "auto-phrase" && supports(...args);
+  });
+  await page.goto(home + "review/");
+  await page.addStyleTag({ content: "main :is(p, dd, h1) { word-break: normal }" });
+  await act(page, "send", "required");
+  await screen(page, "spec");
+  assert.equal(await page.locator("#spec p .break-keep").filter({ hasText: "エージェント" }).count(), 1);
+  for (const width of [320, 375, 402]) {
+    await page.setViewportSize({ width, height: 874 });
+    await screen(page, "spec");
+    const terms = await page.locator("#spec p").evaluateAll((paragraphs) => {
+      const lines = {};
+      for (const paragraph of paragraphs) {
+        const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          for (const match of node.textContent.matchAll(/エージェント|ログイン|パスワード/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            lines[match[0]] = range.getClientRects().length;
+          }
+        }
+      }
+      return lines;
+    });
+    assert.deepEqual(terms, { エージェント: 1, パスワード: 1, ログイン: 1 });
+  }
+});
+
 test("a malformed attempt cannot unlock a decision or overwrite other keys", async (t) => {
   const page = await open(t);
   await page.goto(home);

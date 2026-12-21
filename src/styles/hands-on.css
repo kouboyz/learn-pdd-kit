@@ -5,9 +5,6 @@
   --border: 1px solid var(--color-line);
   --soft-blue: #ddf4ff;
 }
-.lesson p {
-  text-wrap: pretty;
-}
 .lesson a,
 .lesson summary {
   color: var(--color-accent);

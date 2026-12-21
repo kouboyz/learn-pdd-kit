@@ -17,9 +17,10 @@
     overflow-wrap: anywhere;
   }
 
-  p, footer {
+  p, li, dd, blockquote, summary, h1, h2, small, .tools > span {
+    line-break: strict;
     word-break: auto-phrase;
-    text-wrap: balance;
+    text-wrap: pretty;
   }
 
   :focus-visible {
