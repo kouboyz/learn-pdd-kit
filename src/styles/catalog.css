@@ -146,6 +146,9 @@ article.lesson-card .lesson-note {
   color: var(--color-muted);
   line-height: 1.75;
 }
+.lesson-card p {
+  text-wrap: balance;
+}
 .lesson-action {
   display: flex;
   align-items: center;
@@ -238,8 +241,16 @@ a.lesson-card:hover h3, .sample-grid a:hover h3 {
   .hero .page-width {
     padding-block: 20px 26px;
   }
+  .hero .lead, .lesson-card p {
+    /* Keep full-width Japanese characters close to one em across system fonts. */
+    font-size-adjust: ic-width 1;
+  }
   .hero .lead {
-    font-size: 15px;
+    text-wrap: wrap;
+    font-size: clamp(.9375rem, 4.2vw, 1.0625rem);
+  }
+  .lesson-card p {
+    font-size: clamp(.9375rem, 4vw, 1rem);
   }
   .catalog #lessons, .catalog #examples {
     padding-top: 26px;
