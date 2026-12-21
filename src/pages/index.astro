@@ -1,6 +1,8 @@
 ---
 import Site from "../layouts/Site.astro";
 import LessonCard from "../components/LessonCard.astro";
+import LoginSource from "../components/LoginSource.astro";
+import OriginBadge from "../components/OriginBadge.astro";
 import Phrases from "../components/Phrases.astro";
 import { examples, lessons, loginReview } from "../data/lessons";
 import "../styles/catalog.css";
@@ -41,7 +43,10 @@ const base = import.meta.env.BASE_URL;
     </section>
     <div class="page-width max-w-[68rem]">
       <section id="lessons" aria-labelledby="lesson-heading">
-        <h2 id="lesson-heading">教材一覧</h2>
+        <div class="flex flex-wrap items-center justify-between gap-x-3">
+          <h2 id="lesson-heading">教材一覧</h2>
+          <LoginSource inCatalog />
+        </div>
         <div class="lesson-grid">
           {lessons.map(lesson => <LessonCard lesson={lesson} />)}
         </div>
@@ -55,7 +60,10 @@ const base = import.meta.env.BASE_URL;
                 <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
               </svg>
               <div>
-                <h3>{example.title}</h3>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h3>{example.title}</h3>
+                  <OriginBadge origin={example.origin} />
+                </div>
                 <p>{example.description}</p>
               </div>
               <svg class="ml-auto text-muted" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">

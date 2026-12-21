@@ -1,0 +1,38 @@
+---
+import { originLabels } from "../data/lessons";
+
+interface Props {
+  origin: keyof typeof originLabels;
+}
+
+const { origin } = Astro.props;
+---
+<span class="origin-badge" data-origin={origin}>
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24">
+    {origin === "adapted" ? (
+      <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+    ) : (
+      <path d="m15 5 4 4M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16z" />
+    )}
+  </svg>
+  {originLabels[origin]}
+</span>
+
+<style>
+  .origin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #19548e;
+    background: #edf5ff;
+  }
+  .origin-badge[data-origin="original"] {
+    color: #874700;
+    background: #fff3d9;
+  }
+</style>

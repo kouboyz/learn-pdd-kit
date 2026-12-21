@@ -46,7 +46,9 @@ TypeScript に慣れた人には、普段の関数にコメントで条件を添
 
 ## 公式資料と今回の検証範囲
 
-[GitHub Next のプロジェクト紹介](https://githubnext.com/projects/pdd-kit/) は、意図と前提を人がレビューし、仕様に沿った実装を証明とテストで確かめる研究試作として PDD Kit を説明しています。[公式リポジトリ](https://github.com/githubnext/pdd-kit) と [0.0.13 のガイド](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-kit-manual/SKILL.md) では、単純な純粋関数の性質を直接調べる場合と、新規開発で計画を立てる場合を分けています。新規の依頼では対象言語も伝えます。指定も既存コードもなければ既定は Lean です。
+[GitHub Next の公式記事](https://githubnext.com/projects/pdd-kit/#introducing-pdd-kit) では、Pet Store のログイン処理を例に、正しいパスワードなら必ずログインできるべきかを問いかけています。「公式例をアレンジ」と表示した教材では、この問いを取り上げ、照合後の許可・拒否に絞りました。模擬 PR、検査モデル、Rust と TypeScript のサンプルは本サイト用に作成しました。実行記録は、これらのサンプルを手元で検証したときのものです。
+
+[公式リポジトリ](https://github.com/githubnext/pdd-kit) と [0.0.13 のガイド](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-kit-manual/SKILL.md) では、単純な純粋関数の性質を直接調べる場合と、新規開発で計画を立てる場合を分けています。新規の依頼では対象言語も伝えます。指定も既存コードもなければ既定は Lean です。
 
 - **実際に行ったこと**　学習者役の Codex と、公式のスキル文書を読んだ実行担当の Codex サブエージェントが依頼、意図確認、判断、修正のやり取りを行いました。各記録の判断は学習者が考える箇所を示しています。実在の学習者による回答ではありません。計画の草案と、実装に対する検証器の実行結果を区別しました。
 - **別に確かめたこと**　空の環境で Codex プラグインと MCP の登録、スキル本文の一致を確認しました。記録した対話はプラグイン導入後の新規 CLI セッションで自動的に進んだものではありません。

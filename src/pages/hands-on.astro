@@ -5,6 +5,7 @@ import "../styles/hands-on.css";
 import Site from "../layouts/Site.astro";
 import CopyText from "../components/CopyText.astro";
 import HandsOnSetup from "../components/HandsOnSetup.astro";
+import LoginSource from "../components/LoginSource.astro";
 import { agents, checkCommand, model, prompt, prPrompt, runs } from "../data/handsOn";
 import { version } from "../data/pddKit";
 import { pullRequest as pr } from "../data/pullRequest";
@@ -26,6 +27,7 @@ const download = "data:application/zip;base64," + btoa(String.fromCharCode(...ar
   <article class="lesson">
     <div class="crumb">
       <span><strong>{pr.repository}</strong> <i>/</i> 模擬PR #{pr.number} <i>/</i> ハンズオン</span>
+      <LoginSource />
       <a href={import.meta.env.BASE_URL}>トップに戻る</a>
     </div>
     <header class="intro">

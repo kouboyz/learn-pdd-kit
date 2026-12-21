@@ -1,5 +1,7 @@
 # Rust のログイン判定を Verus で確かめる
 
+📖 **公式例をアレンジ** · [PDD Kit公式のログイン例](https://githubnext.com/projects/pdd-kit/#introducing-pdd-kit)
+
 「違えば拒否」だけなら、全員を拒否しても通ります。ここで判断するのは、**一致すれば必ず許可するか**です。実験では許可すると決め、Rust の [関数と契約](src/lib.rs#L9-L17) を同じファイルに置きました。
 
 - 不一致なら拒否する。Verus では `!matches ==> !allowed` と書きます。
