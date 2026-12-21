@@ -5,14 +5,25 @@
 [仕様と不変条件](progress-spec.md) · [検証計画](../../plans/lib/progress/__plan__.md) · [設計と照合方法](../../research/lib/progress/__research__.md) · [TLA+ モデル](../../src/lib/Progress.model/) · [実行出力の抜粋](progress-results.txt)
 
 ```text
-依頼 → 検証計画を承認 → 予想とモデル検査 → 照合テスト → 差分テスト → 実装修正 → 再検査 → 判断
+依頼 → 2例か3例で承認 → 予想とモデル検査 → 照合テスト → 差分テスト → 実装修正 → 再検査 → 判断
         └──────── 受理した操作をブラウザに保存 ─────────┘
 トップ → 途中なら同じ場面から再開
-       → 完了後は回答・予想・検査結果・経路・判断を読む
+       → 完了後は回答・テスト範囲・予想・検査結果・経路・判断を読む
        → やり直しを確認して保存できたら、空の試行に戻る
 ```
 
 記録は同じオリジンの `localStorage` に1件です。進捗をサーバーに送りません。画面の「検査結果」は教材の事前記録で、照合テストは模擬例です。以下の TLC の結果は**進捗を扱うアプリの有限モデル**を開発時に検査したものです。
+
+## テスト範囲の保存と復元（2026年12月22日）
+
+[照合テストを選ぶ演習](review.md)の保存形式は版3のままです。`confirm` は基本の2例、`addCase` は大文字を含む3例を復元します。旧版の完了記録に当時の演習にない比較や証明結果は加えません。
+
+- `npm run test:progress -- --quality` で `MCProgress` は固有36,225状態、生成1,596,086、深さ34。 `ProgressSpots` は固有184状態、生成3,865、深さ17。どちらも未探索0で `PASS`。
+- TypeScript での184状態 × 21操作 × 保存成否、境界183列、生成100列の計8,011列を再生し、不一致・実行エラーは0件でした。旧版の変換は[単体](../../tests/progress.test.mjs)と[ブラウザ](../../tests/browser-progress.mjs)で別に検査しました。
+- 復元時に3例を2例に変える故障を含め、一時コピーの故障と具体例の反転で26件の反例を確認しました。計画段階の `SPEC QUALITY PASS`。判定可能な変異は仕様54件、モデル52件をすべて検出し、判定不能は各12件、18件でした。
+
+<details>
+<summary>以前の検査結果（2026年12月20〜21日）</summary>
 
 ## 差分テスト追加後の再検査（2026年12月21日）
 
@@ -84,6 +95,8 @@
 - Chromium の画面幅とタッチ操作を使った確認です。スマートフォン実機、他のブラウザ、実際にページが履歴キャッシュから復元された場合の動作は未確認です。
 - **2計画とも `draft` です。** 独立に作業した担当も全員 GPT 系です。[PDD Kit 0.0.13 の条件](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-kit-manual/SKILL.md#choose-review-models)である、著者とも互いとも異なる2系統による同一回の承認と、人による計画の意図確認は未達です。`ready to prove`、`approved`、`pdd-prove`、`proved` には進んでいません。TypeScript や DOM の形式証明は行っていません。
 
+</details>
+
 ## 再現手順
 
 [開発用ツールの初回導入](review.md#初回の導入)に従い、[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) と TLA+ ツールを用意します。macOS の arm64 環境、Node.js 24.21.0、npm 11.19.0、TLC 2.19、tla2tools.jar 1.7.4、Temurin 21.0.13.1+2、Playwright 1.66.1 で実行しました。
@@ -108,4 +121,4 @@ npm run test:built
 npm run test:browser
 ```
 
-[検査スクリプト](../../tests/progress-model.sh)の `--quality` を外すと、自動変異と品質判定を省略できます。冒頭の `Reports` がログと JSON の出力先です。通常の2設定は終了0と `PASS` と未探索0が必要です。故障注入では `ERROR` や `UNCHECKED` を反例として扱いません。照合の件数、エラー、不一致は JSON でも検査します。撮影を再現する場合はビルド後に `PROGRESS_SCREENSHOTS=docs/verification/screenshots npm run test:browser` を実行します。
+[検査スクリプト](../../tests/progress-model.sh)の `--quality` を外すと、自動変異と品質判定を省略できます。冒頭の `Reports` がログと JSON の出力先です。通常の2設定は終了0と `PASS` と未探索0が必要です。故障注入では `ERROR` や `UNCHECKED` を反例として扱いません。照合の件数、エラー、不一致は JSON でも検査します。撮影を再現する場合はビルド後に `PROGRESS_SCREENSHOTS="$(mktemp -d)" npm run test:browser` を実行します。

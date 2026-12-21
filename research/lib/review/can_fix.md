@@ -8,4 +8,4 @@
 
 [実装](../../../src/lib/review.ts)は `mode` と `condition` を使う。[RepairOffer](../../../src/lib/Review.model/ReviewSpec.tla) は、比較操作が履歴にあり、現在が必須で、まだ修正していないことを要求する。[advance](advance.md#proof-strategy) の `StageActions` が実際に `fix` を受け付ける時点も照合する。ボタンの制御だけに依存しない。
 
-`records` で到達可能な16状態のうち、比較後に必須を選択している4状態で真。`first`、未指定の比較中、`fixed` は偽。[再生テスト](../../../src/lib/Review.model/crosscheck/Replay.tla)ではこの16状態だけで関数を呼ぶ。画面上のボタンの可視性は対象外。
+照合テストの範囲を変えても、モデルの修正可否は変わらない。`records` で到達可能な32状態のうち、比較後に必須を選択している8状態で真。`first`、未指定の比較中、`fixed` は偽。[再生テスト](../../../src/lib/Review.model/crosscheck/Replay.tla)ではこの32状態だけで関数を呼ぶ。画面上のボタンの可視性は対象外。

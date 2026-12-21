@@ -643,14 +643,18 @@ for (const version of [1, 2]) {
   test(`a completed v${version} review preserves the decision without claiming a repair`, async (t) => {
     const page = await open(t);
     const decision = version === 1 ? "merge" : "hold";
-    const old = await resumeLegacy(page, [...tested, "read", decision]);
-    await screen(page, "reflection");
-    const report = await page.locator("#reflection").innerText();
-    assert.ok(report.includes(decisions[decision]));
-    assert.match(report, /旧版|以前|未確認|未実施/);
-    assert.doesNotMatch(report, /形式証明に成功|Verusの記録/);
-    assert.doesNotMatch(report, /差分テスト[^。\n]*(?:合格|再検査|2件とも|2例とも)/);
-    assert.equal(await value(page), old);
+    for (const choice of ["confirm", "addCase"]) {
+      const actions = tested.map((action) => action === "confirm" ? choice : action);
+      const old = await resumeLegacy(page, [...actions, "read", decision]);
+      await screen(page, "reflection");
+      const report = await page.locator("#reflection").innerText();
+      assert.ok(report.includes(decisions[decision]));
+      assert.match(report, /旧版で完了/);
+      assert.match(report, choice === "addCase" ? /3例中1例が失敗/ : /基本の2例は合格/);
+      assert.doesNotMatch(report, /形式証明に成功|Verusの記録/);
+      assert.doesNotMatch(report, /差分テスト[^。\n]*(?:合格|再検査|2件とも|2例とも)/);
+      assert.equal(await value(page), old);
+    }
     await reset(page, true);
     await screen(page, "request");
     const resetRecord = JSON.parse(await value(page));

@@ -10,6 +10,7 @@
 
 | 受理する操作 | 保存する内容 |
 | --- | --- |
+| 範囲を選んで計画を承認する | 基本の2例は `confirm`、大文字違いを含む3例は `addCase` を3手目に保存 |
 | 通常の回答や判断 | 新しい操作を加えた列全体。切り替えが3回続いたら1回にまとめ、2回の比較は残す |
 | 途中で回答を選び直す | `["send"]`。依頼を済ませた質問に戻る |
 | 途中または完了後に最初からやり直す | `[]`。新しい更新 ID を付けて、前の試行を置き換える |
@@ -24,14 +25,20 @@
 
 ## Proof strategy
 
-[仕様](../../../src/lib/Progress.model/ProgressSpec.tla)の `CommitForward` と `FailureSafety` で、操作の受理、保存の成否、画面と保存列の関係を調べます。`ReadOnly` は復習、`FreshAttempt` は2種類のやり直しの成功、`ResetBarrier` は古いタブと失敗したやり直しの影響を調べます。[MCProgress](../../../src/lib/Progress.model/MCProgress.tla) は保存成功時の画面と別タブからのやり直しを別々に記録します。`LessonOrder` で [Phase 4-A の条件](../../../src/lib/Review.model/ReviewSpec.tla)も確認します。
+[仕様](../../../src/lib/Progress.model/ProgressSpec.tla)の `CommitForward` と `FailureSafety` で、操作の受理、保存の成否、画面と保存列の関係を調べます。`ReadOnly` は復習、`FreshAttempt` は2種類のやり直しの成功、`ResetBarrier` は古いタブと失敗したやり直しの影響を調べます。[MCProgress](../../../src/lib/Progress.model/MCProgress.tla) は保存成功時の画面と別タブからのやり直しを別々に記録します。`LessonOrder` で [演習の条件](../../../src/lib/Review.model/ReviewSpec.tla)も確認します。例えば `KeepChoices` は画面内の操作列とテスト範囲が一致することを求めます。
 
-[照合スクリプト](../../../src/lib/Progress.model/crosscheck/replay.mjs)は実際の2関数に保存先の代役を渡し、版3の記録を使って次の3,953列を作ります。
+[照合スクリプト](../../../src/lib/Progress.model/crosscheck/replay.mjs)は実際の2関数に保存先の代役を渡し、版3の記録を使って次の8,011列を作ります。
 
-- 保存可能な94通り × 20操作 × 書き込み成功・失敗の2条件で3,760列。無効な操作はどちらでも書き込みません。
-- 空でない93通りで、読み取り拒否、画面内の操作、再読み込み、別タブのやり直し、古いタブの更新、再読み込みを順に試します。
+- 保存可能な184通り × 21操作 × 書き込み成功・失敗の2条件で7,728列。無効な操作はどちらでも書き込みません。
+- 空でない183通りで、読み取り拒否、画面内の操作、再読み込み、別タブのやり直し、古いタブの更新、再読み込みを順に試します。
 - 固定シード `phase4b` で各16操作の100列を加えます。
 
 [Replay.tla](../../../src/lib/Progress.model/crosscheck/Replay.tla) は画面、画面内の列、保存列、読み書きの状態を各手で照合します。保存列の長さにかかわらず、復元結果が実測と一致することを求めます。さらに各項目を1つずつ変えた候補をモデルが許さないか調べます。再読み込み時にこの追加検査を行うのは、TLC が再帰的な復元処理を繰り返し展開するため、保存列が0～1手の場合だけです。各列の終端まで到達したことを状態の出力から確認します。
 
 これらの照合は TypeScript の形式証明にはなりません。画面上の確認、取消、エラー表示、別タブへの通知は[ブラウザテスト](../../../tests/browser-progress.mjs)で扱います。
+
+## 2026年12月22日の検査結果
+
+[進捗の検査](../../../tests/progress-model.sh)で、TLC は `MCProgress` の36,225状態と `ProgressSpots` の184状態を調べ、違反を検出しませんでした。[一時コピーの検査](../../../src/lib/Progress.model/negative.mjs)では、復元時に `addCase` を `confirm` に置き換えるなどの故障19件と、具体例の期待を反転した7件で想定した反例を得ました。
+
+版3の8,011列の再生で不一致は0件でした。旧版の復元はモデルの対象外です。版1・2の未完了・完了時の扱いを含む[進捗の単体テスト](../../../tests/progress.test.mjs)は18件が成功しました。

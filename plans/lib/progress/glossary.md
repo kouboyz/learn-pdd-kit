@@ -11,7 +11,7 @@ Shared vocabulary for humans and agents.
 1人が依頼から最終判断まで進む1回の演習。最初の回答と比較中の条件は[別の値](../review/glossary.md)として扱う。
 
 **操作列**:
-今の試行で受理した操作を順に並べたもの。画面内の列は `local`、保存した列は `durable`。比較の切り替えは[最大2回分](../../../docs/verification/progress-spec.md)を残す。
+今の試行で受理した操作を順に並べたもの。画面内の列は `local`、保存した列は `durable`。[照合テストの範囲](../review/glossary.md)は3手目の `confirm` か `addCase` で決まる。比較の切り替えは[最大2回分](../../../docs/verification/progress-spec.md)を残す。
 
 **更新 ID**:
 保存ごとに生成する32桁の16進数 `revision`。同じ操作列を持つ別の試行を区別する。
@@ -28,7 +28,7 @@ Shared vocabulary for humans and agents.
 [`Accepted`](../../../src/lib/Progress.model/MCProgress.tla) は操作列が有効かを示す。`Fits` は16手以内という条件。`Restore` は有効な列なら再生後の状態、不正な列なら初期状態。
 
 **更新**:
-[`Inputs`](../../../src/lib/Review.model/Review.tla) は20種類の操作。`Advance` は演習単体の次の状態。`Submit` は[保存まで含む操作結果](../../../src/lib/Progress.model/Progress.tla)。
+[`Inputs`](../../../src/lib/Review.model/Review.tla) は21種類の操作。`Advance` は演習単体の次の状態。`Submit` は[保存まで含む操作結果](../../../src/lib/Progress.model/Progress.tla)。
 
 **操作結果**:
 [`Current`](../../../src/lib/Progress.model/ProgressSpec.tla) は今の画面、画面内の列、保存列、読み書きの状態の組。`Attempt(a, ok)` は操作 `a` を試した後の組で、`ok` は書き込む場合の成否。
@@ -76,6 +76,6 @@ _Avoid_: SPOT
 途中からでも完了後でもやり直しの入力は確認済みと仮定する。 → [トップ](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/scripts/home.ts#L28-L38)
 
 **演習画面の操作** *(assumed)*:
-やり直しの入力は学習者が確認したものと仮定する。確認画面や通知の表示はブラウザで調べる。 → [演習](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/scripts/review.ts#L119-L129)
+やり直しの入力は学習者が確認したものと仮定する。確認画面や通知の表示はブラウザで調べる。 → [演習](https://github.com/kouboyz/learn-pdd-kit/blob/2d6d94911d48af29f78035211e89f2fa14d32d93/src/scripts/review.ts#L120-L130)
 
 </details>
