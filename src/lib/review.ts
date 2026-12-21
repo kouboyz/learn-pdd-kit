@@ -24,12 +24,13 @@ export type State =
   | { step: "spec" | "predict"; initialIntent: Intent }
   | Records
   | (Session & { step: "review" | "gap" })
-  | (Review & { step: "tests" | "decide" })
+  | (Review & { step: "testCode" | "tests" | "mismatch" | "patch" | "rechecked" | "decide" })
   | (Review & { step: "reflection"; decision: "merge" | "hold" });
 
 export type Action =
   | "send" | Intent | "reconsider" | "confirm" | Prediction | "toggle" | "fix"
-  | "review" | "earlyMerge" | "ask" | "read" | "merge" | "hold" | "restart";
+  | "review" | "earlyMerge" | "ask" | "runTests" | "compare" | "repair" | "rerun"
+  | "read" | "merge" | "hold" | "restart";
 
 export const initialState: State = { step: "request" };
 
@@ -85,9 +86,21 @@ export function advance(state: State, action: Action): State {
     return { ...state, step: "gap" };
   }
   if ((state.step === "review" || state.step === "gap") && action === "ask") {
-    return { ...state, step: "tests", earlyMerge: state.step === "gap" };
+    return { ...state, step: "testCode", earlyMerge: state.step === "gap" };
   }
-  if (state.step === "tests" && action === "read") {
+  if (state.step === "testCode" && action === "runTests") {
+    return { ...state, step: "tests" };
+  }
+  if (state.step === "tests" && action === "compare") {
+    return { ...state, step: "mismatch" };
+  }
+  if (state.step === "mismatch" && action === "repair") {
+    return { ...state, step: "patch" };
+  }
+  if (state.step === "patch" && action === "rerun") {
+    return { ...state, step: "rechecked" };
+  }
+  if (state.step === "rechecked" && action === "read") {
     return { ...state, step: "decide" };
   }
   if (state.step === "decide" && (action === "merge" || action === "hold")) {

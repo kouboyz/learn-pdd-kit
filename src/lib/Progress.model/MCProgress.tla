@@ -44,7 +44,7 @@ RejectWrongRecord ==
     /\ ~Rejects(path, saved, ~invalidated)!ResetBarrier
     /\ ~Rejects(Append(path, "unknown"), saved, invalidated)!RoundTrip
     /\ ~Rejects(path, Append(saved, "unknown"), invalidated)!Checkpoint
-    /\ (Len(path) = 12 => ~Rules!Fits(Append(path, "send")))
+    /\ (Len(path) = 16 => ~Rules!Fits(Append(path, "send")))
     /\ (status = "clean" /\ path # <<>> =>
         /\ ~Rejects(<<>>, saved, invalidated)!Checkpoint
         /\ ~Rejects(<<>>, saved, invalidated)!RoundTrip)

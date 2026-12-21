@@ -1,0 +1,22 @@
+---
+import { pullRequest as pr } from "../data/pullRequest";
+---
+
+<span lang="en" class="inline-flex items-center gap-1.5 rounded-full bg-success px-3 py-1.5 font-semibold text-white">
+  <svg class="size-[18px]" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="5" cy="5" r="2.5" />
+    <circle cx="5" cy="19" r="2.5" />
+    <circle cx="19" cy="19" r="2.5" />
+    <path d="M5 7.5v9M19 16.5V9a4 4 0 0 0-4-4h-4m3-3-3 3 3 3" />
+  </svg>
+  Open
+</span>
+<span class="inline-flex items-center gap-2 text-[#0550ae]">
+  <code class="rounded-md bg-[#ddf4ff] px-2 py-0.5">{pr.base}</code>
+  <span class="sr-only">に</span>
+  <svg class="size-[18px] text-muted" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20 12H4m6-6-6 6 6 6" />
+  </svg>
+  <code class="rounded-md bg-[#ddf4ff] px-2 py-0.5">{pr.head}</code>
+  <span class="sr-only">をマージする提案</span>
+</span>

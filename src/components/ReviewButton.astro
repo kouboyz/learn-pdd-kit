@@ -3,13 +3,14 @@ import type { Action } from "../lib/review";
 
 interface Props {
   action: Action;
+  command?: string;
   kind?: "primary" | "choice" | "link";
 }
 
-const { action, kind = "primary" } = Astro.props;
+const { action, command, kind = "primary" } = Astro.props;
 ---
 
-<button type="button" data-action={action} class:list={[
+<button type="button" data-action={action} data-command={command} data-kind={kind} class:list={[
   "cursor-pointer font-semibold",
   kind === "link"
     ? "min-h-11 text-sm text-accent hover:underline"

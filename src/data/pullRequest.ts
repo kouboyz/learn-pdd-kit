@@ -10,7 +10,7 @@ export const pullRequest = {
     {
       user: "sota",
       time: "3分前",
-      body: "AIが実装してくれた。テストも全部通ってるよ。",
+      body: "AIが実装してくれた。テストも全部通ってるよ。マージして！",
     },
     {
       user: "yui",
@@ -21,5 +21,5 @@ export const pullRequest = {
   ],
   question: "このPR、マージしていい？",
   description: "PDD Kitは、AIエージェントと仕様を決め、動作が仕様に合うか検証するツールです。",
-  handsOn: "続きはPCで実際に検査するハンズオンです。",
+  exercise: "全6ステップをこのままブラウザで最後まで進められます。",
 } as const;

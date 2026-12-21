@@ -343,7 +343,6 @@
   }
   .lesson .tools > span {
     font-size: 13px;
-    text-wrap: pretty;
   }
   .lesson .file {
     padding: 14px;

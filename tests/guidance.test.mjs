@@ -12,7 +12,7 @@ test("each screen has a request example and a versioned official reference", () 
 });
 
 test("the exercise explains the deliberately flawed decision without disclosing results", () => {
-  assert.match(predictionContext, /困る動作.*仕様.*教材.*わざと全員を拒否/);
+  assert.match(predictionContext, /仕様.*不具合.*わざと全員を拒否/);
   for (const step of ["request", "intent", "spec", "predict"]) {
     const { prompt, explanation } = guidance[step];
     const text = prompt + explanation + (step === "predict" ? predictionContext : "");
@@ -46,7 +46,17 @@ test("progress follows the active screen through comparison, early merge and ret
   move("review", 5);
   move("earlyMerge", 5);
   move("ask", 5);
+  assert.equal(state.step, "testCode");
+  move("runTests", 5);
+  assert.equal(state.step, "tests");
+  move("compare", 5);
+  assert.equal(state.step, "mismatch");
+  move("repair", 5);
+  assert.equal(state.step, "patch");
+  move("rerun", 5);
+  assert.equal(state.step, "rechecked");
   move("read", 5);
+  assert.equal(state.step, "decide");
   move("hold", 6);
   move("restart", 1);
 });

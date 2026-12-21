@@ -23,13 +23,13 @@ export const guidance = {
   intent: {
     stage: "意図",
     prompt: "パスワードが一致したときの動作で、まだ決めていない点を教えてください。",
-    explanation: "pdd-plan は、エージェントが質問であなたの意図を確かめ、仕様をまとめるためのスキルです。一致したらどうするかは、あなたが決めます。",
-    source: `${readme}#how-it-works`,
+    explanation: "エージェントは PDD Kit のスキル「pdd-plan」に沿って、依頼だけでは決められない点を質問します。この演習では、そのやり取りを再現しています。パスワードが一致したらどうするかは、あなたが決めます。",
+    source: `${docs}/apps/skills/core/pdd-plan/SKILL.md#1-settle-what-the-code-must-do`,
   },
   spec: {
     stage: "仕様",
-    prompt: "ログイン判定が守る条件と、前提にする仮定を分けてください。",
-    explanation: "計画がファイルにまとまっていたら、plans/__plan__.md から各処理の仕様と仮定をたどれます。たとえば、照合結果を信頼してよいかを承認前に確かめます。",
+    prompt: "ログイン判定が守る条件、前提にする仮定、検証方法を計画にまとめてください。",
+    explanation: "実際の計画は plans/__plan__.md からたどれます。ここでは承認の流れを体験します。判定を単純化したモデルで仕様を検査し、その外にある照合処理を別にテストします。最後にモデルと実装の判定を比べます。",
     source: `${readme}#review-the-plan`,
   },
   predict: {
@@ -56,17 +56,41 @@ export const guidance = {
     explanation: "エージェントは、正しさを仮定した外部の処理にもテストを提案できます。あなたは、照合を誤ると何が起きるか考え、追加で確かめたい例を伝えます。",
     source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
   },
+  testCode: {
+    stage: "PR判断",
+    prompt: "検証計画で正しいと仮定した照合処理について、一致と不一致のテストコードを書いてください。",
+    explanation: "計画で仮定を切り分けたので、モデルの外で何をテストするかが分かります。ここでは照合関数 match の戻り値を、assert.strictEqual で期待値と比べます。演習ではテストコードの作成と実行を再現しています。端末でコマンドを実行することはありません。",
+    source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
+  },
   tests: {
     stage: "PR判断",
     prompt: "照合テストの入力と、期待した値、実際に返った値を並べてください。",
-    explanation: "エージェントは外部の処理をテストし、仮定どおりに動いたか報告します。ここでは模擬テストの2例を読み、一致と不一致の両方を確認できたか判断します。",
+    explanation: "モデル検査では、照合後にログインを許可するかどうかを調べました。今回のテストでは、その手前でパスワードを照合する処理を取り上げ、2例の結果を模擬表示しています。",
     source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
+  },
+  mismatch: {
+    stage: "PR判断",
+    prompt: "モデルと実装が違う結果を返した入力と、それぞれの判定を見せてください。",
+    explanation: "PDD KitのTLA+の差分テストでは、実装がどんな入力でどう動いたかを記録し、モデルでその動作を再現できるか調べます。ここでは2通りの比較を模擬表示します。",
+    source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
+  },
+  patch: {
+    stage: "PR判断",
+    prompt: "一致時にログインを許可する条件はそのままで、実装を修正してください。",
+    explanation: "結果が食い違ったら、どちらが意図した動作かを確認します。今回はケース03のモデルが意図に合っているので、PRの判定コードだけを直します。",
+    source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
+  },
+  rechecked: {
+    stage: "PR判断",
+    prompt: "修正前と同じ入力で再検査し、直ったことと未確認の点を報告してください。",
+    explanation: "差分テストでは、比較した入力について結果の違いを探します。テストした範囲で差がなくても、実装の正しさを証明したことにはなりません。",
+    source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
   },
   decide: {
     stage: "PR判断",
-    prompt: "モデルと実際のログイン判定を、同じ入力で比べた結果はありますか？",
-    explanation: "エージェントはモデルと実装の動作をテストで比較できます。今回の模擬テストは照合処理だけです。未確認の点を踏まえて、マージするかはあなたが決めます。",
-    source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
+    prompt: "モデルで検査した条件、テストで確かめた例、残っている仮定を分けて報告してください。",
+    explanation: "検証レポートでは、どの範囲が証明され、何をテストし、何を正しいと仮定しているかを区別します。この演習では実装を証明していません。",
+    source: `${readme}#read-the-report-with-your-agent`,
   },
   reflection: {
     stage: "振り返り",

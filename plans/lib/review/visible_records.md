@@ -27,11 +27,12 @@ flowchart LR
 
 - **学習意図**　「元の依頼だけで全員拒否を見逃す理由」と「判定を直す理由」を区別できるようにする。01 は元の依頼だけ、02 は一致時の許可を追加、03 はログイン判定を修正。番号は閲覧順に左右されない。
 - **表示の前提**　「必ず許可する」を選ぶと 02 から読む。比較のために条件を外すと 01 と 02 を並べ、02 に戻してから修正する。未指定なら 01 から 02 を加えて修正できる。振り返りで示す「あなたが選んだ仕様」は比較中の条件で上書きしない。
+- **記録の読み方**　予想前に結果を見せない。記録を開いたら TLA+ と TLC の役割を補足し、表示した記録に出る判定語だけを解説する。コマンド入力を試す場合もボタンと同じ操作だけを受け付け、検査は実行しない。
 - **確認範囲**　返すキーと順序は変えない。番号、反例の説明、判断前の問いはブラウザで別に確認する。人による意図の確認と異なるモデル系統による計画レビューは未完了。
 
 # Entrypoints
 
-## 1. [`visibleRecords`](https://github.com/kouboyz/learn-pdd-kit/blob/3c0ee623ff390da6ba393f0d7286526a90abf816/src/lib/review.ts#L36-L41)
+## 1. [`visibleRecords`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/review.ts#L37-L42)
 
 - **Description:** 現在の段階で参照できる検査記録のキーを教材の順で返す.
 
@@ -40,7 +41,7 @@ flowchart LR
 <details>
 <summary>Formal model</summary>
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L87-L92)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L99-L104)
 
 ```tla
 \* The record list grows from the original result to both specifications and then the repair.
@@ -67,7 +68,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L87-L92)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L99-L104)
 
 ```tla
 \* The record list grows from the original result to both specifications and then the repair.

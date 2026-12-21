@@ -1,0 +1,111 @@
+---
+import { comparison, comparisonCases, comparisonCommand } from "../data/comparison";
+import IdeWorkspace from "./IdeWorkspace.astro";
+import ReviewButton from "./ReviewButton.astro";
+import ReviewStep from "./ReviewStep.astro";
+import TestPrompt from "./TestPrompt.astro";
+---
+
+{(["mismatch", "rechecked"] as const).map((step) => {
+  const repaired = step === "rechecked";
+  const rows = comparisonCases.map(({ matches, model, before, after }) => {
+    const implementation = repaired ? after : before;
+    return { matches, model, implementation, same: model === implementation };
+  });
+  const differences = rows.filter((row) => !row.same).length;
+  return (
+    <ReviewStep step={step} title={repaired ? "修正後の判定を確認する" : "モデルと実装を比べる"}>
+      <IdeWorkspace step={step}>
+        <Fragment slot="history">
+          <div class="ide-reference">
+            <span>演習3の検証計画 · <code>plans/login.md</code></span>
+            <p>{comparison.plan}</p>
+          </div>
+          <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{repaired ? comparison.repair : comparison.prompt}</p>
+          <p class="ide-activity">
+            <span class="ide-pass" aria-hidden="true">✔</span>
+            {repaired ? "login.js を修正して再検査" : "照合テスト 2件合格"}
+          </p>
+        </Fragment>
+        <Fragment slot="document">
+          <div class="ide-terminal">
+            <div class="ide-path"><span>差分テスト · {repaired ? "修正後" : "修正前"}</span><span>模擬実行</span></div>
+            <div class="ide-output">
+              <code><span class="ide-pass">$</span> {comparisonCommand}</code>
+              <p class="mt-3 flex items-center gap-3 font-semibold">
+                <span class={differences ? "ide-fail" : "ide-pass"}>{differences ? "✕" : "✔"} {differences ? "不一致 " + differences + "件" : "全件一致"}</span>
+                <span class="ide-muted font-normal">比較した入力 {rows.length}件</span>
+              </p>
+            </div>
+          </div>
+          <div class="ide-results">
+            <div class="ide-file-pair">
+              <span>モデル <code>Login.tla</code></span>
+              <span aria-hidden="true">↔</span>
+              <span>実装 <code>login.js</code></span>
+            </div>
+            <table class="ide-test-table ide-comparison" aria-label="照合結果ごとのログイン判定">
+              <thead><tr><th scope="col">照合結果</th><th scope="col">モデル</th><th scope="col">実装</th><th scope="col">判定の差</th></tr></thead>
+              <tbody>
+                {rows.map(({ matches, model, implementation, same }) => (
+                  <tr class:list={{ "ide-different": !same }}>
+                    <th scope="row">{matches ? "一致" : "不一致"}</th>
+                    <td>{model ? "許可" : "拒否"}</td>
+                    <td>{implementation ? "許可" : "拒否"}</td>
+                    <td class={same ? "ide-pass" : "ide-fail"}>{same ? "なし" : "あり"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div class:list={["ide-change", { "is-fixed": repaired }]}>
+              <h2>パスワードが正しいとき</h2>
+              <p>{repaired ? "実装の判定　拒否 → 許可" : "モデルは許可、実装は拒否しています。"}</p>
+            </div>
+          </div>
+        </Fragment>
+        {repaired ? (
+          <>
+            <p>{comparison.result}</p>
+            <p class="ide-note">{comparison.limit}</p>
+            <ReviewButton action="read">再検査の結果を確認してPRに戻る</ReviewButton>
+          </>
+        ) : (
+          <>
+            <p>{comparison.cause}</p>
+            <p class="ide-question">モデルに合わせて実装を修正しますか？</p>
+            <ReviewButton action="repair">エージェントに修正を依頼する</ReviewButton>
+          </>
+        )}
+      </IdeWorkspace>
+    </ReviewStep>
+  );
+})}
+
+<ReviewStep step="patch" title="エージェントの修正を確認する">
+  <IdeWorkspace step="patch">
+    <Fragment slot="history">
+      <div class="ide-reference">
+        <span>差分テスト · 修正前</span>
+        <p>{comparison.error}</p>
+      </div>
+      <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{comparison.repair}</p>
+    </Fragment>
+    <Fragment slot="document">
+      <div class="ide-path"><span><code>login.js</code> · 変更差分</span><span>模擬編集</span></div>
+      <div class="ide-patch">
+        {comparison.patch.map(({ code, type }) => (
+          <pre class={type}><span aria-hidden="true">{type === "remove" ? "−" : type === "add" ? "+" : ""}</span><code>{code}</code></pre>
+        ))}
+      </div>
+      <div class="ide-results">
+        <dl class="ide-explanation">
+          <dt class="ide-fail">削除</dt><dd><code>false</code> を返すと、全員を拒否します。</dd>
+          <dt class="ide-pass">追加</dt><dd><code>matches</code> を返すと、パスワードが一致したときだけ許可します。</dd>
+        </dl>
+        <p class="ide-note mt-3">モデル <code>Login.tla</code> に変更はありません。</p>
+      </div>
+    </Fragment>
+    <p>{comparison.change}</p>
+    <TestPrompt command={comparisonCommand} action="rerun">差分テストを再実行</TestPrompt>
+  </IdeWorkspace>
+</ReviewStep>

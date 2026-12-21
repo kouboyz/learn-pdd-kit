@@ -1,55 +1,41 @@
 ---
 import {
-  answers, assumptions, comparisonMeaning, decisionScope, originalRequest, planning, reviewPlan,
+  answers, assumptions, planning, rejectMismatch, reviewPlan, verificationMethods,
 } from "../data/exercise";
-import Phrases from "./Phrases.astro";
+import IdeWorkspace from "./IdeWorkspace.astro";
 import ReviewStep from "./ReviewStep.astro";
 import ReviewButton from "./ReviewButton.astro";
 ---
 
-<ReviewStep step="spec" title="条件と仮定を確認する">
-  <p class="leading-7 text-balance"><Phrases text={planning} /></p>
-  <div class="rounded-lg border border-line leading-7">
-    <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm sm:px-5">
-      <span class="mr-2 text-muted">あなたの回答</span>
-      {Object.entries(answers).map(([intent, { label }]) => (
-        <strong data-intent={intent} hidden>{label}</strong>
-      ))}
-    </h2>
-    <div class="flex flex-col gap-x-4 px-4 py-3 sm:flex-row sm:px-5">
-      <span class="w-20 shrink-0 text-sm leading-7 font-semibold text-muted">元の依頼</span>
-      <span><Phrases text={originalRequest} /></span>
-    </div>
-    {Object.entries(answers).map(([intent, { change, meaning }]) => (
-      <div data-intent={intent} hidden class:list={[
-        "flex flex-col gap-x-4 rounded-b-lg border-t border-line px-4 py-3 sm:flex-row sm:px-5",
-        intent === "required" ? "bg-[#dafbe1]" : "text-muted",
-      ]}>
-        <span class="w-20 shrink-0 text-sm leading-7 font-semibold">
-          {intent === "required" && <span aria-hidden="true">＋ </span>}{change}
-        </span>
-        <span><Phrases text={meaning} /></span>
+<ReviewStep step="spec" title="検証計画をレビューする">
+  <IdeWorkspace step="spec">
+    <Fragment slot="document">
+      <div class="ide-path"><code>plans/login.md</code><span>草案</span></div>
+      <div class="ide-markdown">
+        <h2><code>#</code> ログイン判定の検証計画</h2>
+        <h3><code>##</code> 守る条件</h3>
+        <p><code>-</code> {rejectMismatch}</p>
+        {Object.entries(answers).map(([key, { change, meaning }]) => (
+          <p data-intent={key} hidden class={key === "required" ? "ide-added" : "ide-muted"}>
+            <span class="sr-only">{change}</span>
+            <code>{key === "required" ? "+" : ">"}</code> {meaning}
+          </p>
+        ))}
+        <h3><code>##</code> 検査で置く仮定</h3>
+        {assumptions.map((item) => <p><code>-</code> {item}</p>)}
+        <h3><code>##</code> 検証方法</h3>
+        {verificationMethods.map((item, index) => <p><code>{index + 1}.</code> {item}</p>)}
       </div>
-    ))}
-  </div>
-  <div class="grid gap-4 leading-7 sm:grid-cols-2 sm:gap-6">
-    <div>
-      <h2 class="mb-2 font-semibold">検査する処理</h2>
-      <p><Phrases text={decisionScope} /></p>
-      <details class="mt-1 text-sm leading-6 open:[&>summary]:mb-2">
-        <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">照合とは？</summary>
-        {comparisonMeaning}
-      </details>
+    </Fragment>
+    <p>{reviewPlan}</p>
+    <ReviewButton action="confirm">検証計画を承認する</ReviewButton>
+  </IdeWorkspace>
+  <details slot="glossary" class="text-sm leading-6">
+    <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">「pdd-plan」はどんなスキル？</summary>
+    <div class="space-y-2 rounded-lg bg-subtle px-4 py-3 sm:px-5">
+      <p>{planning.definition}</p>
+      <p>{planning.example}</p>
+      <p class="text-muted">{planning.simulation}</p>
     </div>
-    <div>
-      <h2 class="mb-2 font-semibold">検査で置く仮定</h2>
-      <ul class="list-disc pl-5 marker:text-muted">
-        {assumptions.map((assumption) => <li>{assumption}</li>)}
-      </ul>
-    </div>
-  </div>
-  <div class="space-y-3">
-    <p class="leading-7"><Phrases text={reviewPlan} /></p>
-    <ReviewButton action="confirm">この仕様で検査に進む</ReviewButton>
-  </div>
+  </details>
 </ReviewStep>

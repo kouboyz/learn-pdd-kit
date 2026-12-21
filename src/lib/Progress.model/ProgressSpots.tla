@@ -23,7 +23,28 @@ TwoToggles ==
        /\ Decode(third.stored).condition = "unspecified"
 SpotRestored == Restored => TwoToggles
 
-Awaiting == state.step = "tests" /\ state.earlyMerge = "direct"
+TestCode == state.step = "testCode"
+MustShowResults ==
+    LET shown == Submit("runTests", TRUE)
+    IN /\ Decode(saved) = state
+       /\ ~Valid(Append(saved, "compare"))
+       /\ Submit("compare", TRUE) = Snapshot(state, path, saved, status)
+       /\ Decode(shown.stored) = [state EXCEPT !.step = "tests"]
+SpotTestCode == TestCode => MustShowResults
+
+Testing == state.step = "tests"
+ComparisonOrder ==
+    LET diff == Append(saved, "compare")
+        patch == Append(diff, "repair")
+        fixed == Append(patch, "rerun")
+    IN /\ Decode(diff) = [state EXCEPT !.step = "mismatch"]
+       /\ Decode(patch) = [state EXCEPT !.step = "patch"]
+       /\ Decode(fixed) = [state EXCEPT !.step = "rechecked"]
+       /\ \A p \in {saved, diff, patch} : ~Valid(Append(p, "read"))
+       /\ Decode(Append(fixed, "read")) = [state EXCEPT !.step = "decide"]
+SpotComparison == Testing => ComparisonOrder
+
+Awaiting == state.step = "rechecked" /\ state.earlyMerge = "direct"
 NoDecision ==
     LET failed == Submit("read", FALSE)
         retry == Edit(failed.screen, failed.actions, failed.stored, failed.access, "hold", TRUE)

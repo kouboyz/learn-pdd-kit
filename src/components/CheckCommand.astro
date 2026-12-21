@@ -1,0 +1,13 @@
+---
+import { checkCommand } from "../data/handsOn";
+
+interface Props {
+  file: string;
+}
+
+const parts = checkCommand(Astro.props.file).split(" ");
+---
+
+<code class="block text-[13px] text-balance sm:text-sm">{parts.map((word, index) => (
+  <Fragment>{index > 0 && " "}<span class="whitespace-nowrap">{word}</span></Fragment>
+))}</code>

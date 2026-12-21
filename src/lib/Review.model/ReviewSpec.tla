@@ -6,8 +6,12 @@ CONSTANTS Move(_, _), Inputs, Rows(_), OffersFix(_)
 Answers == {"required", "unspecified"}
 Forecasts == {"pass", "violation"}
 Choices == {"merge", "hold"}
-AfterFix == {"review", "gap", "tests", "decide", "reflection"}
-AfterRequest == {"tests", "decide", "reflection"}
+AfterRerun == {"rechecked", "decide", "reflection"}
+AfterRepair == {"patch"} \cup AfterRerun
+AfterComparison == {"mismatch"} \cup AfterRepair
+AfterRun == {"tests"} \cup AfterComparison
+AfterRequest == {"testCode"} \cup AfterRun
+AfterFix == {"review", "gap"} \cup AfterRequest
 
 \* Record accepted learner actions, independently of the reducer's fields.
 \* Repeated comparisons need only a presence bit. Check each flip separately.
@@ -44,9 +48,13 @@ RepairOrder ==
     /\ ("fix" \in events => Compared)
     /\ IF InRecords THEN Selection ELSE s.mode = "-" /\ s.condition = "-"
 
-\* Both routes require requesting and acknowledging the examples before the final choice.
+\* Both routes require running the tests, comparing the implementation with the model, requesting a repair and confirming the rerun before the final choice.
 DecisionOrder ==
     /\ (s.step \in AfterRequest) <=> "ask" \in events
+    /\ (s.step \in AfterRun) <=> "runTests" \in events
+    /\ (s.step \in AfterComparison) <=> "compare" \in events
+    /\ (s.step \in AfterRepair) <=> "repair" \in events
+    /\ (s.step \in AfterRerun) <=> "rerun" \in events
     /\ (s.step \in {"decide", "reflection"}) <=> "read" \in events
     /\ (s.step = "reflection") <=> (s.decision \in Choices)
     /\ Value(s.decision) = (events \cap Choices)
@@ -71,7 +79,11 @@ Forward ==
                       ELSE IF Ready THEN {"toggle", "fix"} ELSE {"toggle"}
       [] s.step = "review" -> {"earlyMerge", "ask"}
       [] s.step = "gap" -> {"ask"}
-      [] s.step = "tests" -> {"read"}
+      [] s.step = "testCode" -> {"runTests"}
+      [] s.step = "tests" -> {"compare"}
+      [] s.step = "mismatch" -> {"repair"}
+      [] s.step = "patch" -> {"rerun"}
+      [] s.step = "rechecked" -> {"read"}
       [] s.step = "decide" -> Choices
       [] s.step = "reflection" -> {"restart"}
       [] OTHER -> {}

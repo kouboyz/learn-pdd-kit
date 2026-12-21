@@ -3,63 +3,29 @@ import LoginSource from "../components/LoginSource.astro";
 import ModelChecks from "../components/ModelChecks.astro";
 import MergeReview from "../components/MergeReview.astro";
 import Reflection from "../components/Reflection.astro";
-import Phrases from "../components/Phrases.astro";
-import ReviewButton from "../components/ReviewButton.astro";
-import ReviewStep from "../components/ReviewStep.astro";
+import AgentChat from "../components/AgentChat.astro";
+import BranchStatus from "../components/BranchStatus.astro";
 import Specification from "../components/Specification.astro";
-import { answers, intentQuestion, originalRequest, request } from "../data/exercise";
 import { pullRequest as pr } from "../data/pullRequest";
 import Site from "../layouts/Site.astro";
 ---
 
-<Site title="ログイン判定の演習">
-  <div class="mx-auto max-w-3xl">
-    <div class="flex flex-wrap items-center justify-between gap-x-2 border-b border-line py-1 text-[13px] text-muted sm:py-3 sm:text-sm">
-      <span class="flex flex-wrap items-center gap-x-2">
-        <span><strong class="text-ink">{pr.repository}</strong> / 模擬PR #{pr.number}</span>
-        <span id="saved" hidden class="rounded-full bg-subtle px-2 py-0.5 text-xs">保存済み</span>
-      </span>
+<Site title="ログイン判定の演習" fullWidth>
+  <div class="page-width review-page">
+    <div class="review-context flex flex-wrap items-center justify-between gap-x-2 border-b border-line py-1 text-[13px] text-muted sm:py-3 sm:text-sm">
       <LoginSource />
+      <span class="order-first flex flex-wrap items-center gap-x-2">
+        <span class="pr-name max-[360px]:text-xs"><strong class="text-ink">{pr.repository}</strong> / 模擬PR #{pr.number}</span>
+        <span id="saved" hidden class="rounded-full bg-subtle px-1 py-0.5 text-xs sm:px-2">保存済み</span>
+      </span>
       <a class="inline-flex min-h-11 shrink-0 items-center text-accent hover:underline" href={import.meta.env.BASE_URL}>トップに戻る</a>
+      <div class="pr-branches order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 pb-2 text-ink sm:pb-1">
+        <span class="hidden text-lg font-semibold sm:inline">{pr.title}</span>
+        <BranchStatus />
+      </div>
     </div>
     <p id="progress-status" role="status" tabindex="-1" class="mt-3 rounded-md border border-[#d4a72c] bg-[#fff8c5] px-4 py-2 text-sm leading-6 empty:hidden"></p>
-    <ReviewStep step="request" title="エージェントに検証を依頼する">
-      <div>
-        <h2 class="text-sm font-medium text-muted">元の依頼</h2>
-        <p class="mt-1.5 text-lg leading-relaxed font-semibold sm:text-xl"><Phrases text={originalRequest} /></p>
-      </div>
-      <div class="rounded-lg border border-line">
-        <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm font-semibold sm:px-5">
-          あなたからエージェントへの依頼文
-        </h2>
-        <p class="p-4 leading-7 text-balance sm:px-5 sm:text-[17px]"><Phrases text={request.prompt} /></p>
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#b6d7ff] bg-[#f2f8ff] p-4 sm:px-5">
-        <p class="text-sm leading-6 text-muted">
-          <Phrases text={["模擬対話です。", "実際の送信や", "ツールの実行はありません。"]} />
-          <span id="autosave" hidden class="block">進捗はこのブラウザに自動保存します。</span>
-        </p>
-        <ReviewButton action="send">この依頼文で対話を始める</ReviewButton>
-      </div>
-    </ReviewStep>
-    <ReviewStep step="intent" title="ログインの条件を決める">
-      <div class="rounded-lg border border-line">
-        <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm font-semibold sm:px-5">
-          エージェント <span class="ml-2 font-normal text-muted">模擬対話</span>
-        </h2>
-        <div class="space-y-2 p-4 leading-7 sm:px-5">
-          <p><Phrases text={request.reply} /></p>
-          <p class="text-lg font-semibold sm:text-xl"><Phrases text={intentQuestion} /></p>
-        </div>
-      </div>
-      <div>
-        <p class="text-sm leading-6 text-muted"><Phrases text="あなたの意図に近い方を選んでください。採点はありません。" /></p>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <ReviewButton action="required" kind="choice">{answers.required.label}</ReviewButton>
-          <ReviewButton action="unspecified" kind="choice">{answers.unspecified.label}</ReviewButton>
-        </div>
-      </div>
-    </ReviewStep>
+    <AgentChat />
     <Specification />
     <ModelChecks />
     <MergeReview />

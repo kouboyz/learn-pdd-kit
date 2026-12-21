@@ -1,0 +1,163 @@
+---
+import { answers, intentQuestion, matchingAssumption, originalRequest, planning, request } from "../data/exercise";
+import { review, testFile } from "../data/mergeReview";
+import { predictions } from "../data/checks";
+import { pullRequest as pr } from "../data/pullRequest";
+import "../styles/ide.css";
+
+interface Props {
+  step: "request" | "intent" | "spec" | "predict" | "records" | "testCode" | "tests" | "mismatch" | "patch" | "rechecked";
+}
+
+const { step } = Astro.props;
+const isPr = step === "request" || step === "intent";
+const defaultView = isPr ? "chat" : "document";
+const documentTitle = {
+  request: `PR #${pr.number}`,
+  intent: `PR #${pr.number}`,
+  spec: "login.md",
+  predict: "Login.tla",
+  records: "ターミナル",
+  testCode: testFile,
+  tests: "ターミナル",
+  mismatch: "ターミナル",
+  patch: "login.js",
+  rechecked: "ターミナル",
+}[step];
+const documentIcon = isPr
+  ? "M5 3v18M18 20V10q0-5-5-5h-2m3-3-3 3 3 3M3 3h4M3 21h4m9 0h4"
+  : documentTitle === "ターミナル" ? "m4 5 7 7-7 7m9 0h8" : "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 5h8";
+const panels = [
+  { key: "document", label: documentTitle, path: documentIcon },
+  { key: "chat", label: "チャット", path: "M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2ZM7 8h10M7 13h6" },
+];
+---
+
+<div class="ide-workspace" data-default-view={defaultView}>
+  <div class="ide-toolbar">
+    <span class="ide-project">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24">
+        <path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" />
+      </svg>
+      {pr.repository}
+    </span>
+    <span class="ide-branch">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="2.5" /><circle cx="6" cy="19" r="2.5" /><circle cx="18" cy="5" r="2.5" />
+        <path d="M6 7.5v9M18 7.5Q18 15 8 16" />
+      </svg>
+      <code>{pr.head}</code>
+    </span>
+    <span class="ide-simulation">模擬IDE</span>
+  </div>
+
+  <div class="ide-switch" role="group" aria-label="表示するペイン">
+    {panels.map(({ key, label, path }) => (
+      <button type="button" data-view={key} aria-controls={`${step}-${key}`} aria-pressed={key === defaultView}>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d={path} /></svg>
+        {label}
+      </button>
+    ))}
+  </div>
+  <div class="ide-columns">
+    <div id={`${step}-document`} data-pane="document">
+      <div class="ide-panel-title">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d={panels[0].path} /></svg>
+        {documentTitle}
+      </div>
+      {isPr ? (
+        <div class="ide-pr">
+          <span class="ide-open" lang="en">Open</span>
+          <h2>{pr.title} <span>#{pr.number}</span></h2>
+          <p class="ide-branches"><code>{pr.base}</code> ← <code>{pr.head}</code></p>
+          <h3>元の依頼</h3>
+          <p class="font-semibold">{originalRequest}</p>
+          <p class="ide-test-result">
+            <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>
+            {pr.tests}
+          </p>
+          <div class="ide-comments">
+            {pr.comments.map(({ user, body }) => (
+              <div><strong>{user}</strong><p>{body}</p></div>
+            ))}
+          </div>
+        </div>
+      ) : <slot name="document" />}
+    </div>
+    <div class="ide-chat">
+      <div class="ide-panel-title">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d={panels[1].path} /></svg>
+        チャット
+      </div>
+      <div id={`${step}-chat`} data-pane="chat">
+        {Astro.slots.has("history") ? <slot name="history" /> : step === "request" ? (
+          <div class="ide-reference">
+            <span>PR #{pr.number} の依頼</span>
+            <p>{originalRequest}</p>
+          </div>
+        ) : step === "testCode" || step === "tests" ? (
+          <>
+            <div class="ide-reference">
+              <span>演習3の仮定 · <code>plans/login.md</code></span>
+              <p>{matchingAssumption}</p>
+            </div>
+            <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{review.request}</p>
+            <div class="ide-activity">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24">
+                <path d="m4 12 5 5L20 6" />
+              </svg>
+              <code>{testFile}</code> を作成
+            </div>
+          </>
+        ) : (
+          <>
+            <p class="ide-sent"><span class="sr-only">あなたの依頼</span>{request.prompt}</p>
+            {!isPr && (
+              <>
+                <div class="ide-history-question">
+                  <span class="sr-only">エージェントの質問</span>{intentQuestion}
+                </div>
+                <div class="ide-sent">
+                  <span class="sr-only">あなたの回答</span>
+                  {Object.entries(answers).map(([key, answer]) => <span data-intent={key} hidden>{answer.label}</span>)}
+                </div>
+                {step !== "spec" && (
+                  <div class="ide-activity">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24">
+                      <path d="m4 12 5 5L20 6" />
+                    </svg>
+                    <code>plans/login.md</code> を確認
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
+      <div class="ide-response">
+        {step === "records" && (
+          <div data-mode="first" hidden class="ide-forecast">
+            あなたの予想
+            {Object.entries(predictions).map(([key, label]) => <strong data-prediction={key} hidden>{label}</strong>)}
+          </div>
+        )}
+        <div class="ide-speaker">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            <path d="M10 3q1 9 9 10-8 1-9 9-1-8-9-9Q9 12 10 3Zm9-2v7m-3.5-3.5h7" />
+          </svg>
+          エージェント
+          <span>模擬対話</span>
+        </div>
+        {(step === "intent" || step === "spec") && (
+          <div class="ide-skill">
+            <span>スキル</span>
+            <code>pdd-plan</code>
+            <span aria-hidden="true">→</span>
+            <span>{planning[step]}</span>
+          </div>
+        )}
+        <slot />
+      </div>
+    </div>
+  </div>
+</div>

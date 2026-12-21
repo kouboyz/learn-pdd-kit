@@ -1,4 +1,4 @@
-import { checks, counterexample } from "./checks";
+import { checks, configFiles, counterexample } from "./checks";
 import { docs, version } from "./pddKit.ts";
 
 export const agents = [
@@ -46,13 +46,13 @@ export function installCommand(agent?: (typeof agents)[number]["id"]) {
 export const model = "Login.tla";
 export const runs = [
   {
-    file: "01-weak.cfg",
+    file: configFiles.unspecified,
     result: checks.unspecified.result,
     change: checks.unspecified.label,
     explanation: "「違えば拒否」だけなら、一致したときの動作は自由です。全員を拒否しても条件を満たします。",
   },
   {
-    file: "02-strong.cfg",
+    file: configFiles.required,
     result: checks.required.result,
     change: checks.required.label,
     target: "仕様の変更",
@@ -61,7 +61,7 @@ export const runs = [
     trace: `${counterexample.input}\n${counterexample.output}`,
   },
   {
-    file: "03-fixed.cfg",
+    file: configFiles.fixed,
     result: checks.fixed.result,
     change: checks.fixed.label,
     target: "判定の変更",
@@ -74,17 +74,10 @@ export function checkCommand(file: string) {
   return `pdd-kit tool tla tlc --config ${file} ${model}`;
 }
 
-export const prompt = `PDD Kit でログイン判定を検査してください。
-ファイルは変更せず、次のコマンドを1行ずつ順に実行してください。
+export const prompt = `PDD Kit でログイン判定を検査してください。ファイルは変更せず、次のコマンドを1行ずつ順に実行してください。
 
 ${runs.map(({ file }) => checkCommand(file)).join("\n")}
 
-設定の違いは解説せず、各回の判定語を示してください。
-反例が出たら違反した条件と入出力を記録し、終了値が1でも次へ進んでください。
-実行エラーや検査未完了の場合は、そこで止めて理由を教えてください。`;
+設定の違いは解説せず、各回の判定語を示してください。反例が出たら違反した条件と入出力を記録し、終了値が1でも次へ進んでください。実行エラーや検査未完了の場合は、そこで止めて理由を教えてください。`;
 
-export const prPrompt = `PDD Kitを使って、このPRの変更内容を調べてください。
-守るべき条件と、正しいと仮定する処理を分けてください。
-仕様が不足していても検査を通ってしまう例を挙げ、
-曖昧な点は私に質問してください。
-まずは検証計画を作成するところまで進めてください。`;
+export const prPrompt = "PDD Kitを使って、このPRの変更内容を調べてください。守るべき条件と、正しいと仮定する処理を分けてください。仕様が不足していても検査を通ってしまう例を挙げ、曖昧な点は私に質問してください。まずは検証計画を作成するところまで進めてください。";

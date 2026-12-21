@@ -1,31 +1,41 @@
+import { matchingAssumption } from "./exercise.ts";
+
 export const review = {
   simulation: "模擬PRです。GitHubへの投稿やマージは行いません。",
-  existing: "合格したのは、用意されていたテストです。照合処理のテスト結果はまだありません。",
+  suggestion: "演習3で正しいと仮定した照合処理は未確認です。テストを書きましょうか？",
+  ask: "テストコードの作成を依頼する",
   gap: "パスワードが違うのに、照合処理が誤って「一致」と返したら、判定はその結果を信じてログインを許可しちゃうよ。今回のモデル検査では、照合の誤りは見つけられないんだ。",
-  request: "登録したパスワードと同じものを入力したら一致、違うものなら不一致と返すか、照合処理をテストして結果を教えてください。",
-  example: "登録したパスワードを「mugi42」とした例です。照合処理が返す真偽を確かめます。",
-  boundary: "この2例は照合処理のテストです。ログインの許可・拒否はモデルで検査しました。",
+  request: "パスワードが一致する場合と、1文字違う場合のテストを書いてください。",
+  created: `演習3の仮定「${matchingAssumption}」をもとに、2つのテストを書きました。`,
+  expectations: "登録した値と同じなら true（一致）、末尾が違えば false（不一致）を期待します。",
+  result: "照合は2例とも期待どおりです。",
+  compare: "次は同じ照合結果をモデルと実装に渡し、判定を比べます。これが差分テストです。",
   evidence: [
-    {
-      label: "事前のモデル検査",
-      detail: "照合結果が正しいと仮定した修正後のモデルでは、「違えば拒否」「正しければ許可」の両条件に違反は見つかりませんでした。",
-    },
-    {
-      label: "照合の模擬テスト",
-      detail: "一致・不一致の2例とも、照合処理は期待どおりの結果を返しました。",
-    },
-    {
-      label: "実際の判定コード",
-      detail: "同じ入力でモデルと同じ許可・拒否の判定をするかは未確認です。",
-    },
+    { label: "モデル検査の記録", detail: "修正後のモデルでは「違えば拒否」「正しければ許可」のどちらにも違反は見つかりませんでした。" },
+    { label: "照合テスト（模擬）", detail: "登録した値と同じ入力と、1文字違う入力の2例で、期待どおりの照合結果を確認しました。" },
+    { label: "差分テスト（模擬）", detail: "正しいパスワードでも拒否する実装を修正し、再検査では2通りともモデルと同じ判定になりました。" },
+    { label: "残る仮定と限界", detail: "外部サービスが正常に動くと仮定しています。すべての入力で実装が正しいことは証明していません。" },
   ],
   question: "何が決め手ですか？ 選ぶ前に、自分の言葉で理由を一文にしてみましょう。",
 } as const;
 
+export const testFile = "match.test.js";
+export const testCommand = `node --test ${testFile}`;
+export const registeredValue = "mugi42";
 export const matchingTests = [
-  { input: "mugi42", expected: "一致（真）", actual: "一致（真）" },
-  { input: "mugi43", expected: "不一致（偽）", actual: "不一致（偽）" },
+  { name: "登録した値と同じ", input: "mugi42", expected: true, actual: true },
+  { name: "末尾が1文字違う", input: "mugi43", expected: false, actual: false },
 ] as const;
+
+export const testCode = `import test from 'node:test'
+import assert from 'node:assert'
+import { match } from './auth.js'
+const saved = '${registeredValue}'
+
+${matchingTests.map(({ name, input, expected }) => `test('${name}', () => {
+  const ok = match(saved, '${input}')
+  assert.strictEqual(ok, ${expected})
+})`).join("\n\n")}`;
 
 export const decisions = {
   merge: "マージする",

@@ -1,0 +1,46 @@
+---
+import { answers, intentQuestion, planning, request } from "../data/exercise";
+import { pullRequest as pr } from "../data/pullRequest";
+import IdeWorkspace from "./IdeWorkspace.astro";
+import ReviewButton from "./ReviewButton.astro";
+import ReviewStep from "./ReviewStep.astro";
+---
+
+<ReviewStep step="request" title="エージェントに検証を依頼する">
+  <IdeWorkspace step="request">
+    <p>{request.introduction}</p>
+    <div class="ide-composer">
+      <div class="ide-context">
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m20 11-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9"/>
+        </svg>
+        #{pr.number} {pr.title}
+      </div>
+      <div class="ide-prompt" role="textbox" aria-label="依頼文" aria-readonly="true" aria-multiline="true" tabindex="0">
+        {request.prompt}
+      </div>
+      <div class="ide-send">
+        <small>用意された依頼文</small>
+        <ReviewButton action="send">
+          送信
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></svg>
+        </ReviewButton>
+      </div>
+    </div>
+    <p class="ide-note">外部への送信やツールの実行はありません。<span id="autosave" hidden class="block">進捗はこのブラウザに自動保存します。</span></p>
+  </IdeWorkspace>
+</ReviewStep>
+
+<ReviewStep step="intent" title="ログインの条件を決める">
+  <IdeWorkspace step="intent">
+    <p class="ide-note">{planning.description}</p>
+    <p>{request.reply}</p>
+    <p class="ide-question">{intentQuestion}</p>
+    <div class="ide-replies">
+      {Object.entries(answers).map(([key, answer]) => (
+        <ReviewButton action={key as keyof typeof answers} kind="choice">{answer.label}</ReviewButton>
+      ))}
+    </div>
+    <p class="ide-note">意図に近い方を選んでください。採点はありません。</p>
+  </IdeWorkspace>
+</ReviewStep>

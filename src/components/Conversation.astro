@@ -1,38 +1,14 @@
 ---
 import { pullRequest as pr } from "../data/pullRequest";
+import ReviewComment from "./ReviewComment.astro";
 ---
 
 <ol aria-label="レビューの会話" role="list" class="mt-5 sm:mt-7">
-  {pr.comments.map(({ user, time, body }) => {
-    const isAuthor = user === pr.author;
-    return (
-      <li class="relative flex gap-2.5 pb-3 sm:gap-4 sm:pb-5">
-        <div aria-hidden="true" class="flex shrink-0 flex-col items-center">
-          <span class:list={[
-            "grid size-8 place-items-center rounded-full border font-semibold sm:size-11 sm:text-lg",
-            isAuthor
-              ? "border-[#b6d7ff] bg-[#ddecff] text-[#0759b7]"
-              : "border-[#d8c4ff] bg-[#eee5ff] text-[#6e40c9]",
-          ]}>
-            {user[0].toUpperCase()}
-          </span>
-          <span class="absolute top-8 bottom-0 w-0.5 bg-line sm:top-11"></span>
-        </div>
-        <div class="min-w-0 grow rounded-lg border border-line">
-          <div class="flex flex-wrap items-center gap-2 rounded-t-lg border-b border-line bg-subtle px-3 py-1.5 text-[13px] text-muted sm:gap-2.5 sm:px-5 sm:py-2.5">
-            <span class="text-sm font-semibold text-ink sm:text-[15px]">{user}</span>
-            {isAuthor && (
-              <span lang="en" class="rounded-full border border-line px-2 text-xs font-medium leading-[18px]">
-                Author
-              </span>
-            )}
-            <span>{time}</span>
-          </div>
-          <p class="px-3 py-2.5 text-[15px] leading-relaxed sm:px-5 sm:py-4 sm:text-[17px]">
-            {body.split(/(?<=。)/).map(sentence => <span class="inline-block">{sentence}</span>)}
-          </p>
-        </div>
-      </li>
-    );
-  })}
+  {pr.comments.map(({ user, time, body }) => (
+    <li class="pb-3 sm:pb-5">
+      <ReviewComment user={user} context={time}>
+        <p>{body}</p>
+      </ReviewComment>
+    </li>
+  ))}
 </ol>

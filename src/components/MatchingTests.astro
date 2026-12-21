@@ -1,0 +1,62 @@
+---
+import { Code } from "astro:components";
+import { matchingTests, registeredValue, review, testCode, testCommand, testFile } from "../data/mergeReview";
+import IdeWorkspace from "./IdeWorkspace.astro";
+import TestPrompt from "./TestPrompt.astro";
+import { comparisonCommand } from "../data/comparison";
+import ReviewStep from "./ReviewStep.astro";
+---
+
+<ReviewStep step="testCode" title="照合のテストコードを読む">
+  <IdeWorkspace step="testCode">
+    <Fragment slot="document">
+      <div class="ide-path"><code>{testFile}</code><span class="ide-pass">新規ファイル</span></div>
+      <div class="ide-test-code">
+        <Code code={testCode} lang="js" theme="github-dark" />
+      </div>
+    </Fragment>
+    <p>{review.created}</p>
+    <p>{review.expectations}</p>
+    <TestPrompt action="runTests" command={testCommand}>テストを実行</TestPrompt>
+  </IdeWorkspace>
+</ReviewStep>
+
+<ReviewStep step="tests" title="照合のテスト結果を確認する">
+  <IdeWorkspace step="tests">
+    <Fragment slot="document">
+      <div class="ide-terminal">
+        <div class="ide-path"><code>~/pet-store</code><span>模擬実行</span></div>
+        <div class="ide-output">
+          <code><span class="ide-pass">$</span> {testCommand}</code>
+          <p class="mt-2 flex gap-4 font-semibold"><span class="ide-pass">合格 {matchingTests.length}件</span><span class="ide-muted">失敗 0件</span></p>
+        </div>
+      </div>
+      <div class="ide-results">
+        <h2 class="mb-2 font-semibold">登録した値 <code class="ide-current">{registeredValue}</code></h2>
+        <table aria-label="照合テストの模擬実行結果" class="ide-test-table">
+          <thead>
+            <tr><th scope="col">入力</th><th scope="col">期待値</th><th scope="col">照合結果</th></tr>
+          </thead>
+          <tbody>
+            {matchingTests.map(({ input, expected, actual }) => (
+              <tr>
+                <th scope="row"><code>{input}</code></th>
+                <td><code>{String(expected)}</code></td>
+                <td class="ide-pass"><code>{String(actual)}</code>（{actual ? "一致" : "不一致"}）</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <details>
+          <summary class="min-h-11 cursor-pointer py-2.5 text-[#8ac5ff]"><code>{testFile}</code> を見直す</summary>
+          <div class="ide-test-code">
+            <Code code={testCode} lang="js" theme="github-dark" />
+          </div>
+        </details>
+      </div>
+    </Fragment>
+    <p>{review.result}</p>
+    <p>{review.compare}</p>
+    <TestPrompt action="compare" command={comparisonCommand}>差分テストを実行</TestPrompt>
+  </IdeWorkspace>
+</ReviewStep>

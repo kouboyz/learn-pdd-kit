@@ -41,7 +41,15 @@ check("MCReview", "KeepChoices", "Review.tla",
 check("MCReview", "StageActions", "Review.tla",
   'a = "fix" /\\ CanFix(s)', 'a = "fix" /\\ s.condition = "required"');
 check("MCReview", "DecisionOrder", "Review.tla",
-  '!.step = "tests",', '!.step = "decide",');
+  '!.step = "testCode",', '!.step = "tests",');
+check("MCReview", "DecisionOrder", "Review.tla",
+  '!.step = "tests"]', '!.step = "decide"]');
+check("MCReview", "DecisionOrder", "Review.tla",
+  '!.step = "mismatch"]', '!.step = "patch"]');
+check("MCReview", "DecisionOrder", "Review.tla",
+  '!.step = "patch"]', '!.step = "rechecked"]');
+check("MCReview", "DecisionOrder", "Review.tla",
+  '!.step = "rechecked"]', '!.step = "decide"]');
 check("MCReview", "CleanStart", "Review.tla",
   "THEN Initial ", "THEN [Initial EXCEPT !.initialIntent = s.initialIntent] ");
 check("ReviewSpots", "CanFinish", "Review.tla",

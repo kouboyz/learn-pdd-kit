@@ -1,86 +1,110 @@
 ---
-import { checking, checks, counterexample, predictions } from "../data/checks";
+import { checking, checks, predictions } from "../data/checks";
 import { answers } from "../data/exercise";
 import { decisions, review } from "../data/mergeReview";
+import { pullRequest as pr } from "../data/pullRequest";
 import { reflection } from "../data/reflection";
 import CheckRecords from "./CheckRecords.astro";
 import ReviewButton from "./ReviewButton.astro";
+import ReviewComment from "./ReviewComment.astro";
 import ReviewStep from "./ReviewStep.astro";
 ---
 
-<ReviewStep step="reflection" title="レビューを振り返る">
-  <dl class="divide-y divide-line rounded-lg border border-line leading-7">
-    <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
-      <dt class="font-semibold">あなたが選んだ仕様</dt>
-      <dd>
-        {(["required", "unspecified"] as const).map((intent) => (
-          <div data-intent={intent} hidden>
-            <p>{checks[intent].label}</p>
-            <p class="text-sm text-muted">回答「{answers[intent].label}」</p>
-          </div>
-        ))}
-      </dd>
+<ReviewStep step="reflection" title="検証レポートを読む">
+  <div class="overflow-hidden rounded-lg border border-line">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle px-4 py-3 sm:px-5">
+      <h2 class="font-semibold">PR #{pr.number}　{pr.title}</h2>
+      <span class="text-sm font-medium text-accent">
+        {Object.entries(decisions).map(([choice, label]) => <span data-decision={choice} hidden>{label}</span>)}
+      </span>
     </div>
-    <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
-      <dt class="font-semibold">全員拒否の予想</dt>
-      <dd class="flex flex-wrap items-baseline gap-x-3">
-        {Object.entries(predictions).map(([key, label]) => (
-          <span data-prediction={key} hidden>「{label}」</span>
-        ))}
-        <span class="inline-flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
-          事前の検査結果
-          <code data-intent="required" hidden>{checks.required.result}</code>
-          <code data-intent="unspecified" hidden>{checks.unspecified.result}</code>
-        </span>
-      </dd>
-    </div>
-    <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
-      <dt class="font-semibold">反例と修正</dt>
-      <dd>
-        <p>{reflection.gap}</p>
-        <p class="flex flex-wrap gap-x-2 text-sm text-muted">
-          <code>{counterexample.input}</code> → <code>{counterexample.output}</code>
-        </p>
-        <p>{reflection.fixed}</p>
-      </dd>
-    </div>
-    <div class="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-5">
-      <dt class="font-semibold">照合テスト</dt>
-      <dd>
-        <span data-route="early" hidden>{reflection.early}</span>
-        <span data-route="direct" hidden>{reflection.direct}</span>
-        {reflection.tests}
-      </dd>
-    </div>
-  </dl>
+    <p class="bg-[#fff8c5] px-4 py-3 text-sm leading-6" data-report="legacy" hidden>{reflection.legacy}</p>
+    <dl class="report divide-y divide-line">
+      <div>
+        <dt>モデル検査<span class="bg-[#dafbe1] text-[#116329]">事前の記録</span></dt>
+        <dd>{reflection.model}</dd>
+      </div>
+      <div>
+        <dt>照合テスト<span class="bg-[#ddf4ff] text-[#0550ae]">模擬実行</span></dt>
+        <dd>{reflection.tests}</dd>
+      </div>
+      <div data-report="current" hidden>
+        <dt>差分テスト<span class="bg-[#ddf4ff] text-[#0550ae]">模擬実行</span></dt>
+        <dd>{reflection.comparison}</dd>
+      </div>
+      <div>
+        <dt>検査で置いた仮定</dt>
+        <dd>{reflection.trust}</dd>
+      </div>
+      <div>
+        <dt>確認できていないこと</dt>
+        <dd>{reflection.limit}</dd>
+      </div>
+    </dl>
+  </div>
+  <div>
+    <h2 class="mb-2 font-semibold">今回のレビュー</h2>
+    <dl class="report divide-y divide-line rounded-lg border border-line">
+      <div>
+        <dt>あなたが選んだ仕様</dt>
+        <dd>
+          {(["required", "unspecified"] as const).map((intent) => (
+            <p data-intent={intent} hidden>{checks[intent].label}「{answers[intent].label}」</p>
+          ))}
+        </dd>
+      </div>
+      <div>
+        <dt>全員拒否の予想</dt>
+        <dd class="flex flex-wrap items-baseline gap-x-3">
+          {Object.entries(predictions).map(([key, label]) => (
+            <span data-prediction={key} hidden>「{label}」</span>
+          ))}
+          <span class="text-sm text-muted">事前の検査結果
+            <code data-intent="required" hidden>{checks.required.result}</code>
+            <code data-intent="unspecified" hidden>{checks.unspecified.result}</code>
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt>追加の確認</dt>
+        <dd>
+          <span data-route="early" hidden>{reflection.early}</span>
+          <span data-route="direct" hidden>{reflection.direct}</span>
+        </dd>
+      </div>
+    </dl>
+  </div>
   <details class="text-sm leading-6 open:[&>summary]:mb-2">
     <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">事前のモデル検査結果を見比べる</summary>
     <p class="text-muted">{checking.scope}</p>
-    <CheckRecords reflection />
-    <p class="mt-2 text-muted">{checking.pass}{checking.limits}</p>
+    <CheckRecords />
+    <p class="mt-2 text-muted"><code>PASS</code>　{checking.pass}{checking.limits}</p>
   </details>
   <div>
     <h2 class="mb-1 font-semibold">次の変更に向けた提案</h2>
     <p class="leading-7">{reflection.ci}</p>
   </div>
-  <div class="space-y-2 rounded-lg border border-[#b6d7ff] bg-[#f2f8ff] p-4 leading-7 sm:px-5">
+  <ReviewComment user="あなた" context="レビューの結論">
     <h2 class="font-semibold">
       あなたの判断
       {Object.entries(decisions).map(([choice, label]) => (
-        <span data-decision={choice} hidden>「{label}」</span>
+        <span data-decision={choice} hidden class="inline-block">「{label}」</span>
       ))}
     </h2>
     <p>{reflection.question}</p>
     <details class="open:[&>summary]:mb-2">
       <summary class="min-h-11 cursor-pointer py-2 font-medium text-accent">レビューコメント例を読む</summary>
-      <blockquote class="rounded-md border border-line bg-white p-4">
-        {reflection.comment}
-        <span data-decision="merge" hidden>{reflection.merge}</span>
-        <span data-decision="hold" hidden>{reflection.hold}</span>
+      <blockquote class="border-l-4 border-line pl-3">
+        <span data-report="legacy" hidden>{reflection.legacyComment}</span>
+        <span data-report="current" hidden>
+          {reflection.comment}
+          <span data-decision="merge" hidden>{reflection.merge}</span>
+          <span data-decision="hold" hidden>{reflection.hold}</span>
+        </span>
       </blockquote>
     </details>
     <p class="text-sm text-muted">{review.simulation}</p>
-  </div>
+  </ReviewComment>
   <div slot="finish" class="flex flex-wrap items-center gap-x-6 gap-y-2">
     <p class="w-full leading-7">{reflection.handsOn}</p>
     <a class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-black/15 bg-success px-4 py-2.5 font-semibold text-white shadow-xs hover:bg-[#166d30] max-sm:w-full" href={`${import.meta.env.BASE_URL}hands-on/`}>
@@ -91,3 +115,25 @@ import ReviewStep from "./ReviewStep.astro";
     <a class="inline-flex min-h-11 items-center font-medium text-accent hover:underline" href={import.meta.env.BASE_URL}>トップに戻る</a>
   </div>
 </ReviewStep>
+
+<style>
+  .report > div:not([hidden]) {
+    display: grid;
+    gap: 5px 16px;
+    padding: 12px 16px;
+    line-height: 1.65;
+  }
+  .report dt { font-weight: 600; }
+  .report dt span {
+    margin-left: 8px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  @media (width < 40rem) {
+    .report dd { font-size: 15px; }
+  }
+  @media (width >= 40rem) {
+    .report > div:not([hidden]) { grid-template-columns: 12rem 1fr; padding: 16px 20px; }
+  }
+</style>
