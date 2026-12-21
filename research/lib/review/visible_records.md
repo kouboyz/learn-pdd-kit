@@ -10,6 +10,10 @@
 | `required` | `02-strong.cfg` | 同じ判定に `AllowMatch` を課すと、一致しても拒否する反例が出る。 |
 | `fixed` | `03-fixed.cfg` | 両条件を保ち、`DenyAll` だけを偽に切り替える。 |
 
+02 から読んだ人には `COUNTEREXAMPLE` しか見えていない。この段階で `PASS` だけを解説すると、目の前の結果を読み違えやすい。[検査記録](../../../src/components/ModelChecks.astro)と判定語の説明を同じキーで表示する。01 と 03 はどちらも `PASS` で、03 を読むときは必ず 01 も残るため、説明は一度でよい。
+
+模擬ターミナルには[ハンズオン](../../../src/data/handsOn.ts)と同じコマンドを使う。入力はその時点で選べる操作に対応する文字列とだけ照らし合わせる。比較前の 03、誤入力、任意のシェルコマンドでは進めない。入力内容は保存も送信もしない。これらの表示と入力の対応はブラウザテストで確かめ、TLC で検査する状態や操作は増やさない。
+
 ## Proof strategy
 
 [実装](../../../src/lib/review.ts)の `visibleRecords` に対し、[RecordList](../../../src/lib/Review.model/ReviewSpec.tla) は受理した操作の履歴を使う。比較前は初回の1件、比較後は `unspecified, required`、修正後は末尾に `fixed` が加わる。記録の段階を離れたら空にする。繰り返し条件を外しても比較済みの記録は減らない。

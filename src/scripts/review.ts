@@ -3,8 +3,46 @@ import { progressKey, readProgress, updateProgress, type Progress } from "../lib
 import { canFix, visibleRecords, type Action, type State } from "../lib/review";
 
 const notice = document.getElementById("progress-status")!;
+const practice = document.getElementById("command-practice")!;
+const examples = practice.querySelectorAll<HTMLButtonElement>("[data-example]");
+const commandInput = practice.querySelector("input")!;
+const commandError = practice.querySelector<HTMLElement>('[role="alert"]')!;
 let progress = readProgress();
 let pending = false;
+
+// Pane selection is local to the screen, separate from the saved exercise.
+function selectPane(workspace: HTMLElement, view: string) {
+  for (const tab of workspace.querySelectorAll<HTMLButtonElement>("[data-view]")) {
+    tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
+  }
+}
+
+for (const tab of document.querySelectorAll<HTMLButtonElement>(".ide-switch button")) {
+  tab.addEventListener("click", () => selectPane(tab.closest<HTMLElement>(".ide-workspace")!, tab.dataset.view!));
+}
+
+// The simulated prompt only invokes an existing, visible exercise button.
+function availableCommands() {
+  return [...document.querySelectorAll<HTMLButtonElement>("#records button[data-command]")]
+    .filter((button) => !button.closest("[hidden]"));
+}
+
+for (const example of examples) {
+  example.addEventListener("click", () => {
+    commandInput.value = example.dataset.example!;
+    commandError.hidden = true;
+    commandInput.focus();
+  });
+}
+
+practice.querySelector("form")!.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const command = commandInput.value.trim().replace(/\s+/g, " ");
+  const button = availableCommands().find((option) => option.dataset.command === command);
+  commandError.hidden = !!button;
+  button?.click();
+});
+commandInput.addEventListener("input", () => { commandError.hidden = true; });
 
 function show(attribute: string, ...values: string[]) {
   document.querySelectorAll<HTMLElement>(`main [data-${attribute}]`).forEach((part) => {
@@ -30,6 +68,7 @@ function render(previous?: State) {
   show("route", "earlyMerge" in next ? (next.earlyMerge ? "early" : "direct") : "");
   show("record", ...visibleRecords(next));
   const records = next.step === "records" ? next : null;
+  show("run", records?.mode === "fixed" ? "fixed" : records?.condition ?? "");
   show("mode", records?.mode ?? "");
   show("current", records?.mode === "compare" ? records.condition : "");
   const fix = records && canFix(records);
@@ -37,7 +76,15 @@ function render(previous?: State) {
   document.querySelector<HTMLElement>("[data-fix]")!.hidden = !fix;
 
   const section = document.getElementById(next.step)!;
+  const workspace = section.querySelector<HTMLElement>(".ide-workspace");
+  if (workspace) selectPane(workspace, workspace.dataset.defaultView!);
   section.hidden = false;
+  commandInput.value = "";
+  commandError.hidden = true;
+  const commands = availableCommands();
+  for (const example of examples) {
+    example.hidden = !commands.some((button) => button.dataset.command === example.dataset.example);
+  }
   if (previous) {
     section.querySelector("h1")?.focus();
     window.scrollTo(0, 0);

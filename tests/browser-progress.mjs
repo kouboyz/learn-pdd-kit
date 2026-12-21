@@ -4,8 +4,9 @@ import { preview } from "astro";
 import { chromium } from "playwright";
 import { progressKey } from "../src/lib/progress.ts";
 import { lessons, loginSource, originLabels } from "../src/data/lessons.ts";
-import { answers } from "../src/data/exercise.ts";
-import { checks, predictions } from "../src/data/checks.ts";
+import { answers, request } from "../src/data/exercise.ts";
+import { checks, configFiles, predictionContext, predictions } from "../src/data/checks.ts";
+import { pullRequest } from "../src/data/pullRequest.ts";
 import { decisions } from "../src/data/mergeReview.ts";
 import { reflection } from "../src/data/reflection.ts";
 
@@ -47,7 +48,7 @@ async function openLoginIntro(page) {
   await page.locator("#start").click();
   await page.waitForURL(home + "lessons/login/");
   await page.getByRole("list", { name: "レビューの会話" }).waitFor();
-  assert.match(await page.locator("#start").innerText(), /検証を始める/);
+  assert.match(await page.locator("#start").innerText(), /ブラウザで演習を始める/);
   await fitsViewport(page);
 }
 async function returnToCatalog(page) {
@@ -57,7 +58,49 @@ async function returnToCatalog(page) {
 async function screen(page, step) {
   await page.locator(`#${step}:visible`).waitFor();
   assert.equal(await page.locator("main section:visible").count(), 1);
+  if (["review", "gap", "tests", "decide", "reflection"].includes(step)) {
+    assert.equal(await page.locator(".ide-workspace:visible").count(), 0);
+  }
   await fitsViewport(page);
+}
+async function checkPanes(page, step, active, actions) {
+  const workspace = page.locator(`#${step} .ide-workspace`);
+  assert.ok(await workspace.isVisible());
+  const toolbar = await workspace.locator(".ide-toolbar").innerText();
+  assert.ok(toolbar.includes(pullRequest.repository) && toolbar.includes(pullRequest.head), step);
+  for (const pane of ["document", "chat"]) {
+    assert.equal(await workspace.locator(`[data-pane="${pane}"]`).isVisible(), !active || pane === active, step);
+    if (active) {
+      const control = workspace.locator(`button[data-view="${pane}"]`);
+      assert.ok(await control.isVisible());
+      assert.equal(await control.getAttribute("aria-pressed"), String(pane === active), step);
+    }
+  }
+  for (const action of actions) assert.ok(await button(page, action).isEnabled(), action);
+}
+async function checkWorkspace(page, step, ...actions) {
+  const mobile = page.viewportSize().width === 390;
+  const initial = ["request", "intent"].includes(step) ? "chat" : "document";
+  await checkPanes(page, step, mobile ? initial : null, actions);
+  if (!mobile || !actions.length) return;
+
+  const saved = await value(page);
+  const other = initial === "chat" ? "document" : "chat";
+  await page.locator(`#${step} button[data-view="${other}"]`).click();
+  await checkPanes(page, step, other, actions);
+  assert.equal(await value(page), saved);
+  await fitsViewport(page);
+}
+async function checkGlossary(page, ...verdicts) {
+  const glossary = page.locator("#records details").filter({ has: page.locator("summary", { hasText: "用語" }) });
+  assert.equal(await glossary.getAttribute("open"), null);
+  await glossary.locator("summary").click();
+  const text = await glossary.innerText();
+  assert.match(text, /TLA\+/);
+  assert.match(text, /\bTLC\b/);
+  assert.deepEqual(new Set(text.match(/PASS|COUNTEREXAMPLE/g)), new Set(verdicts));
+  await fitsViewport(page);
+  await glossary.locator("summary").click();
 }
 async function reset(page, accept) {
   page.once("dialog", (dialog) => accept ? dialog.accept() : dialog.dismiss());
@@ -181,14 +224,39 @@ for (const [width, intent, prediction, route, decision] of [
     await fitsViewport(page);
     await openLoginIntro(page);
     assert.equal(await value(page), null);
-    assert.match(await page.locator("#introduction").innerText(), /AIエージェント.*仕様.*検証.*PC.*ハンズオン/s);
+    const introduction = await page.locator("#introduction").innerText();
+    assert.match(introduction, /AIエージェント.*仕様.*検証/s);
+    assert.match(introduction, /ブラウザ/);
+    assert.match(introduction, /全6ステップ/);
+    assert.doesNotMatch(introduction, /続きはPC/);
     assert.match(await page.locator("#duration").innerText(), /模擬.*約5分/);
     await page.locator("#start").click();
-    await act(page, "send", intent);
+    await screen(page, "request");
+    assert.ok(await page.locator("#request textarea[readonly]").isVisible());
+    await checkWorkspace(page, "request", "send");
+    await act(page, "send");
+    await screen(page, "intent");
+    assert.ok((await page.locator("#intent-chat").textContent()).includes(request.prompt.join("")));
+    await checkWorkspace(page, "intent", "required", "unspecified");
+    await act(page, intent);
     await screen(page, "spec");
-    assert.match(await page.locator("#spec").innerText(), /pdd-plan.*意図.*検証計画.*仮定/s);
-    await act(page, "confirm", prediction);
+    const plan = await page.locator("#spec").innerText();
+    assert.match(plan, /plans\/login\.md/);
+    assert.ok((await page.locator("#spec-document [data-intent]:visible").textContent()).includes(answers[intent].meaning));
+    await checkWorkspace(page, "spec", "confirm");
+    assert.ok((await page.locator("#spec-chat").innerText()).includes(answers[intent].label));
+    const spec = [await page.locator("#spec").innerText(), plan].join("\n");
+    assert.match(spec, /pdd-plan.*意図.*検証計画.*仮定/s);
+    assert.doesNotMatch(spec, /照合とは/);
+    await act(page, "confirm");
+    await screen(page, "predict");
+    assert.equal(await page.locator("#predict-document .ide-path code:visible").innerText(), configFiles[intent]);
+    await checkWorkspace(page, "predict", "pass", "violation");
+    assert.doesNotMatch(await page.locator("#predict").textContent(), /PASS|COUNTEREXAMPLE/);
+    await act(page, prediction);
     await screen(page, "records");
+    assert.equal(await page.locator("#records [data-prediction]:visible").innerText(), predictions[prediction]);
+    await checkWorkspace(page, "records", "toggle");
     await page.reload();
     await screen(page, "records");
     const rows = page.locator("li[data-record]:visible");
@@ -196,8 +264,10 @@ for (const [width, intent, prediction, route, decision] of [
     assert.equal(await rows.count(), 1);
     assert.ok((await rows.innerText()).includes(checks[intent].label));
     assert.equal((await records.innerText()).includes("AllowMatch"), intent === "required");
+    await checkGlossary(page, checks[intent].result);
     assert.equal(await button(page, "fix").count(), 0);
     if (intent === "required") assert.match(await records.innerText(), /元の依頼だけ.*外し/s);
+    await checkWorkspace(page, "records", "toggle");
     await act(page, "toggle");
     if (intent === "required") {
       await page.locator("li [data-current=unspecified]:visible").waitFor();
@@ -205,6 +275,7 @@ for (const [width, intent, prediction, route, decision] of [
       await act(page, "toggle");
     }
     await button(page, "fix").waitFor();
+    await checkWorkspace(page, "records", "toggle", "fix");
     const compared = await value(page);
     await page.goto(home + "lessons/login/");
     await page.locator("#start").filter({ hasText: "続きから" }).waitFor();
@@ -218,16 +289,20 @@ for (const [width, intent, prediction, route, decision] of [
     assert.equal(await value(page), compared);
     await page.locator("#start").click();
     await screen(page, "records");
+    await checkWorkspace(page, "records");
     await button(page, "fix").waitFor();
     assert.equal(await rows.count(), 2);
     assert.equal(await rows.locator("[data-current=required]:visible").count(), 1);
     assert.match(await records.innerText(), /02の反例.*AllowMatch.*matches = TRUE.*allowed = FALSE/s);
+    await checkGlossary(page, "PASS", "COUNTEREXAMPLE");
     await capture(page, width + "-compare");
     await act(page, "fix");
     await button(page, "review").waitFor();
     assert.deepEqual(await rows.locator("strong").allTextContents(), Object.values(checks).map(({ label }) => label));
     assert.match(await records.innerText(), /DenyAll.*全員を拒否.*一致時だけ許可/s);
+    await checkGlossary(page, "PASS", "COUNTEREXAMPLE");
     await act(page, "review");
+    await screen(page, "review");
     if (route === "early") {
       await act(page, "earlyMerge");
       await screen(page, "gap");
@@ -257,6 +332,7 @@ for (const [width, intent, prediction, route, decision] of [
     await screen(page, "reflection");
     const summary = page.locator("#reflection");
     const text = await summary.innerText();
+    assert.match(text, /ブラウザ演習はここまで.*PC向けのハンズオン/s);
     for (const expected of [answers[intent].label, predictions[prediction], reflection[route], decisions[decision]]) {
       assert.ok(text.includes(expected), expected);
     }
@@ -280,6 +356,49 @@ for (const [width, intent, prediction, route, decision] of [
     await openLoginIntro(page);
   });
 }
+
+test("the simulated terminal only accepts commands for available review actions", async (t) => {
+  const page = await open(t);
+  await page.goto(home + "review/");
+  await act(page, "send", "required", "confirm", "pass");
+  await screen(page, "records");
+  const practice = page.locator("#records #command-practice");
+  const input = practice.locator("input");
+  const terminal = page.locator("#records [data-run]:visible");
+  const command = (file) => `pdd-kit tool tla tlc --config ${file} Login.tla`;
+  async function submit(command) {
+    if (!(await input.isVisible())) await practice.locator("summary").click();
+    await input.fill(command);
+    await input.press("Enter");
+  }
+
+  const first = await value(page);
+  assert.equal(await terminal.locator("code").first().textContent(), command("02-strong.cfg"));
+  assert.match(await terminal.innerText(), /COUNTEREXAMPLE/);
+  for (const invalid of ["echo do-not-save", command("03-fixed.cfg")]) {
+    await submit(invalid);
+    await practice.getByRole("alert").waitFor();
+    assert.equal(await value(page), first);
+    assert.equal(await button(page, "fix").count(), 0);
+  }
+  const example = practice.locator("[data-example]:visible");
+  assert.equal(await example.count(), 1);
+  await example.click();
+  assert.equal(await input.inputValue(), command("01-weak.cfg"));
+  assert.equal(await value(page), first);
+  await practice.getByRole("button", { name: "記録を開く" }).click();
+  await page.locator("li [data-current=unspecified]:visible").waitFor();
+  assert.match(await terminal.innerText(), /01-weak\.cfg.*PASS/s);
+  await submit(command("02-strong.cfg"));
+  await button(page, "fix").waitFor();
+  await submit(command("03-fixed.cfg"));
+  await button(page, "review").waitFor();
+  assert.match(await terminal.innerText(), /03-fixed\.cfg.*PASS/s);
+  assert.equal(await practice.isVisible(), false);
+  const saved = await value(page);
+  assert.doesNotMatch(saved, /do-not-save|pdd-kit|\.cfg/);
+  assert.deepEqual(JSON.parse(saved).actions, ["send", "required", "confirm", "pass", "toggle", "toggle", "fix"]);
+});
 
 test("Japanese terms stay together on narrow screens without auto-phrase", async (t) => {
   const page = await open(t, 402);
@@ -312,6 +431,19 @@ test("Japanese terms stay together on narrow screens without auto-phrase", async
       return lines;
     });
     assert.deepEqual(terms, { エージェント: 1, パスワード: 1, ログイン: 1 });
+  }
+  await act(page, "confirm");
+  await screen(page, "predict");
+  for (const width of [320, 375, 390, 402, 430]) {
+    await page.setViewportSize({ width, height: 874 });
+    for (const phrase of predictionContext) {
+      const singleLine = await page.getByText(phrase, { exact: true }).evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight);
+      });
+      assert.ok(singleLine, `${phrase} wrapped at ${width}px`);
+    }
   }
 });
 

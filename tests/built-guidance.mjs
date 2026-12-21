@@ -30,5 +30,5 @@ for (const [step, { stage, prompt, explanation, source }] of Object.entries(guid
 
 test("the prediction rationale is outside the collapsed guides", () => {
   const prediction = sections.get("predict").replace(/<details\b.*?<\/details>/gs, "");
-  assert.ok(prediction.includes(predictionContext));
+  assert.ok(prediction.replace(/<[^>]*>/g, "").includes(predictionContext.join("")));
 });

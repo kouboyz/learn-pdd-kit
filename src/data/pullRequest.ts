@@ -21,5 +21,5 @@ export const pullRequest = {
   ],
   question: "このPR、マージしていい？",
   description: "PDD Kitは、AIエージェントと仕様を決め、動作が仕様に合うか検証するツールです。",
-  handsOn: "続きはPCで実際に検査するハンズオンです。",
+  exercise: ["全6ステップを", "このままブラウザで", "最後まで進められます。"],
 } as const;

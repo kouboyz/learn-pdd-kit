@@ -4,20 +4,31 @@ import { assumptions } from "../data/exercise";
 import { decisions, matchingTests, review } from "../data/mergeReview";
 import { pullRequest as pr } from "../data/pullRequest";
 import ReviewButton from "./ReviewButton.astro";
+import ReviewComment from "./ReviewComment.astro";
 import ReviewStep from "./ReviewStep.astro";
 ---
 
 <ReviewStep step="review" title={pr.question}>
   <div class="rounded-lg border border-line">
     <h2 class="flex flex-wrap items-center gap-x-4 rounded-t-lg border-b border-line bg-subtle px-4 py-2 font-semibold sm:px-5 sm:py-3">
-      {pr.title} #{pr.number}
-      <span class="text-sm text-success">{pr.tests}</span>
+      <span class="inline-flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 5h6v6H3zM3 15h6v6H3zm10-7h8m-8 10h8" />
+        </svg>
+        PR #{pr.number} の確認状況
+      </span>
+      <span class="inline-flex items-center gap-1.5 text-sm text-success">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" /><path d="m7.5 12 3 3 6-6" />
+        </svg>
+        {pr.tests}
+      </span>
     </h2>
     <dl class="divide-y divide-line leading-7">
       <div class="grid px-4 py-1.5 sm:grid-cols-[10rem_1fr] sm:gap-1 sm:px-5 sm:py-3">
         <dt class="font-semibold">修正後のモデル検査</dt>
         <dd>
-          <p>「{checks.fixed.decision}」の判定で、{checks.fixed.conditions}。</p>
+          <p>判定を「{checks.fixed.decision}」に修正しました。</p>
           <p class="text-sm text-muted">事前の検査結果 <code class="font-semibold text-success">{checks.fixed.result}</code></p>
         </dd>
       </div>
@@ -44,43 +55,36 @@ import ReviewStep from "./ReviewStep.astro";
   </div>
 </ReviewStep>
 
-<ReviewStep step="gap" title="照合はまだ未確認です">
-  <div class="rounded-lg border border-line">
-    <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm font-semibold sm:px-5">yui</h2>
-    <div class="space-y-2 p-4 leading-7 sm:px-5">
-      <p>ちょっと待って。照合結果が正しいって、私たちが仮定したんだよね？</p>
-      <p>{review.gap}</p>
-    </div>
-  </div>
-  <div>
+<ReviewStep step="gap" title="照合処理も確認しましたか？">
+  <ReviewComment user="yui" context="レビューコメント">
+    <p>ちょっと待って。照合結果が正しいって、私たちが仮定したんだよね？</p>
+    <p>{review.gap}</p>
+  </ReviewComment>
+  <div class="sm:pl-15">
     <p class="mb-3 text-sm leading-6 text-muted">{review.simulation}</p>
     <ReviewButton action="ask">照合テストを追加で依頼する</ReviewButton>
   </div>
 </ReviewStep>
 
 <ReviewStep step="tests" title="照合テストの結果を読む">
-  <div class="rounded-lg border border-line">
-    <h2 class="rounded-t-lg border-b border-line bg-subtle px-4 py-2.5 text-sm font-semibold sm:px-5">
-      あなたからエージェントへの追加依頼 <span class="font-normal text-muted">（模擬）</span>
-    </h2>
-    <p class="p-4 leading-7 sm:px-5">{review.request}</p>
-  </div>
-  <div class="space-y-2 leading-7">
-    <h2 class="text-lg font-semibold">模擬テストの結果</h2>
+  <ReviewComment user="あなた" context="追加のテスト依頼（模擬）">
+    <p>{review.request}</p>
+  </ReviewComment>
+  <ReviewComment user="エージェント" context="模擬テストの結果">
     <p>{review.example}</p>
     <div class="rounded-lg border border-line">
-      <table class="w-full text-left text-sm sm:text-base">
+      <table aria-label="照合の模擬テスト" class="w-full text-left text-xs min-[360px]:text-[13px] sm:text-base max-[360px]:[&_tr>*]:px-1">
         <thead class="bg-subtle">
           <tr>
-            <th scope="col" class="rounded-tl-lg px-3 py-2">入力</th>
+            <th scope="col" class="rounded-tl-lg px-2 py-2">入力</th>
             <th scope="col" class="px-2 py-2">期待</th>
-            <th scope="col" class="rounded-tr-lg px-2 py-2">結果（模擬）</th>
+            <th scope="col" class="rounded-tr-lg px-2 py-2">結果</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line border-t border-line">
           {matchingTests.map((example) => (
             <tr>
-              <th scope="row" class="px-3 py-3 font-normal"><code>{example.input}</code></th>
+              <th scope="row" class="px-2 py-3 font-normal whitespace-nowrap"><code>{example.input}</code></th>
               <td class="px-2 py-3">{example.expected}</td>
               <td class="px-2 py-3 font-medium text-success">{example.actual}</td>
             </tr>
@@ -89,8 +93,8 @@ import ReviewStep from "./ReviewStep.astro";
       </table>
     </div>
     <p class="text-sm leading-6 text-muted">{review.boundary}</p>
-  </div>
-  <ReviewButton action="read">2例を確認して判断に進む</ReviewButton>
+  </ReviewComment>
+  <div class="sm:pl-15"><ReviewButton action="read">2例を確認して判断に進む</ReviewButton></div>
 </ReviewStep>
 
 <ReviewStep step="decide" title="このPRをマージしますか？">
@@ -102,12 +106,12 @@ import ReviewStep from "./ReviewStep.astro";
       </div>
     ))}
   </dl>
-  <div>
-    <p class="mb-3 font-medium leading-7">{review.question}</p>
-    <div class="grid gap-3 sm:grid-cols-2">
+  <ReviewComment user="あなた" context="レビューを完了する">
+    <p>{review.question}</p>
+    <div class="grid gap-3 pt-1 text-base sm:grid-cols-2">
       <ReviewButton action="merge" kind="choice">{decisions.merge}</ReviewButton>
       <ReviewButton action="hold" kind="choice">{decisions.hold}</ReviewButton>
     </div>
-    <p class="mt-2 text-sm leading-6 text-muted">{review.simulation}</p>
-  </div>
+    <p class="text-sm leading-6 text-muted">{review.simulation}</p>
+  </ReviewComment>
 </ReviewStep>

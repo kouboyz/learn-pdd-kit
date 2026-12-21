@@ -1,4 +1,4 @@
-import { checks, counterexample } from "./checks";
+import { checks, configFiles, counterexample } from "./checks";
 import { docs, version } from "./pddKit.ts";
 
 export const agents = [
@@ -46,13 +46,13 @@ export function installCommand(agent?: (typeof agents)[number]["id"]) {
 export const model = "Login.tla";
 export const runs = [
   {
-    file: "01-weak.cfg",
+    file: configFiles.unspecified,
     result: checks.unspecified.result,
     change: checks.unspecified.label,
     explanation: "「違えば拒否」だけなら、一致したときの動作は自由です。全員を拒否しても条件を満たします。",
   },
   {
-    file: "02-strong.cfg",
+    file: configFiles.required,
     result: checks.required.result,
     change: checks.required.label,
     target: "仕様の変更",
@@ -61,7 +61,7 @@ export const runs = [
     trace: `${counterexample.input}\n${counterexample.output}`,
   },
   {
-    file: "03-fixed.cfg",
+    file: configFiles.fixed,
     result: checks.fixed.result,
     change: checks.fixed.label,
     target: "判定の変更",
