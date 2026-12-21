@@ -2,6 +2,8 @@
 
 Node.js 24.20 以上と npm を使用。起動は `npm ci && npm run dev`。ベースパスは `/learn-pdd-kit/`。
 
+教材一覧は [lessons.ts](../src/data/lessons.ts) で管理。公開する教材にはベースパスを除いた `path` とリンクの文言 `action` を指定。企画中は両方とも省略。
+
 ## 静的サイトをビルドして確認する
 
 ```sh

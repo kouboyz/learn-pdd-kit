@@ -16,13 +16,14 @@ const outsideDetails = lesson.replace(/<details\b.*?<\/details>/gs, "");
 const details = [...lesson.matchAll(/<details\b([^>]*)>(.*?)<\/details>/gs)];
 const record = details.find(([, attrs]) => attrs.includes('class="results"'));
 
-test("only the reflection links to the hands-on page under the project base", () => {
+test("the catalog links to the hands-on lesson, and the review offers it only at reflection", () => {
   const review = page("review/");
   const links = (html) => [...html.matchAll(/<a\b[^>]*\shref=["']([^"']*hands-on\/?)["']/g)]
     .map(([, url]) => url);
   const reflection = review.match(/<section\b[^>]*\sid=["']reflection["'][^>]*>.*?<\/section>/s);
   assert.ok(reflection);
-  assert.deepEqual(links(page("")), []);
+  assert.ok(links(page("")).includes("/learn-pdd-kit/hands-on/"));
+  assert.deepEqual(links(page("lessons/login/")), []);
   assert.deepEqual(links(review), ["/learn-pdd-kit/hands-on/"]);
   assert.deepEqual(links(reflection[0]), links(review));
   assert.match(lesson, /href=["']\/learn-pdd-kit\/["']/);

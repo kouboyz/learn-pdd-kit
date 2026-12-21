@@ -28,7 +28,7 @@
 
 ## クイックスタート
 
-[ブラウザで演習を始める](https://kouboyz.github.io/learn-pdd-kit/)
+[ブラウザで入門演習を始める](https://kouboyz.github.io/learn-pdd-kit/lessons/login/) · [教材一覧を見る](https://kouboyz.github.io/learn-pdd-kit/)
 
 最初の演習は約5分。形式手法の予備知識も、PDD Kit のインストールも要りません。
 
@@ -52,13 +52,13 @@ npm run dev
 
 ### ブラウザで模擬 PR をレビューする
 
-[模擬 PR](https://kouboyz.github.io/learn-pdd-kit/) の依頼は「パスワードが違えばログインを拒否する」です。正しいパスワードを入力したときの動作も、この一文で決まるでしょうか。
+[模擬 PR](https://kouboyz.github.io/learn-pdd-kit/lessons/login/) の依頼は「パスワードが違えばログインを拒否する」です。正しいパスワードを入力したときの動作も、この一文で決まるでしょうか。
 
 エージェントとの模擬対話でログインの条件を決めたら、検査結果を予想してみてください。ブラウザで読めるのは、PDD Kit であらかじめモデルを検査した記録です。自分の予想と比べ、模擬テストの結果も見て、PR をマージするか保留するかを判断します。
 
 ### ハンズオンで同じ検査を試す
 
-演習の振り返り画面から[ハンズオン](https://kouboyz.github.io/learn-pdd-kit/hands-on/)に進み、`login-model.zip` をダウンロードします。手元の PC で PDD Kit 0.0.13 を使い、ログイン判定のモデルを3通りの設定で検査します。
+教材一覧か演習の振り返り画面から[ハンズオン](https://kouboyz.github.io/learn-pdd-kit/hands-on/)に進み、`login-model.zip` をダウンロードします。手元の PC で PDD Kit 0.0.13 を使い、ログイン判定のモデルを3通りの設定で検査します。
 
 対象は macOS と Linux です。GitHub Copilot CLI、Codex CLI、Claude Code のいずれかに検査を依頼できます。AI を使わずに自分でコマンドを実行する手順もあります。
 
