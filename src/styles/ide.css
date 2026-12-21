@@ -38,8 +38,8 @@
 }
 .ide-project { font-weight: 600; }
 .ide-project svg { color: var(--blue); }
-.ide-branch, .ide-simulation, .ide-muted, .ide-note { color: var(--secondary); }
-.ide-simulation { margin-left: auto; font-size: 12px; }
+.ide-branch, .ide-pr-number, .ide-muted, .ide-note { color: var(--secondary); }
+.ide-pr-number { margin-left: auto; font-size: 12px; }
 .ide-panel-title, .ide-switch button {
   min-height: 44px;
   font-size: 14px;

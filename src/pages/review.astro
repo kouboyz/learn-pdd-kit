@@ -16,7 +16,7 @@ import Site from "../layouts/Site.astro";
     <div class="review-context flex flex-wrap items-center justify-between gap-x-2 border-b border-line py-1 text-[13px] text-muted sm:py-3 sm:text-sm">
       <LoginSource />
       <span class="order-first flex flex-wrap items-center gap-x-2">
-        <span class="pr-name max-[360px]:text-xs"><strong class="text-ink">{pr.repository}</strong> / 模擬PR #{pr.number}</span>
+        <span class="pr-name max-[360px]:text-xs"><strong class="text-ink">{pr.repository}</strong> / PR #{pr.number}</span>
         <span id="saved" hidden class="rounded-full bg-subtle px-1 py-0.5 text-xs sm:px-2">保存済み</span>
       </span>
       <a class="inline-flex min-h-11 shrink-0 items-center text-accent hover:underline" href={import.meta.env.BASE_URL}>トップに戻る</a>

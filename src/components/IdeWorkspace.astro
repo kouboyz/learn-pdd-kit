@@ -49,7 +49,7 @@ const panels = [
       </svg>
       <code>{pr.head}</code>
     </span>
-    <span class="ide-simulation">模擬IDE</span>
+    <span class="ide-pr-number">PR #{pr.number}</span>
   </div>
 
   <div class="ide-switch" role="group" aria-label="表示するペイン">
@@ -150,7 +150,7 @@ const panels = [
             <path d="M10 3q1 9 9 10-8 1-9 9-1-8-9-9Q9 12 10 3Zm9-2v7m-3.5-3.5h7" />
           </svg>
           エージェント
-          <span>模擬対話</span>
+          <span>対話例</span>
         </div>
         {(step === "intent" || step === "spec") && (
           <div class="ide-skill">

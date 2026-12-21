@@ -23,12 +23,12 @@ export type Lesson = {
 export const loginReview = {
   title: "ログイン判定をレビューする",
   origin: loginSource.origin,
-  description: "テストは合格。でも、正しいパスワードで入れる？AIと検証計画を立て、Rustの判定を直します。",
+  description: "ログイン機能もテストも、書いたのはAI。テストは通ったけれど、このままマージして大丈夫？",
   icon: "review",
   format: "ブラウザ演習",
   note: "約5分",
   path: "lessons/login/intro/",
-  action: "演習を開く",
+  action: "レビューを体験する",
 } as const satisfies Lesson;
 
 export const lessons: readonly Lesson[] = [

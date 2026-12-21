@@ -11,7 +11,7 @@ const { patch = false } = Astro.props;
 
 <div class="ide-path">
   <code>{rustProof.filename}</code>
-  <span>{patch ? "Rust + Verus · 模擬編集" : "Rust · PRの実装"}</span>
+  <span>{patch ? "Rust + Verus · 修正案" : "Rust · PRの実装"}</span>
 </div>
 {patch ? (
   <div class="ide-patch">

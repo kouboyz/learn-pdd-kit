@@ -15,7 +15,7 @@
 
 最後の行は各回とも `cargo clean -p login-decision` の直後に実行しました。`$pinned` は手順の準備で確認する Verus の場所です。
 
-## 模擬 PR #12 で読む記録
+## PR #12 で読む記録
 
 同日に別のコピーで、修正前と修正後を再実行しました。PR の最初の緑のチェックは、不一致の例だけを実行した結果に対応します。全員を拒否する本体でも `cargo test --locked spot_mismatch` は終了0でした。
 
@@ -61,4 +61,4 @@ result 1: success=true verified=1 errors=0 whole-crate=true vir-error=false
 
 `--tests` 付きの Verus では本体と2例を合わせて `verification results:: 3 verified, 0 errors`。実行時テストは `2 passed; 0 failed` でした。
 
-対象は照合結果の真偽を受け取って許可・拒否を返す関数です。外部の照合処理が正しいことは仮定です。演習に登場する `tests/matching.rs` の外部照合テストはシミュレーションで、ここで実行した2件とは別です。模擬 PR の実装全体や TLA+ モデルとの対応は検証していません。[計画](plans/login.md)は草案のままで、今回は Verus を直接実行しました。PDD Kit の正式な証明手順（`pdd-prove`）は完了していません。
+対象は照合結果の真偽を受け取って許可・拒否を返す関数です。外部の照合処理が正しいことは仮定です。演習に登場する `tests/matching.rs` の外部照合テストはシミュレーションで、ここで実行した2件とは別です。PR の実装全体や TLA+ モデルとの対応は検証していません。[計画](plans/login.md)は草案のままで、今回は Verus を直接実行しました。PDD Kit の正式な証明手順（`pdd-prove`）は完了していません。

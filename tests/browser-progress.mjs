@@ -50,16 +50,19 @@ async function openLoginIntro(page) {
   await page.waitForURL(home + "lessons/login/intro/");
   const overview = await page.locator("#introduction").innerText();
   assert.match(overview, /PDD\s+Kit/);
-  assert.match(overview, /ログイン判定/);
+  assert.match(overview, /ログイン機能.*AI.*AIが書いたテストはグリーン.*意図どおり/s);
+  assert.doesNotMatch(overview, /正しいパスワード|全員を拒否|Rust/);
   assert.equal(await page.getByRole("list", { name: "レビューの会話" }).count(), 0);
-  assert.match(await page.locator("#start").innerText(), /模擬\s*PRを開く/);
+  assert.match(await page.locator("#start").innerText(), /レビューを引き受ける/);
   await fitsViewport(page);
   if (!saved) await capture(page, page.viewportSize().width + "-intro");
   await page.locator("#start").click();
   await page.waitForURL(home + "lessons/login/");
   await page.getByRole("list", { name: "レビューの会話" }).waitFor();
-  assert.match(await page.locator('[aria-label="レビューの会話"] li').first().innerText(), /sota.*マージして！/s);
-  assert.match(await page.locator("#start").innerText(), /ブラウザで演習を始める/);
+  const discussion = await page.getByRole("list", { name: "レビューの会話" }).innerText();
+  assert.match(discussion, /sota.*テストをAIに任せた.*レビューお願い.*yui.*テスト.*パスワードが違えば.*拒否.*1件/s);
+  assert.ok((await page.locator("main").innerText()).includes(pullRequest.tests));
+  assert.match(await page.locator("#start").innerText(), /AIと検証を始める/);
   assert.match(await page.locator("main pre").innerText(), /pub fn login.*-> bool.*false/s);
   if (!saved) await capture(page, page.viewportSize().width + "-pr");
   assert.equal(await value(page), saved);
@@ -281,7 +284,7 @@ for (const [width, intent, prediction, route, decision] of [
     assert.match(introduction, /ブラウザ/);
     assert.match(introduction, /全6ステップ/);
     assert.doesNotMatch(introduction, /続きはPC/);
-    assert.match(await page.locator("#duration").innerText(), /模擬.*分/);
+    assert.match(await page.locator("#duration").innerText(), /ブラウザ.*約5分/);
     await page.locator("#start").click();
     await screen(page, "request");
     assert.match(await page.locator("#request-document").textContent(), /src\/lib\.rs.*pub fn login.*false/s);
@@ -386,6 +389,7 @@ for (const [width, intent, prediction, route, decision] of [
     assert.equal(await button(page, "rerun").count(), 0);
     assert.match(await button(page, "repair").innerText(), /修正/);
     assert.match(await page.locator("#mismatch-document").innerText(), /事前記録.*login の証明に失敗.*src\/lib\.rs:14.*matches ==> allowed.*false/s);
+    assert.match(await page.locator("#mismatch .ide-response").innerText(), /不一致の1件.*一致の例/s);
     await capture(page, width + "-mismatch");
     await checkWorkspaceResume(page, "mismatch", "repair");
     await checkComparison(page, "mismatch");
@@ -413,6 +417,7 @@ for (const [width, intent, prediction, route, decision] of [
     await checkComparison(page, "rechecked");
     await act(page, "review");
     await screen(page, "review");
+    assert.match(await page.locator("#review").innerText(), /2件.*照合後の判定.*照合そのもの/s);
     await capture(page, width + "-proof-review");
     if (route === "early") {
       await act(page, "earlyMerge");
@@ -453,7 +458,7 @@ for (const [width, intent, prediction, route, decision] of [
     assert.doesNotMatch(tested, /wrong-file|cargo test/);
     const terminal = await page.locator("#tests-document .ide-terminal").innerText();
     assert.match(terminal, /cargo test --test matching/);
-    assert.match(await page.locator("#tests-document").innerText(), /模擬|シミュレーション/);
+    assert.match(await page.locator("#tests-document").innerText(), /シミュレーション/);
     assert.match(terminal, /合格\s*2件/);
     assert.match(terminal, extra ? /失敗\s*1件/ : /失敗\s*0件/);
     const cells = page.locator("#tests-document tbody tr:visible > *");
@@ -474,7 +479,7 @@ for (const [width, intent, prediction, route, decision] of [
     const evidence = await page.locator("#decide").innerText();
     for (const label of ["モデル検査", "照合", "単体テスト", "自分の言葉"]) assert.ok(evidence.includes(label), label);
     assert.match(evidence, /未証明|証明していません|証明されていません/);
-    assert.match(evidence, /形式証明.*src\/lib\.rs.*login.*単体テスト.*照合テスト.*模擬実行/s);
+    assert.match(evidence, /形式証明.*src\/lib\.rs.*login.*単体テスト.*照合テスト.*シミュレーション/s);
     assert.ok(evidence.includes(reflection.plan[intent]));
     const badges = page.locator("#decide .evidence dt span:visible");
     assert.equal(await badges.count(), 4);
@@ -506,7 +511,7 @@ for (const [width, intent, prediction, route, decision] of [
       assert.match(text, /3例中1例が失敗.*再確認/s);
     } else {
       await summary.locator("summary").filter({ hasText: "大文字の例" }).click();
-      assert.match(await summary.innerText(), /模擬結果.*Mugi42/s);
+      assert.match(await summary.innerText(), /シミュレーション.*Mugi42/s);
     }
     await summary.locator("summary").filter({ hasText: "モデル検査" }).click();
     assert.match(await summary.innerText(), /PASS[\s\S]*COUNTEREXAMPLE[\s\S]*PASS/);

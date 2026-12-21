@@ -30,7 +30,7 @@ import { reflection } from "../data/reflection";
     <dd>{reflection.trust}</dd>
   </div>
   <div>
-    <dt>照合テスト<span class="bg-[#ddf4ff] text-[#0550ae]">模擬実行</span></dt>
+    <dt>照合テスト<span class="bg-[#ddf4ff] text-[#0550ae]">シミュレーション</span></dt>
     <dd>
       <p data-scope="basic" hidden>{testPlans.basic.evidence}</p>
       <p data-scope="case" hidden><strong class="mr-2 text-[#b62324]">3例中1例が失敗</strong>{testPlans.case.evidence}</p>
@@ -59,6 +59,6 @@ import { reflection } from "../data/reflection";
     font-size: 12px;
   }
   @media (width >= 40rem) {
-    .evidence > div:not([hidden]) { grid-template-columns: 12rem 1fr; padding: 12px 20px; font-size: 16px; }
+    .evidence > div:not([hidden]) { grid-template-columns: 13rem 1fr; padding: 12px 20px; font-size: 16px; }
   }
 </style>

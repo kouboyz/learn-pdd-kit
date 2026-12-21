@@ -30,7 +30,7 @@ import ReviewStep from "./ReviewStep.astro";
   <IdeWorkspace step="tests">
     <Fragment slot="document">
       <div class="ide-terminal">
-        <div class="ide-path"><code>~/pet-store</code><span>模擬実行</span></div>
+        <div class="ide-path"><code>~/pet-store</code><span>シミュレーション</span></div>
         <div class="ide-output">
           <code><span class="ide-pass">$</span> {testCommand}</code>
           {Object.entries(testPlans).map(([scope, { examples }]) => {
@@ -46,7 +46,7 @@ import ReviewStep from "./ReviewStep.astro";
       </div>
       <div class="ide-results">
         <h2 class="mb-2 font-semibold">登録した値 <code class="ide-current">{registeredValue}</code></h2>
-        <table aria-label="照合テストの模擬実行結果" class="ide-test-table">
+        <table aria-label="照合テストのシミュレーション結果" class="ide-test-table">
           <thead>
             <tr><th scope="col">入力</th><th scope="col">期待値</th><th scope="col">照合結果</th></tr>
           </thead>

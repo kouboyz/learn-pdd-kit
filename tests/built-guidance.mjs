@@ -28,6 +28,18 @@ for (const [step, { stage, prompt, explanation, source }] of Object.entries(guid
   });
 }
 
+test("the browser lesson distinguishes recorded checks from simulated interactions", () => {
+  for (const page of ["", "lessons/login/intro/", "lessons/login/", "review/", "hands-on/"]) {
+    const html = readFileSync(new URL(`../dist/${page}index.html`, import.meta.url), "utf8");
+    assert.doesNotMatch(html, /模擬/, page);
+    if (page === "lessons/login/intro/") {
+      assert.match(html, /対話.*照合テスト.*再現.*モデル検査.*証明.*単体テスト.*実行記録/s);
+    }
+  }
+  assert.match(sections.get("tests"), /照合テストのシミュレーション結果/);
+  assert.match(sections.get("decide"), /GitHubへの投稿やマージは行いません/);
+});
+
 test("the prediction rationale is outside the collapsed guides", () => {
   const prediction = sections.get("predict").replace(/<details\b.*?<\/details>/gs, "");
   assert.ok(prediction.replace(/<[^>]*>/g, "").includes(predictionContext));
@@ -60,7 +72,7 @@ test("one Rust login connects the plan, recorded proof, patch, tests and report"
     assert.match(screen, /Verus.*事前記録.*login.*src\/lib\.rs/s);
   }
   for (const step of ["decide", "reflection"]) {
-    assert.match(sections.get(step), /モデル検査.*形式証明.*src\/lib\.rs.*login.*単体テスト.*仮定.*照合テスト.*模擬実行.*対象外/s);
+    assert.match(sections.get(step), /モデル検査.*形式証明.*src\/lib\.rs.*login.*単体テスト.*仮定.*照合テスト.*シミュレーション.*対象外/s);
   }
   for (const html of sections.values()) assert.doesNotMatch(html, /login\.js|match\.test\.js|node --test|JavaScript/);
 });

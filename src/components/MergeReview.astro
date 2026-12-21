@@ -48,7 +48,7 @@ import ReviewStep from "./ReviewStep.astro";
       </div>
     </dl>
   </div>
-  <ReviewComment user="エージェント" context="模擬対話">
+  <ReviewComment user="エージェント" context="対話例">
     {Object.entries(testPlans).map(([scope, plan]) => (
       <p data-scope={scope} hidden>{plan.suggestion}</p>
     ))}

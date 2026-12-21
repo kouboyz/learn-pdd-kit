@@ -137,7 +137,7 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
       </div>
       <details id="command-practice" class="mt-2 text-sm leading-6">
         <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-[#8cc5ff]">コマンド入力を試す（任意）</summary>
-        <p>コマンドを入力するか、入力例を選んでください。模擬操作のため、実行も送信もしません。</p>
+        <p>コマンドを入力するか、入力例を選んでください。対応する検査記録が開きます。コマンドの実行や外部への送信はありません。</p>
         <div class="my-2 space-y-2">
           {recordKeys.map((key) => (
             <button type="button" data-example={checkCommand(configFiles[key])} hidden
@@ -150,7 +150,7 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         <form class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-[#0d1117] p-2 text-white" autocomplete="off">
           <label class="flex min-w-0 grow items-center gap-2 pl-1 font-mono">
             <span aria-hidden="true" class="text-[#7ee787]">$</span>
-            <span class="sr-only">検査コマンド（模擬）</span>
+            <span class="sr-only">検査記録を開くコマンド</span>
             <input class="min-h-11 w-full min-w-0 text-base placeholder:text-[#b1bac4]" placeholder="コマンドを入力" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
           </label>
           <button type="submit" class="min-h-11 cursor-pointer rounded-md border border-[#59636e] px-3 hover:bg-[#212830]">記録を開く</button>
