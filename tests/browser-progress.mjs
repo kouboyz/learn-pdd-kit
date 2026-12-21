@@ -97,6 +97,7 @@ async function checkGlossary(page, ...verdicts) {
   assert.equal(await glossary.getAttribute("open"), null);
   await glossary.locator("summary").click();
   const text = await glossary.innerText();
+  assert.match(text, /ケース番号.*設定ファイル名.*回答/s);
   assert.match(text, /TLA\+/);
   assert.match(text, /\bTLC\b/);
   assert.deepEqual(new Set(text.match(/PASS|COUNTEREXAMPLE/g)), new Set(verdicts));
@@ -254,6 +255,11 @@ for (const [width, intent, prediction, route, decision] of [
     assert.match(await page.locator("#spec .ide-response").innerText(), /スキル.*pdd-plan.*検証計画を作成.*回答.*条件と仮定.*検査に進む/s);
     assert.equal(await page.locator("#spec .ide-response [data-action=confirm] ~ p").count(), 0);
     assert.doesNotMatch(spec, /照合とは/);
+    const skill = page.locator("#spec details").filter({ has: page.locator("summary", { hasText: "pdd-plan" }) });
+    assert.equal(await skill.getAttribute("open"), null);
+    await skill.locator("summary").click();
+    assert.match(await skill.innerText(), /エージェント.*手順書.*検証.*演習2.*質問.*演習3.*条件.*仮定.*実行していません/s);
+    await skill.locator("summary").click();
     await act(page, "confirm");
     await screen(page, "predict");
     assert.equal(await page.locator("#predict-document .ide-path code:visible").innerText(), configFiles[intent]);
@@ -272,7 +278,11 @@ for (const [width, intent, prediction, route, decision] of [
     assert.equal((await records.innerText()).includes("AllowMatch"), intent === "required");
     await checkGlossary(page, checks[intent].result);
     assert.equal(await button(page, "fix").count(), 0);
-    if (intent === "required") assert.match(await records.innerText(), /元の依頼だけ.*外し/s);
+    assert.match(await records.innerText(), /ケース.*仕様と判定の組み合わせ/);
+    const comparison = await records.locator(".ide-response").innerText();
+    assert.match(comparison, intent === "required"
+      ? /「正しければ許可」を外しても.*全員を拒否する判定.*条件違反.*ケース01.*比べる/s
+      : /「正しければ許可」を加えると.*全員を拒否する判定.*条件違反.*ケース02.*比べる/s);
     await checkWorkspace(page, "records", "toggle");
     await act(page, "toggle");
     if (intent === "required") {
@@ -440,15 +450,22 @@ async function expectIntactTerms(page, selector, terms) {
   }
 }
 
-test("Japanese terms stay together on narrow screens without auto-phrase", async (t) => {
+async function checkJapaneseWrapping(t, fallback) {
   const page = await open(t, 402);
-  await page.addInitScript(() => {
+  if (fallback) await page.addInitScript(() => {
     const supports = CSS.supports.bind(CSS);
     CSS.supports = (...args) => args[1] !== "auto-phrase" && supports(...args);
   });
   await page.goto(home + "review/");
-  await page.addStyleTag({ content: "main :is(p, dd, h1) { word-break: normal }" });
-  const widths = [320, 375, 390, 393, 402, 430];
+  if (fallback) await page.addStyleTag({ content: "main :is(p, dd, h1) { word-break: normal }" });
+  const widths = [320, 360, 375, 390, 393, 402, 430];
+  async function checkWidths(selector, terms) {
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 874 });
+      await expectIntactTerms(page, selector, terms);
+      await fitsViewport(page);
+    }
+  }
   const promptTerms = ["PDD Kit", "ログイン判定", "検証する", "ください。", "質問", "守るべき"];
   for (const [step, selector, action] of [
     ["request", ".ide-prompt", "send"],
@@ -492,16 +509,29 @@ test("Japanese terms stay together on narrow screens without auto-phrase", async
   }
   await page.setViewportSize({ width: 402, height: 874 });
   await act(page, "pass");
-  await expectIntactTerms(page, "#records p:visible", ["記録", "パスワード"]);
+  const allow = "正しければ許可";
+  const reject = "違えば拒否";
+  await checkWidths("#records p:visible", [allow, reject, "パスワード", "全員を拒否する判定", "条件違反ですか？"]);
   await act(page, "toggle");
   await page.locator("li [data-current=unspecified]:visible").waitFor();
-  await act(page, "toggle", "fix", "review");
-  await expectIntactTerms(page, "#review p:visible", ["修正"]);
+  await checkWidths("#records p:visible", [allow, reject, "ケース01", "ケース02"]);
+  await act(page, "toggle", "fix");
+  await button(page, "review").waitFor();
+  await checkWidths("#records p:visible", [allow, reject, checks.fixed.decision, "一致時だけ許可"]);
+  await act(page, "review");
+  await checkWidths("#review dd p:visible", [checks.fixed.decision]);
   await act(page, "ask");
-  await expectIntactTerms(page, "#tests p:visible", ["照合処理", "ください。"]);
-  await act(page, "read", "hold");
-  await expectIntactTerms(page, "#reflection :is(p, dd):visible", ["依頼", "モデル検査", "繰り返しましょう"]);
-});
+  await checkWidths("#tests p:visible", ["照合処理", "ください。", "許可・拒否"]);
+  await act(page, "read");
+  await checkWidths("#decide dd:visible", [allow, reject, "一致・不一致", "許可・拒否"]);
+  await act(page, "hold");
+  await checkWidths("#reflection p:visible", [allow, reject, checks.fixed.decision, "依頼", "モデル検査", "繰り返しましょう"]);
+  await page.locator("#reflection summary").filter({ hasText: "モデル検査" }).click();
+  await checkWidths("#reflection li:visible", [allow, reject, checks.fixed.decision]);
+}
+
+test("Japanese terms stay together on narrow screens", (t) => checkJapaneseWrapping(t, false));
+test("Japanese terms stay together on narrow screens without auto-phrase", (t) => checkJapaneseWrapping(t, true));
 
 test("a malformed attempt cannot unlock a decision or overwrite other keys", async (t) => {
   const page = await open(t);

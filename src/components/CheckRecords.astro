@@ -1,19 +1,20 @@
 ---
 import { checks } from "../data/checks";
+import Phrases from "./Phrases.astro";
 ---
 
 <div aria-hidden="true" class="mt-3 hidden grid-cols-[1fr_1.15fr_8rem] gap-x-3 rounded-t-lg border border-b-0 border-line bg-subtle px-4 py-2 text-sm font-semibold text-muted sm:grid">
-  <span>設定と判定</span><span>仕様</span><span>結果</span>
+  <span>ケースと判定</span><span>仕様</span><span>結果</span>
 </div>
 <ol class="divide-y divide-line rounded-lg border border-line text-sm leading-6 max-sm:mt-3 sm:rounded-t-none" role="list">
   {Object.entries(checks).map(([key, record]) => (
     <li class="grid items-center gap-x-3 px-4 py-2 sm:py-3 sm:grid-cols-[1fr_1.15fr_8rem]">
       <span>
         <strong class="block">{record.label}</strong>
-        <span class="mr-2 text-muted">判定</span>{record.decision}
+        <span class="mr-2 text-muted">判定</span><Phrases text={record.decision} />
       </span>
       <span>
-        <span class="mr-2 text-muted sm:sr-only">仕様</span>{record.conditions}
+        <span class="mr-2 text-muted sm:sr-only">仕様</span><Phrases text={record.conditions} />
         {key !== "fixed" && (
           <span
             data-intent={key}

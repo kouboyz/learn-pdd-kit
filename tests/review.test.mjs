@@ -34,9 +34,9 @@ for (const intent of ["required", "unspecified"]) {
 
 test("the three records and counterexample match docs/vision.md", () => {
   assert.deepEqual(Object.values(checks), [
-    { label: "01 元の依頼だけ", decision: "全員を拒否", conditions: "違えば拒否", result: "PASS" },
-    { label: "02 一致時の許可を追加", decision: "全員を拒否", conditions: "違えば拒否、正しければ許可", result: "COUNTEREXAMPLE" },
-    { label: "03 ログイン判定を修正", decision: "一致したときだけ許可", conditions: "違えば拒否、正しければ許可", result: "PASS" },
+    { label: "ケース01 元の依頼だけ", decision: "全員を拒否", conditions: "違えば拒否", result: "PASS" },
+    { label: "ケース02 条件を追加", decision: "全員を拒否", conditions: "違えば拒否、正しければ許可", result: "COUNTEREXAMPLE" },
+    { label: "ケース03 判定を修正", decision: "一致したときだけ許可", conditions: "違えば拒否、正しければ許可", result: "PASS" },
   ]);
   assert.equal(counterexample.input, "matches = TRUE");
   assert.equal(counterexample.output, "allowed = FALSE");

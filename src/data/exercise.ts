@@ -35,6 +35,9 @@ export const planning = {
   intent: "意図を確認",
   spec: "検証計画を作成",
   description: ["PDD Kitで検証計画を作るための", "エージェント向けの作業手順です。"],
+  definition: "スキルはAIエージェント向けの手順書です。PDD Kitの「pdd-plan」には、検証計画の立て方が書かれています。",
+  example: "演習2でエージェントが質問したのは、パスワードが正しいときの動作です。演習3では、回答をもとに条件と仮定を分けて草案にまとめました。",
+  simulation: "この演習では手順の一部を再現しています。ブラウザでスキルは実行していません。",
 } as const;
 export const reviewPlan = "回答をもとに草案を作りました。条件と仮定を確認してください。";
 export const decisionScope = [

@@ -29,7 +29,7 @@ export const guidance = {
   spec: {
     stage: "仕様",
     prompt: "ログイン判定が守る条件と、前提にする仮定を分けてください。",
-    explanation: "ここでは、エージェントがスキル「pdd-plan」を使って、演習2での回答を検証計画に反映する流れを再現しています。実際のプロジェクトでは、plans/__plan__.md から各処理の仕様と仮定をたどれます。",
+    explanation: "実際のプロジェクトでは、plans/__plan__.md から各処理の仕様と仮定をたどれます。草案を承認する前に、照合結果を正しいと仮定してよいか確かめましょう。",
     source: `${readme}#review-the-plan`,
   },
   predict: {

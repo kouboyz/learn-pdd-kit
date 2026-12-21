@@ -45,9 +45,9 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
 <ReviewStep step="records">
   <Fragment slot="title">
     <span data-mode="first" hidden>モデル検査の記録を読む</span>
-    <span data-current="unspecified" hidden>01 元の依頼だけで比べる</span>
-    <span data-current="required" hidden>02 両条件で判定を見直す</span>
-    <span data-mode="fixed" hidden>03 判定を直した結果を読む</span>
+    <span data-current="unspecified" hidden>元の依頼だけで比べる</span>
+    <span data-current="required" hidden>両方の条件で判定を見直す</span>
+    <span data-mode="fixed" hidden>判定を直した結果を読む</span>
   </Fragment>
   <IdeWorkspace step="records">
     <Fragment slot="document">
@@ -71,56 +71,62 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
       </div>
       <div class="ide-results">
         <p class="ide-note">{checking.scope}</p>
-        <ol aria-label="検査した設定" role="list">
+        <p class="ide-note">{checking.cases}</p>
+        <ol aria-label="検査したケース" role="list">
           {recordKeys.map((key) => (
             <li data-record={key} hidden>
               <div class="flex flex-wrap items-center gap-x-2">
                 <strong>{checks[key].label}</strong>
-                <span data-current={key} hidden class="ide-current">比較中</span>
                 <code class={checks[key].result === "COUNTEREXAMPLE" ? "ide-fail" : "ide-pass"}>{checks[key].result}</code>
               </div>
-              <div><span class="ide-muted">判定</span> {checks[key].decision}</div>
-              <div><span class="ide-muted">仕様</span> {checks[key].conditions}</div>
+              <p>
+                <span class="ide-muted">判定</span> <Phrases text={checks[key].decision} />
+                <span data-current={key} hidden class="ide-current float-right">比較中</span>
+              </p>
+              <p><span class="ide-muted">仕様</span> <Phrases text={checks[key].conditions} /></p>
             </li>
           ))}
         </ol>
         <div data-record="required" hidden class="ide-trace">
-          <h3>02の反例（条件に違反する例）</h3>
-          <p><code>AllowMatch</code>{counterexample.explanation}</p>
+          <h3>ケース02の反例（条件違反の例）</h3>
+          <p><code>AllowMatch</code>（正しければ許可）</p>
+          <p><Phrases text={counterexample.explanation} /></p>
           <p>
             <span class="inline-block"><code>{counterexample.input}</code>（一致）</span>
             <span class="inline-block">→ <code>{counterexample.output}</code>（拒否）</span>
           </p>
         </div>
         <p data-record="fixed" hidden class="mt-3">
-          03では <code>DenyAll</code> を <code>TRUE</code>（全員を拒否）から <code>FALSE</code>（一致時だけ許可）に変更しました。
+          <span class="block">ケース03での変更　<code>DenyAll</code></span>
+          <span class="inline-block"><code>TRUE</code>（全員を拒否）</span>
+          <span class="inline-block">→ <code>FALSE</code>（一致時だけ許可）</span>
         </p>
       </div>
     </Fragment>
     <div data-mode="first compare" hidden>
-      <p data-record="unspecified" hidden class="mb-2">{checking.gap}</p>
+      <p data-record="unspecified" hidden class="mb-2"><Phrases text={checking.gap} /></p>
     </div>
     <div data-mode="fixed" hidden class="space-y-3">
-      <p>{checking.fix}</p>
+      <p><Phrases text={checking.fix} /></p>
       <ReviewButton action="review">模擬PRに戻る</ReviewButton>
     </div>
     <div data-mode="first compare" hidden>
       <div data-toggle="add" hidden class="space-y-3">
-        <p data-mode="first" hidden>{checking.add}</p>
-        <p data-mode="compare" hidden>{checking.restore}</p>
+        <p data-mode="first" hidden><Phrases text={checking.add} /></p>
+        <p data-mode="compare" hidden><Phrases text={checking.restore} /></p>
         <ReviewButton action="toggle" command={checkCommand(configFiles.required)}>
-          <span data-mode="first" hidden>「正しければ許可」を加える</span>
-          <span data-mode="compare" hidden>02の両条件に戻す</span>
+          <span data-mode="first" hidden>ケース02と比べる</span>
+          <span data-mode="compare" hidden>ケース02の条件に戻す</span>
         </ReviewButton>
       </div>
       <div data-toggle="remove" hidden class="space-y-3">
-        <p>{checking.remove}</p>
-        <ReviewButton action="toggle" command={checkCommand(configFiles.unspecified)}>「正しければ許可」を外す</ReviewButton>
+        <p><Phrases text={checking.remove} /></p>
+        <ReviewButton action="toggle" command={checkCommand(configFiles.unspecified)}>ケース01（元の依頼）と比べる</ReviewButton>
       </div>
       <div data-fix hidden>
-        <p class="mb-3">{checking.goal}</p>
+        <p class="mb-3"><Phrases text={checking.goal} /></p>
         <ReviewButton action="fix" command={checkCommand(configFiles.fixed)}>一致時だけ許可に直す</ReviewButton>
-        <div><ReviewButton action="toggle" command={checkCommand(configFiles.unspecified)} kind="link">01の仕様に戻して比較</ReviewButton></div>
+        <div><ReviewButton action="toggle" command={checkCommand(configFiles.unspecified)} kind="link">ケース01の仕様に戻して比較</ReviewButton></div>
       </div>
       <details id="command-practice" class="mt-2 text-sm leading-6">
         <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-[#8cc5ff]">コマンド入力を試す（任意）</summary>
@@ -150,6 +156,7 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
     <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">モデル検査の用語と結果の読み方</summary>
     <dl class="divide-y divide-line rounded-lg border border-line bg-subtle px-4">
       {[
+        { term: "ケース番号", meaning: checking.numbering },
         { term: "TLA+", meaning: checking.language },
         { term: "TLC", meaning: checking.tool },
         { term: checks.unspecified.result, meaning: checking.pass, record: "unspecified" },

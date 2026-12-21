@@ -1,6 +1,6 @@
 ---
 import {
-  answers, assumptions, decisionScope, rejectMismatch, reviewPlan,
+  answers, assumptions, decisionScope, planning, rejectMismatch, reviewPlan,
 } from "../data/exercise";
 import IdeWorkspace from "./IdeWorkspace.astro";
 import Phrases from "./Phrases.astro";
@@ -31,4 +31,12 @@ import ReviewButton from "./ReviewButton.astro";
     <p><Phrases text={reviewPlan} /></p>
     <ReviewButton action="confirm">この仕様で検査に進む</ReviewButton>
   </IdeWorkspace>
+  <details slot="glossary" class="text-sm leading-6">
+    <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-accent">「pdd-plan」はどんなスキル？</summary>
+    <div class="space-y-2 rounded-lg bg-subtle px-4 py-3 sm:px-5">
+      <p>{planning.definition}</p>
+      <p>{planning.example}</p>
+      <p class="text-muted">{planning.simulation}</p>
+    </div>
+  </details>
 </ReviewStep>
