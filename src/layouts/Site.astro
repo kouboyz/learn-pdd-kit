@@ -57,5 +57,25 @@ const logo = `${import.meta.env.BASE_URL}book.svg`;
         <a class="inline-flex min-h-11 items-center text-accent hover:underline" href="https://creativecommons.org/licenses/by/4.0/deed.ja" rel="license">教材 CC BY 4.0</a>
       </div>
     </footer>
+    <script>
+      // Browsers without Japanese phrase breaking can split even short katakana words.
+      if (!CSS.supports("word-break", "auto-phrase")) {
+        const prose = "p, p span, p strong, h1, dd, dd span, blockquote, summary, small, .tools > span";
+        for (const el of document.querySelectorAll(`main :is(${prose}):not(.flex)`)) {
+          for (const node of [...el.childNodes]) {
+            if (!(node instanceof Text)) continue;
+            const parts = node.data.split(/([ァ-ヺー]{2,})/u);
+            if (parts.length === 1) continue;
+            node.replaceWith(...parts.map((part, i) => {
+              if (i % 2 === 0) return part;
+              const word = document.createElement("span");
+              word.className = "break-keep";
+              word.textContent = part;
+              return word;
+            }));
+          }
+        }
+      }
+    </script>
   </body>
 </html>

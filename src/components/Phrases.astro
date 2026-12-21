@@ -1,0 +1,9 @@
+---
+interface Props {
+  text: string | readonly string[];
+}
+
+const { text } = Astro.props;
+const parts = typeof text === "string" ? text.split(/(?<=[、。？])/) : text;
+---
+{parts.map((part) => <span class="inline-block max-w-full">{part}</span>)}

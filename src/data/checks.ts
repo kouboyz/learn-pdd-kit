@@ -1,6 +1,9 @@
 import { version } from "./pddKit.ts";
 
-export const modelChecking = "判定の仕組みを単純化したものが「モデル」です。モデルで起こりうる動作が仕様に合うかを、モデル検査で調べます。";
+export const modelChecking = [
+  "判定の仕組みを単純化したものが", "「モデル」です。",
+  "モデルで起こりうる動作が", "仕様に合うかを、", "モデル検査で調べます。",
+];
 export const predictionContext = "利用者が困る動作を今の仕様で見つけられるか試すため、この教材ではわざと全員を拒否する判定を用意しました。";
 
 export const predictions = {
