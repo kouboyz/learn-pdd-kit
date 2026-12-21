@@ -22,16 +22,17 @@ flowchart LR
 
 **Caption:** 通常の書き込みに失敗しても演習を続けられる。やり直しの保存に失敗したら元の場面を保つ。
 
-復元または前の更新で得た試行に16種類の操作を渡す。確認済みのやり直しを除き、完了済みの試行は動かさない。異なるタブで更新されていたら再読み込みを促す。ロックがない環境の同時書き込みは対象外。
+復元または前の更新で得た試行に17種類の操作を渡す。演習5ではテストの依頼、模擬結果の表示、結果の確認を別々に保存する。確認済みのやり直しを除き、完了済みの試行は動かさない。異なるタブで更新されていたら再読み込みを促す。ロックがない環境の同時書き込みは対象外。
 
 ## Decisions
 
 - **今回の前提**　保存ごとに更新 ID を変える。比較の切り替えは1回と2回で奇数・正の偶数を表す。読み込み不能で開始した場合は画面内だけでやり直し、以前の保存記録を保護する。
+- **保存形式**　新たに書き込む記録はすべて版2とする。版1からの再開時にも、保存直前の照合には元の文字列を使い、更新が成功したときにだけ版2に切り替える。
 - **確認待ち**　人による意図の確認と異なるモデル系統による承認は未完了。有限モデルの検査と実装のテストまでを扱う。
 
 # Entrypoints
 
-## 1. [`updateProgress`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/progress.ts#L67-L99)
+## 1. [`updateProgress`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/progress.ts#L75-L107)
 
 - **Description:** 現在の試行と操作を受け取り、保存の成否を区別して画面に返す.
 
@@ -40,7 +41,7 @@ flowchart LR
 <details>
 <summary>Formal model</summary>
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L20-L27)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L20-L27)
 
 ```tla
 \* Every accepted forward action saves the complete new attempt on a successful write.
@@ -53,7 +54,7 @@ CommitForward ==
                ELSE t.screen = goal /\ t.access = "clean" /\ t.actions = t.stored
 ```
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L39-L42)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L39-L42)
 
 ```tla
 \* Reading a completed attempt cannot change it, even when a hidden reconsider action is submitted.
@@ -62,7 +63,7 @@ ReadOnly ==
         \A a \in Inputs \ {"restart"}, ok \in BOOLEAN : Attempt(a, ok) = Current
 ```
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L44-L48)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L44-L48)
 
 ```tla
 \* Neither a stale reader nor a failed reset can overwrite an existing record.
@@ -72,7 +73,7 @@ ResetBarrier ==
       /\ (access # "denied" => \A a \in {"restart", "reconsider"} : Attempt(a, FALSE) = Current)
 ```
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L50-L58)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L50-L58)
 
 ```tla
 \* A confirmed restart saves only the initial page and reconsider keeps only the request.
@@ -86,7 +87,7 @@ FreshAttempt ==
                   Attempt("reconsider", TRUE) = intent)
 ```
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L60-L74)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L60-L74)
 
 ```tla
 \* Storage failure preserves the durable path and leaves accepted forward actions usable in memory.
@@ -122,7 +123,7 @@ flowchart LR
 
 **Formal model**
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L20-L27)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L20-L27)
 
 ```tla
 \* Every accepted forward action saves the complete new attempt on a successful write.
@@ -164,7 +165,7 @@ flowchart LR
 
 **Formal model**
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L39-L42)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L39-L42)
 
 ```tla
 \* Reading a completed attempt cannot change it, even when a hidden reconsider action is submitted.
@@ -202,7 +203,7 @@ flowchart LR
 
 **Formal model**
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L44-L48)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L44-L48)
 
 ```tla
 \* Neither a stale reader nor a failed reset can overwrite an existing record.
@@ -241,7 +242,7 @@ flowchart LR
 
 **Formal model**
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L50-L58)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L50-L58)
 
 ```tla
 \* A confirmed restart saves only the initial page and reconsider keeps only the request.
@@ -284,7 +285,7 @@ flowchart LR
 
 **Formal model**
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L60-L74)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L60-L74)
 
 ```tla
 \* Storage failure preserves the durable path and leaves accepted forward actions usable in memory.

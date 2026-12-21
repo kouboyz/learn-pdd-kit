@@ -25,10 +25,10 @@ Shared vocabulary for humans and agents.
 ## モデルの読み方
 
 **復元**:
-[`Accepted`](../../../src/lib/Progress.model/MCProgress.tla) は操作列が有効かを示す。`Fits` は12手以内という条件。`Restore` は有効な列なら再生後の状態、不正な列なら初期状態。
+[`Accepted`](../../../src/lib/Progress.model/MCProgress.tla) は操作列が有効かを示す。`Fits` は13手以内という条件。`Restore` は有効な列なら再生後の状態、不正な列なら初期状態。
 
 **更新**:
-[`Inputs`](../../../src/lib/Review.model/Review.tla) は16種類の操作。`Advance` は演習単体の次の状態。`Submit` は[保存まで含む操作結果](../../../src/lib/Progress.model/Progress.tla)。
+[`Inputs`](../../../src/lib/Review.model/Review.tla) は17種類の操作。`Advance` は演習単体の次の状態。`Submit` は[保存まで含む操作結果](../../../src/lib/Progress.model/Progress.tla)。
 
 **操作結果**:
 [`Current`](../../../src/lib/Progress.model/ProgressSpec.tla) は今の画面、画面内の列、保存列、読み書きの状態の組。`Attempt(a, ok)` は操作 `a` を試した後の組で、`ok` は書き込む場合の成否。
@@ -64,18 +64,18 @@ _Avoid_: SPOT
 ## Trusted Computing Base
 
 **演習の遷移と復元** *(assumed)*:
-操作名と状態をモデルに正しく写せると仮定する。JSON の解析と版・更新 ID の検査は実装側で扱う。→ [復元処理](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/progress.ts#L20-L40)
+操作名と状態をモデルに正しく写せると仮定する。JSON の解析、版・更新 ID の検査、版1から版2への操作列の変換は実装側で扱う。→ [操作列の再生](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/progress.ts#L21-L48)
 
 **保存先と更新 ID** *(assumed)*:
-書き込み失敗時には以前の値が残り、更新ごとに発行する ID は衝突しないと仮定する。→ [保存処理](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/progress.ts#L80-L89)
+書き込み失敗時には以前の値が残り、更新ごとに発行する ID は衝突しないと仮定する。→ [照合と ID の発行](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/progress.ts#L88-L97)
 
 **タブ間の排他** *(assumed)*:
-モデルでは照合と書き込みを1手とする。Web Locks を使わない場合、照合後に別タブが書き込む競合は範囲外。→ [ロックの取得](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/progress.ts#L91-L98)
+モデルでは照合と書き込みを1手とする。Web Locks を使わない場合、照合後に別タブが書き込む競合は範囲外。→ [ロックの取得](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/progress.ts#L99-L106)
 
 **トップの操作** *(assumed)*:
-途中からでも完了後でもやり直しの入力は確認済みと仮定する。 → [トップ](https://github.com/kouboyz/learn-pdd-kit/blob/5757425b10954973985a84ce1de093b1c6530efb/src/scripts/home.ts#L28-L38)
+途中からでも完了後でもやり直しの入力は確認済みと仮定する。 → [トップ](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/scripts/home.ts#L28-L38)
 
 **演習画面の操作** *(assumed)*:
-やり直しの入力は学習者が確認したものと仮定する。確認画面や通知の表示はブラウザで調べる。 → [演習](https://github.com/kouboyz/learn-pdd-kit/blob/5757425b10954973985a84ce1de093b1c6530efb/src/scripts/review.ts#L53-L78)
+やり直しの入力は学習者が確認したものと仮定する。確認画面や通知の表示はブラウザで調べる。 → [演習](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/scripts/review.ts#L115-L125)
 
 </details>

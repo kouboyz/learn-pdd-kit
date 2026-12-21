@@ -4,7 +4,9 @@
 
 ## 見直す操作とやり直す操作
 
-[振り返り](../../../src/components/Reflection.astro)では保存時の判断とその根拠を読みます。以前からある [`advance`](../review/advance.md) 単体では、完了後にも回答を選び直せます。そこで [`updateProgress`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/progress.ts#L60-L99) は完了後、最初からやり直す操作だけを受け付けます。記録の開閉や[再読み込み](read_progress.md)で更新 ID も変わりません。
+[振り返り](../../../src/components/Reflection.astro)では保存時の判断とその根拠を読みます。以前からある [`advance`](../review/advance.md) 単体では、完了後にも回答を選び直せます。そこで [`updateProgress`](../../../src/lib/progress.ts) は完了後、最初からやり直す操作だけを受け付けます。記録の開閉や[再読み込み](read_progress.md)で更新 ID も変わりません。
+
+版1の記録から再開するときは、[変換済みの操作列](read_progress.md#演習5の再開地点)と、読み込んだ文字列を分けて保持します。保存直前にその文字列と照合してから、更新後の列を版2で保存します。これにより、復習のために開いただけの版1の記録はそのまま残せます。
 
 | 受理する操作 | 保存する内容 |
 | --- | --- |
@@ -24,10 +26,10 @@
 
 [仕様](../../../src/lib/Progress.model/ProgressSpec.tla)の `CommitForward` と `FailureSafety` で、操作の受理、保存の成否、画面と保存列の関係を調べます。`ReadOnly` は復習、`FreshAttempt` は2種類のやり直しの成功、`ResetBarrier` は古いタブと失敗したやり直しの影響を調べます。[MCProgress](../../../src/lib/Progress.model/MCProgress.tla) は保存成功時の画面と別タブからのやり直しを別々に記録します。`LessonOrder` で [Phase 4-A の条件](../../../src/lib/Review.model/ReviewSpec.tla)も確認します。
 
-[照合スクリプト](../../../src/lib/Progress.model/crosscheck/replay.mjs)は実際の2関数に保存先の代役を渡し、次の2,145列を作ります。
+[照合スクリプト](../../../src/lib/Progress.model/crosscheck/replay.mjs)は実際の2関数に保存先の代役を渡し、版2の記録を使って次の2,549列を作ります。
 
-- 保存可能な62通り × 16操作 × 書き込み成功・失敗の2条件で1,984列。無効な操作はどちらでも書き込みません。
-- 空でない61通りで、読み取り拒否、画面内の操作、再読み込み、別タブのやり直し、古いタブの更新、再読み込みを順に試します。
+- 保存可能な70通り × 17操作 × 書き込み成功・失敗の2条件で2,380列。無効な操作はどちらでも書き込みません。
+- 空でない69通りで、読み取り拒否、画面内の操作、再読み込み、別タブのやり直し、古いタブの更新、再読み込みを順に試します。
 - 固定シード `phase4b` で各16操作の100列を加えます。
 
 [Replay.tla](../../../src/lib/Progress.model/crosscheck/Replay.tla) は画面、画面内の列、保存列、読み書きの状態を各手で照合します。保存列の長さにかかわらず、復元結果が実測と一致することを求めます。さらに各項目を1つずつ変えた候補をモデルが許さないか調べます。再読み込み時にこの追加検査を行うのは、TLC が再帰的な復元処理を繰り返し展開するため、保存列が0～1手の場合だけです。各列の終端まで到達したことを状態の出力から確認します。

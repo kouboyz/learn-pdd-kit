@@ -22,16 +22,19 @@ flowchart LR
 
 **Caption:** 復元時に記録を書き換えない。回答や判断は受理できた操作から求める。
 
-同一オリジンの専用キーを読み取る。記録なしなら依頼、不正なら警告付きの依頼、読み込み不能ならこの画面だけで学習する。JSON と版の検査は[単体テスト](../../../tests/progress.test.mjs)で扱う。TLC には解析後の操作列を与える。
+演習5で中断したとき、テストコードを読む場面と模擬結果を読む場面を区別して再開する。照合テストを直接依頼した場合も、マージを試してから依頼した場合も同じ順序を守る。
+
+同一オリジンの専用キーを読み取る。記録なしなら依頼、不正なら警告付きの依頼、読み込み不能ならこの画面だけで学習する。JSON の解析、版の検査、旧版の変換は[単体テスト](../../../tests/progress.test.mjs)で扱う。TLC には変換後の操作列を与える。
 
 ## Decisions
 
-- **今回の前提**　初回回答と比較中の条件を分ける。保存形式は版1の1件に限り、整合した履歴を誰が作ったかは認証しない。
+- **今回の前提**　初回回答と比較中の条件を分ける。保存は1件に限り、整合した履歴を誰が作ったかは認証しない。
+- **旧版の扱い**　版1の `ask` 直後はすでに模擬結果の画面だった。版1に限り、復元時に `ask` の直後に `runTests` を補って再開地点と判断を保つ。版1に `runTests` が含まれる場合や、版2で `ask` から直接 `read` に進む場合は列全体を無効にする。
 - **確認待ち**　人による意図の確認と異なるモデル系統による承認は未完了。有限モデルの検査と実装のテストまでを扱う。
 
 # Entrypoints
 
-## 1. [`readProgress`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/progress.ts#L42-L58)
+## 1. [`readProgress`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/progress.ts#L50-L66)
 
 - **Description:** 保存値を検査して現在の演習を復元し、使えない記録では理由を区別して依頼に戻す.
 
@@ -40,7 +43,7 @@ flowchart LR
 <details>
 <summary>Formal model</summary>
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L9-L12)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L9-L12)
 
 ```tla
 \* The saved attempt restores the last successful checkpoint even after later write failures.
@@ -49,7 +52,7 @@ Checkpoint ==
       /\ (access = "clean" => <<local, screen>> = <<durable, checkpoint>>)
 ```
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L16-L18)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L16-L18)
 
 ```tla
 \* The in-memory path restores the exact page, including the first choices and comparison mode.
@@ -57,7 +60,7 @@ RoundTrip ==
     (Fits(local) /\ Accepted(local)) /\ Restore(local) = screen
 ```
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L29-L37)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L29-L37)
 
 ```tla
 \* A rejected action, a reset command or a third toggle invalidates the whole saved path.
@@ -87,7 +90,7 @@ flowchart LR
 
 **Formal model**
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L9-L12)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L9-L12)
 
 ```tla
 \* The saved attempt restores the last successful checkpoint even after later write failures.
@@ -125,7 +128,7 @@ flowchart LR
 
 **Formal model**
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L16-L18)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L16-L18)
 
 ```tla
 \* The in-memory path restores the exact page, including the first choices and comparison mode.
@@ -158,11 +161,11 @@ flowchart LR
   A["必須を選び合格を予想"] --> B["比較を抜いて修正を追記"] --> C["列を無効と判定"]
 ```
 
-**Caption:** 正しい接頭部分だけを復元しない。照合例の確認を抜いた最終判断も同様に拒否する。
+**Caption:** 正しい接頭部分だけを復元しない。テストコードから模擬結果を飛ばした操作や、結果の確認を抜いた最終判断も拒否する。
 
 **Formal model**
 
-[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/41d103f2356127c34be57ee7e87988266cc76096/src/lib/Progress.model/ProgressSpec.tla#L29-L37)
+[`ProgressSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Progress.model/ProgressSpec.tla#L29-L37)
 
 ```tla
 \* A rejected action, a reset command or a third toggle invalidates the whole saved path.
@@ -187,6 +190,19 @@ Scenario: 比較を抜いた列を受け入れない
   Given 必須を選び合格を予想
   When 比較を抜いて修正を追記
   Then 列を無効と判定
+```
+
+</details>
+
+<details>
+<summary>Scenario: テストコードを開いたところから再開する</summary>
+
+```gherkin
+@test @checked @SpotTestCode
+Scenario: テストコードを開いたところから再開する
+  Given 照合テストを依頼した直後の版2の記録がある
+  When 演習を再開する
+  Then テストコードが開き、模擬結果を表示するまで判断に進めない
 ```
 
 </details>

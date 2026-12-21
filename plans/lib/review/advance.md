@@ -8,7 +8,7 @@ Status: draft
 
 # Summary
 
-- **What it does:** 回答を決め、仕様の比較と照合例の確認を経て、判断を振り返れる。
+- **What it does:** 回答を決め、仕様の比較、照合テストの作成依頼と模擬実行、結果の確認を経て、判断を振り返れる。
 - **Entrypoints:**
   - `advance`: 現在の状態と操作から次の状態を返し、今できない操作では状態を保つ.
 
@@ -17,24 +17,26 @@ Status: draft
 ```mermaid
 flowchart TD
   A["回答と予想"] --> B["両仕様を比較して修正"] --> C["PR に戻る"]
-  C -->|直接| D["照合を依頼"]
+  C -->|直接| D["テストコードの作成を依頼"]
   C -->|先にマージ| E["未確認の説明"] --> D
-  D --> F["2例を確認"] --> G["最終判断"] --> H["振り返り"]
+  D --> I["IDE でコードを読み模擬実行"] --> F["2例を確認"] --> G["最終判断"] --> H["振り返り"]
 ```
 
 **Caption:** 最初にマージを選んでも、照合の確認に戻る。振り返りでやり直すと、最初の依頼に戻る。
 
-対象は単一の演習で初期状態から到達できる状態。入力は Action の16種類。外部への送信や保存は含めない。TLC はモデルを検査し、実装との対応はテストで調べる。
+対象は単一の演習で初期状態から到達できる状態。入力は Action の17種類。外部への送信や保存は含めない。TLC はモデルを検査し、実装との対応はテストで調べる。
 
 ## Decisions
 
 - **教材からの解釈**　比較した記録が必要な理由は、同じ判定でも条件を足すと反例が現れると学ぶため。修正時は強い条件を保つ。
 - **模擬 IDE での操作**　同じ PR の依頼、回答、計画の草案、検査の記録を順にたどる。資料とチャットの切り替えは演習を進めず、回答や予想を上書きしない。再開時はその段階で読む資料や会話を開く。修正後の記録を読んでから PR の判断へ戻る。
-- **確認待ち**　この解釈で進める。人による意図の確認と異なるモデル系統によるレビューは未完了。
+- **Answer:** 演習 3 で置いた仮定をもとに、同じ IDE でエージェントにテストコードを作ってもらい、ターミナルで実行する流れを体験する。[設計方針](../../../docs/vision.md#入門演習でひとつの-pr-をレビューする)
+- **検査の範囲**　作成依頼、模擬実行、結果確認を別の操作として扱う。確認できるのは照合の2例。入力文字列、テストコードの実行、照合の正しさは進行モデルの外にある。
+- **確認待ち**　異なるモデル系統によるレビューは未完了。
 
 # Entrypoints
 
-## 1. [`advance`](https://github.com/kouboyz/learn-pdd-kit/blob/3c0ee623ff390da6ba393f0d7286526a90abf816/src/lib/review.ts#L47-L97)
+## 1. [`advance`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/review.ts#L47-L100)
 
 - **Description:** 現在の状態と操作から次の状態を返し、今できない操作では状態を保つ.
 
@@ -43,7 +45,7 @@ flowchart TD
 <details>
 <summary>Formal model</summary>
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L23-L28)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L24-L29)
 
 ```tla
 \* The first answer and prediction stay with the attempt through reflection.
@@ -54,7 +56,7 @@ KeepChoices ==
     /\ (s.step \in {"spec", "predict", "records"} \cup AfterFix) <=> s.initialIntent \in Answers
 ```
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L40-L45)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L41-L46)
 
 ```tla
 \* Repair follows comparison with both conditions active and precedes PR review.
@@ -65,12 +67,13 @@ RepairOrder ==
     /\ IF InRecords THEN Selection ELSE s.mode = "-" /\ s.condition = "-"
 ```
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L47-L55)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L48-L57)
 
 ```tla
-\* Both routes require requesting and acknowledging the examples before the final choice.
+\* Both routes require requesting test code, running the simulated tests and acknowledging the results before the final choice.
 DecisionOrder ==
     /\ (s.step \in AfterRequest) <=> "ask" \in events
+    /\ (s.step \in AfterRun) <=> "runTests" \in events
     /\ (s.step \in {"decide", "reflection"}) <=> "read" \in events
     /\ (s.step = "reflection") <=> (s.decision \in Choices)
     /\ Value(s.decision) = (events \cap Choices)
@@ -79,7 +82,7 @@ DecisionOrder ==
     /\ (s.step = "gap") <=> ("earlyMerge" \in events /\ "ask" \notin events)
 ```
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L57-L62)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L59-L64)
 
 ```tla
 \* Restart clears the attempt at reflection and reconsider returns to the question.
@@ -90,7 +93,7 @@ CleanStart ==
     IN Move(s, "restart") = restart /\ Move(s, "reconsider") = reconsider /\ clean
 ```
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L79-L85)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L82-L88)
 
 ```tla
 \* Only the actions available at this stage change the attempt.
@@ -102,7 +105,7 @@ StageActions ==
         /\ (s.step \in {"predict", "records"} \cup AfterFix) <=> "confirm" \in events
 ```
 
-[`ReviewClients.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewClients.tla#L20-L25)
+[`ReviewClients.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewClients.tla#L20-L25)
 
 ```tla
 \* Each answer and prediction permits both routes and both final decisions without a reset.
@@ -129,7 +132,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L23-L28)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L24-L29)
 
 ```tla
 \* The first answer and prediction stay with the attempt through reflection.
@@ -169,7 +172,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L40-L45)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L41-L46)
 
 ```tla
 \* Repair follows comparison with both conditions active and precedes PR review.
@@ -198,23 +201,24 @@ Scenario: 未指定から強い仕様に切り替えて修正する
 </details>
 
 <details>
-<summary>Both routes require requesting and acknowledging the examples before the final choice.</summary>
+<summary>Both routes require requesting test code, running the simulated tests and acknowledging the results before the final choice.</summary>
 
 ```mermaid
 flowchart LR
-  n00["直接依頼 または 先にマージしてから依頼"] --> n01["2例を確認"] --> n02["マージか保留"]
+  n00["直接依頼 または 先にマージしてから依頼"] --> n03["コードを模擬実行"] --> n01["2例を確認"] --> n02["マージか保留"]
 ```
 
-**Caption:** どちらの経路でも最終判断の前に依頼と確認が必要で、振り返りで経路と判断を区別できる。
+**Caption:** どちらの経路でも最終判断の前に作成依頼、模擬実行、結果の確認が必要で、振り返りで経路と判断を区別できる。
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L47-L55)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L48-L57)
 
 ```tla
-\* Both routes require requesting and acknowledging the examples before the final choice.
+\* Both routes require requesting test code, running the simulated tests and acknowledging the results before the final choice.
 DecisionOrder ==
     /\ (s.step \in AfterRequest) <=> "ask" \in events
+    /\ (s.step \in AfterRun) <=> "runTests" \in events
     /\ (s.step \in {"decide", "reflection"}) <=> "read" \in events
     /\ (s.step = "reflection") <=> (s.decision \in Choices)
     /\ Value(s.decision) = (events \cap Choices)
@@ -232,7 +236,7 @@ DecisionOrder ==
 @test @checked @SpotEarlyAttempt
 Scenario: 先にマージしても照合の依頼に戻れる
   Given 必須を選び合格を予想し、PR で先にマージを試した
-  When 未確認のまま判断を試し、依頼と確認の後に保留する
+  When 未確認のまま判断を試し、テストコードを依頼して模擬実行し、結果を確認した後に保留する
   Then 早すぎる判断は拒否され、先にマージを試した経路と最終的な保留が残る
 ```
 
@@ -245,7 +249,7 @@ Scenario: 先にマージしても照合の依頼に戻れる
 @test @checked @SpotDirectRequest
 Scenario: 直接依頼して確認する
   Given 未指定を選び違反を予想し、修正して PR に戻った
-  When 照合を頼み、確認の前後でマージを試す
+  When テストコードを依頼し、模擬実行と結果確認の前後でマージを試す
   Then 確認後だけマージでき、直接依頼した経路が残る
 ```
 
@@ -266,7 +270,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L57-L62)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L59-L64)
 
 ```tla
 \* Restart clears the attempt at reflection and reconsider returns to the question.
@@ -320,7 +324,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewSpec.tla#L79-L85)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L82-L88)
 
 ```tla
 \* Only the actions available at this stage change the attempt.
@@ -374,7 +378,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewClients.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/644fea9c08b297fb332446e4391c1226ae3eb886/src/lib/Review.model/ReviewClients.tla#L20-L25)
+[`ReviewClients.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewClients.tla#L20-L25)
 
 ```tla
 \* Each answer and prediction permits both routes and both final decisions without a reset.
@@ -394,7 +398,7 @@ CanFinish ==
 @test @checked @CanFinish
 Scenario: 必須から直接依頼して保留できる
   Given 依頼から必須を選び違反を予想する
-  When 条件を外して戻し、修正して PR で直接依頼し、確認後に保留する
+  When 条件を外して戻し、修正して PR で直接依頼し、模擬実行と結果確認の後に保留する
   Then 必須、違反予想、直接依頼、保留を記録した振り返りに着く
 ```
 

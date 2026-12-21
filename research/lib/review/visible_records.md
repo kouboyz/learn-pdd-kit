@@ -18,6 +18,6 @@
 
 [実装](../../../src/lib/review.ts)の `visibleRecords` に対し、[RecordList](../../../src/lib/Review.model/ReviewSpec.tla) は受理した操作の履歴を使う。比較前は初回の1件、比較後は `unspecified, required`、修正後は末尾に `fixed` が加わる。記録の段階を離れたら空にする。繰り返し条件を外しても比較済みの記録は減らない。
 
-[再生](advance.md#proof-strategy)では到達62状態でキーの並びも照合した。`SpotRequiredFirst` と `SpotAddedRequirement` が具体例。[テスト](../../../tests/review.test.mjs)は記録の内容も調べる。ブラウザが実際に何行表示したかや、ログイン判定の再検査は含まない。
+[再生](advance.md#proof-strategy)では到達70状態でキーの並びも照合した。`SpotRequiredFirst` と `SpotAddedRequirement` が具体例。[テスト](../../../tests/review.test.mjs)は記録の内容も調べる。ブラウザが実際に何行表示したかや、ログイン判定の再検査は含まない。
 
 `RecordList` が正しくても、別の行に反例を付けたり、振り返りで最初の回答を取り違えたりする表示上の誤りは残り得る。[ブラウザテスト](../../../tests/browser-progress.mjs)で両方の回答から進み、比較前後と復習時の表示を確かめる。判断に使うモデル検査の記録、照合の模擬テスト2例、実装との未確認の対応も画面で区別する。判断理由は入力や保存を求めず、既存の操作列で復習できる。

@@ -8,6 +8,8 @@
 
 [振り返りの文面](../../../src/data/reflection.ts)は最初の回答で変わる。早期マージを試したか、最後に何を判断したかでも変わる。予想と違っても先へ進める。正誤で経路を閉じると、この学び方が成立しない。
 
+演習 3 では照合結果を正しいと仮定し、照合後の判定をモデル化した。演習 5 では、この仮定がテスト対象を選ぶ手がかりになる。登録した値と同じ入力、末尾が1文字違う入力に対する期待値をコードで読み、ターミナルで模擬実行する。2例だけで任意の入力や実際のログイン判定までは保証できない。
+
 ## 実装との対応
 
 演習 1〜4 の[模擬 IDE](../../../src/components/IdeWorkspace.astro)は、依頼と質問ではチャット、仕様では計画、検査では設定や事前の実行記録を中心に見せる。計画に残す最初の回答と、比較中の設定は区別する。スマホの表示切り替えは画面内に限り、`advance` に渡す操作や保存内容には加えない。再開時の表示、予想前に結果を見せないこと、PR へ戻った後の表示は[ブラウザテスト](../../../tests/browser-progress.mjs)で確かめる。TLC の検査範囲に DOM やレイアウトは含めない。
@@ -22,7 +24,9 @@
 | `records/first` または `compare` | `toggle` で `condition` を反転して `compare` へ | [表示する記録](visible_records.md)を両仕様に増やす。再比較もできる |
 | `records/compare` → `fixed` → `review` | [修正可能](can_fix.md)なら `fix`、その後に `review` | 強い仕様で判定だけを直し、修正後の記録を経て PR に戻る |
 | `review` → `gap` | `earlyMerge` | 仮の判断で未確認の項目に気づく |
-| `review` または `gap` → `tests` → `decide` | `ask` で経路を `earlyMerge` に記録し、`read` で最終判断へ | 一致と不一致の模擬テストをまとめて確認する |
+| `review` または `gap` → `testCode` | `ask` で経路を `earlyMerge` に記録 | 同じ IDE でエージェントのテストコードを読む |
+| `testCode` → `tests` | `runTests` で模擬実行 | コマンドが合ったときだけ、一致・不一致の例の結果を表示する。入力は送信も保存もしない |
+| `tests` → `decide` | `read` で最終判断へ | 2例の期待値と結果を確認して PR に戻る |
 | `decide` → `reflection` | `merge` または `hold` を `decision` に記録 | どちらの結論でも完了 |
 | `reflection` → `request` | `restart` | 回答、予想、経路、判断を消す |
 | `spec` 以降 → `intent` | `reconsider` | 依頼後の質問に戻し、回答以降を捨てる |
@@ -32,10 +36,10 @@
 ## Proof strategy
 
 1. [Review.tla](../../../src/lib/Review.model/Review.tla) は関数を1回呼ぶたびに1件のレコードを返す。欠損は `"-"`、`earlyMerge` は真なら `"early"`、偽なら `"direct"`。`Apply` は拒否も含め全操作を扱う。`Take` と `Next` は変化だけを列挙し、無効操作の自己ループで行き止まりを隠さない。
-2. [ReviewSpec.tla](../../../src/lib/Review.model/ReviewSpec.tla) は実装の変数と独立に、受理した操作を集合として覚える。比較の回数や順番は保持せず、切り替えのたびに両条件を行き来することを `Selection` が確認する。`StageActions` は許す操作の集合を各状態で照合する。集合に `read` があるだけで順番を推定せず、`tests` からだけ `read` を許し、`DecisionOrder` で到達段階と履歴の両方を見る。
+2. [ReviewSpec.tla](../../../src/lib/Review.model/ReviewSpec.tla) は実装の変数と独立に、受理した操作を集合として覚える。比較の回数や順番は保持せず、切り替えのたびに両条件を行き来することを `Selection` が確認する。`StageActions` は許す操作の集合を各状態で照合する。`testCode` でだけ `runTests` を、`tests` でだけ `read` を許し、`DecisionOrder` で到達段階と履歴の両方を見る。
 3. [MCReview.tla](../../../src/lib/Review.model/MCReview.tla) が両者を結び、`KeepChoices` で回答・予想の保持、`RepairOrder` で修正と PR の順番、`CleanStart` で戻り先と全項目の消去を調べる。`RejectWrongEvidence` と `RejectWrongState` は、例えば履歴から予想を抜いたとき、元の仕様が矛盾を見抜けるかも調べる。
 4. [ReviewClients.tla](../../../src/lib/Review.model/ReviewClients.tla) の `CanFinish` は初期状態から **2回答 × 2予想 × 2経路 × 2判断** の操作列を構成する。全手が有効で状態が変わり、指定した値を持つ振り返りに着くことを確かめる。`ReviewSpots.cfg` で検査する。本人の操作に公平性を置かない。比較を延々と繰り返せるため、「すべての実行がいつか終わる」は要求しない。
-5. [実装の再生テスト](../../../src/lib/Review.model/crosscheck/replay.mjs) は実際の `advance` を幅優先でたどり、各状態への最短の操作列に16入力を1つずつ追加する。無効なら同じ参照かも調べる。追加の操作列は固定シードで有効操作を多めに選び、拒否、やり直し、連続比較も候補に含める。
+5. [実装の再生テスト](../../../src/lib/Review.model/crosscheck/replay.mjs) は実際の `advance` を幅優先でたどり、各状態への最短の操作列に17入力を1つずつ追加する。無効なら同じ参照かも調べる。追加の操作列は固定シードで有効操作を多めに選び、拒否、やり直し、連続比較も候補に含める。
 
 [Replay.tla](../../../src/lib/Review.model/crosscheck/Replay.tla) は操作列ごとに番号と位置を持ち、初期値、入力、遷移先、表示用の値が一致したときだけ位置を進める。最後の一手では、観測した他の状態にも同じ操作で遷移できないかを調べる。1件ずつ到達性を問う[公式の再生手順](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/tla/references/refinement-and-traces.md)をまとめて実行し、TLC の `-dump` から各番号の終端到達を確認する。再生モデルの `PASS` だけで一致とは判断しない。
 
