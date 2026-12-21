@@ -33,24 +33,34 @@ test("the prediction rationale is outside the collapsed guides", () => {
   assert.ok(prediction.replace(/<[^>]*>/g, "").includes(predictionContext));
 });
 
-test("only the teaching Rust function has a recorded proof, distinct from the simulated JS tests", async () => {
+test("one Rust login connects the plan, recorded proof, patch, tests and report", async () => {
   const { rustProof } = await import("../src/data/rustProof.ts");
   const { version } = await import("../src/data/pddKit.ts");
   const log = readFileSync(new URL(`../docs/examples/rust/replay-${version}.md`, import.meta.url), "utf8");
   const code = readFileSync(new URL("../docs/examples/rust/src/lib.rs", import.meta.url), "utf8");
+  assert.match(sections.get("spec"), /plans\/login\.md.*src\/lib\.rs.*login.*Verus/s);
+  const patch = sections.get("patch").replaceAll("&gt;", ">").replace(/<[^>]*>/g, "");
+  const lines = code.split("\n");
+  for (const index of [8, 9, 11, 13, 15]) {
+    const line = lines[index].trim().replace(/\s+/g, "");
+    assert.ok(patch.replace(/\s+/g, "").includes(line), line);
+  }
+  assert.match(patch, /−\s*false\s*\+\s*matches/);
+  assert.equal(lines[13].trim(), "matches ==> allowed,");
+  assert.equal(lines[15].trim(), "matches");
   for (const [step, outputs] of [
-    ["mismatch", [rustProof.failureOutput]],
+    ["mismatch", [rustProof.failureOutput, "src/lib.rs:14:9", "spot_match ... FAILED"]],
     ["rechecked", [rustProof.successOutput, rustProof.runtimeOutput]],
   ]) {
     const screen = sections.get(step).replaceAll("&gt;", ">");
-    for (const output of outputs) assert.ok(log.includes(output) && screen.includes(output), output);
-    for (const condition of ["!matches ==> !allowed", "matches ==> allowed"]) {
-      assert.ok(code.includes(condition) && screen.includes(condition));
+    for (const output of [...outputs, rustProof.command, "cargo test --locked"]) {
+      assert.ok(log.includes(output) && screen.includes(output), output);
     }
     assert.ok(screen.includes(rustProof.note));
-    assert.match(screen, /差分テスト.*模擬実行.*login\.js.*教材のRust関数.*事前記録/s);
+    assert.match(screen, /Verus.*事前記録.*login.*src\/lib\.rs/s);
   }
   for (const step of ["decide", "reflection"]) {
-    assert.match(sections.get(step), /モデル検査.*差分テスト.*形式証明.*仮定.*照合テスト.*対象外/s);
+    assert.match(sections.get(step), /モデル検査.*形式証明.*src\/lib\.rs.*login.*単体テスト.*仮定.*照合テスト.*模擬実行.*対象外/s);
   }
+  for (const html of sections.values()) assert.doesNotMatch(html, /login\.js|match\.test\.js|node --test|JavaScript/);
 });

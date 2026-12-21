@@ -25,9 +25,9 @@ NoResponse == INSTANCE ReviewSpec WITH s <- state, events <- history,
 RejectWrongEvidence ==
     /\ \A a \in history \cap {"required", "unspecified", "pass", "violation", "confirm", "addCase"} :
            ~Intent(state, Without(a))!KeepChoices
-    /\ \A a \in history \cap {"fix", "review", "toggle"} :
+    /\ \A a \in history \cap {"fix", "compare", "repair", "rerun", "toggle"} :
            ~Intent(state, Without(a))!RepairOrder
-    /\ \A a \in history \cap {"earlyMerge", "ask", "runTests", "compare", "repair", "rerun", "read", "merge", "hold"} :
+    /\ \A a \in history \cap {"review", "earlyMerge", "ask", "runTests", "read", "merge", "hold"} :
            ~Intent(state, Without(a))!DecisionOrder
     /\ \A a \in history \cap {"confirm", "addCase"} : ~Intent(state, Without(a))!StageActions
     /\ (state.step \in {"request", "intent"} =>
@@ -47,14 +47,18 @@ RejectWrongState ==
            ~Intent([state EXCEPT !.scope = "-"], history)!KeepChoices)
     /\ (state.step = "records" =>
            ~Intent([state EXCEPT !.step = "predict"], history)!KeepChoices)
+    /\ (state.step = "mismatch" =>
+           ~Intent([state EXCEPT !.step = "patch"], history)!RepairOrder)
+    /\ (state.step = "patch" =>
+           ~Intent([state EXCEPT !.step = "rechecked"], history)!RepairOrder)
+    /\ (state.step = "rechecked" =>
+           ~Intent([state EXCEPT !.step = "review"], history)!DecisionOrder)
+    /\ (state.step = "review" =>
+           ~Intent([state EXCEPT !.step = "testCode"], history)!DecisionOrder)
     /\ (state.step = "testCode" =>
            ~Intent([state EXCEPT !.step = "tests"], history)!DecisionOrder)
     /\ (state.step = "tests" =>
-           ~Intent([state EXCEPT !.step = "mismatch"], history)!DecisionOrder)
-    /\ (state.step = "mismatch" =>
-           ~Intent([state EXCEPT !.step = "patch"], history)!DecisionOrder)
-    /\ (state.step = "patch" =>
-           ~Intent([state EXCEPT !.step = "rechecked"], history)!DecisionOrder)
+           ~Intent([state EXCEPT !.step = "decide"], history)!DecisionOrder)
     /\ (state.step = "reflection" =>
            ~Intent([state EXCEPT !.step = "decide"], history)!DecisionOrder)
     /\ (state.step # "records" =>

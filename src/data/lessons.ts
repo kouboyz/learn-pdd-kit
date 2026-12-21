@@ -23,7 +23,7 @@ export type Lesson = {
 export const loginReview = {
   title: "ログイン判定をレビューする",
   origin: loginSource.origin,
-  description: "テストはすべて合格。マージしてもいい？AIと検証計画を立て、証明とテストの結果を読みます。",
+  description: "テストは合格。でも、正しいパスワードで入れる？AIと検証計画を立て、Rustの判定を直します。",
   icon: "review",
   format: "ブラウザ演習",
   note: "約5分",

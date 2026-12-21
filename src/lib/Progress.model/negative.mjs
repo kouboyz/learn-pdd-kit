@@ -44,11 +44,11 @@ check("RoundTrip", "[] Third(p, a) ->", '[] a = "toggle" /\\ Len(p) = 5 -> SubSe
 // Accept a forged repair or skip showing or acknowledging the test results.
 for (const [action, context] of [
   ["fix", 's.mode = "first"'],
-  ["compare", 's.step = "testCode"'],
-  ["read", 's.step = "tests"'],
+  ["review", 's.mode = "fixed"'],
   ["rerun", 's.step = "mismatch"'],
-  ["read", 's.step = "patch"'],
-  ["merge", 's.step = "rechecked"'],
+  ["review", 's.step = "patch"'],
+  ["read", 's.step = "testCode"'],
+  ["merge", 's.step = "tests"'],
 ]) {
   check("RejectInvalid", "Third(prior, a) \\/ Apply(s, a) = s",
     'Third(prior, a) \\/ (Apply(s, a) = s /\\ ~(a = "' + action + '" /\\ ' + context + "))");

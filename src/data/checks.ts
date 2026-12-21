@@ -1,7 +1,7 @@
 import { version } from "./pddKit.ts";
 
 export const modelChecking = "ログイン判定の仕組みを単純化したものが「モデル」です。モデル検査では、起こりうる動作が仕様に合うかを調べます。";
-export const predictionContext = "今の仕様で不具合を見つけられるか、わざと全員を拒否する判定で試します。";
+export const predictionContext = "PRのloginは常にfalseを返し、全員を拒否します。今の仕様でこの誤りに気づけるか、モデルで試します。";
 
 export const predictions = {
   pass: "条件を満たす",
@@ -46,5 +46,5 @@ export const checking = {
   add: "「正しければ許可」を計画に加えて確かめますか？",
   restore: "ケース02の条件に戻して、全員を拒否する判定を直しましょう。",
   goal: "ケース02では全員拒否が条件違反です。次は仕様を変えずに判定を直します。",
-  fix: "モデルは両方の条件を満たしました。PRのコードはまだ変更していません。",
+  fix: "モデルは両方の条件を満たしました。PRのloginはまだ全員を拒否します。この2条件をコードに書き、検証器Verusで証明を試します。",
 } as const;

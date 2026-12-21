@@ -1,0 +1,25 @@
+---
+import { Code } from "astro:components";
+import { loginDiff, originalLogin } from "../data/loginCode";
+import { rustProof } from "../data/rustProof";
+
+interface Props {
+  patch?: boolean;
+}
+const { patch = false } = Astro.props;
+---
+
+<div class="ide-path">
+  <code>{rustProof.filename}</code>
+  <span>{patch ? "Rust + Verus · 模擬編集" : "Rust · PRの実装"}</span>
+</div>
+{patch ? (
+  <div class="ide-patch">
+    {[...loginDiff.signature, ...loginDiff.contract, "{"].map((line) => <pre><span></span><code>{line}</code></pre>)}
+    <pre class="remove"><span aria-hidden="true">−</span><code>{loginDiff.before}</code></pre>
+    <pre class="add"><span aria-hidden="true">+</span><code>{loginDiff.after}</code></pre>
+    <pre><span></span><code>{"}"}</code></pre>
+  </div>
+) : (
+  <div class="ide-test-code"><Code code={originalLogin} lang="rust" theme="github-dark" /></div>
+)}

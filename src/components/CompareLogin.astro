@@ -1,5 +1,7 @@
 ---
-import { comparison, comparisonCases, comparisonCommand } from "../data/comparison";
+import { comparison, comparisonCases } from "../data/comparison";
+import { rustProof } from "../data/rustProof";
+import LoginCode from "./LoginCode.astro";
 import IdeWorkspace from "./IdeWorkspace.astro";
 import RustRecord from "./RustRecord.astro";
 import ReviewButton from "./ReviewButton.astro";
@@ -13,36 +15,24 @@ import TestPrompt from "./TestPrompt.astro";
     const implementation = repaired ? after : before;
     return { matches, model, implementation, same: model === implementation };
   });
-  const differences = rows.filter((row) => !row.same).length;
   return (
-    <ReviewStep step={step} title={repaired ? "修正後の判定を確認する" : "モデルと実装を比べる"}>
+    <ReviewStep step={step} title={repaired ? "修正したloginの証明を読む" : "なぜloginの証明が失敗した？"}>
       <IdeWorkspace step={step}>
         <Fragment slot="history">
           <div class="ide-reference">
-            <span>演習3の検証計画 · <code>plans/login.md</code></span>
+            <span>更新した計画 · <code>plans/login.md</code></span>
             <p>{comparison.plan}</p>
           </div>
           <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{repaired ? comparison.repair : comparison.prompt}</p>
-          <p class="ide-activity" data-scope="basic" hidden><span class="ide-pass">✔</span>照合テスト 2件合格</p>
-          <p class="ide-activity" data-scope="case" hidden><span class="ide-fail">✕</span>照合テスト 3件中1件失敗</p>
-          {repaired && <p class="ide-activity"><span class="ide-pass">✔</span>login.js を修正して再検査</p>}
+          {repaired && <p class="ide-activity"><span class="ide-pass">✔</span>src/lib.rs を1行修正して再検証</p>}
         </Fragment>
         <Fragment slot="document">
-          <div class="ide-terminal">
-            <div class="ide-path"><span>差分テスト · {repaired ? "修正後" : "修正前"}</span><span>模擬実行</span></div>
-            <div class="ide-output">
-              <code><span class="ide-pass">$</span> {comparisonCommand}</code>
-              <p class="mt-3 flex items-center gap-3 font-semibold">
-                <span class={differences ? "ide-fail" : "ide-pass"}>{differences ? "✕" : "✔"} {differences ? "不一致 " + differences + "件" : "全件一致"}</span>
-                <span class="ide-muted font-normal">比較した入力 {rows.length}件</span>
-              </p>
-            </div>
-          </div>
+          <RustRecord repaired={repaired} />
           <div class="ide-results">
             <div class="ide-file-pair">
               <span>モデル <code>Login.tla</code></span>
               <span aria-hidden="true">↔</span>
-              <span>実装 <code>login.js</code></span>
+              <span>実装 <code>src/lib.rs</code></span>
             </div>
             <table class="ide-test-table ide-comparison" aria-label="照合結果ごとのログイン判定">
               <thead><tr><th scope="col">照合結果</th><th scope="col">モデル</th><th scope="col">実装</th><th scope="col">判定の差</th></tr></thead>
@@ -57,20 +47,26 @@ import TestPrompt from "./TestPrompt.astro";
                 ))}
               </tbody>
             </table>
-            <RustRecord repaired={repaired} />
+            <details class="mt-2">
+              <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-[#8ac5ff]">単体テストと証明の範囲を見る</summary>
+              <p class="ide-note">表はモデルの判定と、Rustの単体テスト2件の結果を並べたものです。</p>
+              <code>$ cargo test --locked<br />test spots::spot_mismatch ... ok<br />test spots::spot_match ... {repaired ? "ok" : "FAILED"}</code>
+              {repaired && <p><code>{rustProof.runtimeOutput}</code></p>}
+              <p class="ide-note mt-2">{rustProof.note}</p>
+              <a class="inline-block min-h-11 py-2 text-[#8ac5ff] hover:underline" href={rustProof.url} target="_blank" rel="noopener noreferrer">手元で再現する手順 ↗</a>
+            </details>
           </div>
         </Fragment>
         {repaired ? (
           <>
             <p>{comparison.result}</p>
-            <p class="ide-note" data-scope="basic" hidden>{comparison.limit}</p>
-            <p class="ide-fail" data-scope="case" hidden>{comparison.warning}</p>
-            <ReviewButton action="read">再検査の結果を確認してPRに戻る</ReviewButton>
+            <ReviewButton action="review">PRに戻ってマージを検討する</ReviewButton>
           </>
         ) : (
           <>
+            <p>14行目の「一致なら許可」を満たせません。</p>
             <p>{comparison.cause}</p>
-            <ReviewButton action="repair">判定の修正とRustの証明を依頼する</ReviewButton>
+            <ReviewButton action="repair">条件を変えずにloginの修正を依頼</ReviewButton>
           </>
         )}
       </IdeWorkspace>
@@ -82,27 +78,22 @@ import TestPrompt from "./TestPrompt.astro";
   <IdeWorkspace step="patch">
     <Fragment slot="history">
       <div class="ide-reference">
-        <span>差分テスト · 修正前</span>
+        <span>src/lib.rs · 14行目</span>
         <p>{comparison.error}</p>
       </div>
       <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{comparison.repair}</p>
     </Fragment>
     <Fragment slot="document">
-      <div class="ide-path"><span><code>login.js</code> · 変更差分</span><span>模擬編集</span></div>
-      <div class="ide-patch">
-        {comparison.patch.map(({ code, type }) => (
-          <pre class={type}><span aria-hidden="true">{type === "remove" ? "−" : type === "add" ? "+" : ""}</span><code>{code}</code></pre>
-        ))}
-      </div>
+      <LoginCode patch />
       <div class="ide-results">
         <dl class="ide-explanation">
           <dt class="ide-fail">削除</dt><dd><code>false</code> を返すと、全員を拒否します。</dd>
           <dt class="ide-pass">追加</dt><dd><code>matches</code> を返すと、照合結果が一致のときだけ許可します。</dd>
         </dl>
-        <p class="ide-note mt-3">モデル <code>Login.tla</code> に変更はありません。</p>
+        <p class="ide-note mt-3">{comparison.notation}</p>
       </div>
     </Fragment>
     <p>{comparison.change}</p>
-    <TestPrompt command={comparisonCommand} action="rerun">差分テストを再実行</TestPrompt>
+    <TestPrompt command={rustProof.command} action="rerun">同じ条件で再検証</TestPrompt>
   </IdeWorkspace>
 </ReviewStep>

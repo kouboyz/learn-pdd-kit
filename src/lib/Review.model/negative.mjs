@@ -46,12 +46,12 @@ check("MCReview", "DecisionOrder", "Review.tla",
   '!.step = "testCode",', '!.step = "tests",');
 check("MCReview", "DecisionOrder", "Review.tla",
   '!.step = "tests"]', '!.step = "decide"]');
-check("MCReview", "DecisionOrder", "Review.tla",
-  '!.step = "mismatch"]', '!.step = "patch"]');
-check("MCReview", "DecisionOrder", "Review.tla",
+check("MCReview", "RepairOrder", "Review.tla",
+  '!.step = "mismatch",', '!.step = "patch",');
+check("MCReview", "RepairOrder", "Review.tla",
   '!.step = "patch"]', '!.step = "rechecked"]');
 check("MCReview", "DecisionOrder", "Review.tla",
-  '!.step = "rechecked"]', '!.step = "decide"]');
+  '!.step = "rechecked"]', '!.step = "review"]');
 check("MCReview", "CleanStart", "Review.tla",
   "THEN Initial ", "THEN [Initial EXCEPT !.initialIntent = s.initialIntent] ");
 check("ReviewSpots", "CanFinish", "Review.tla",

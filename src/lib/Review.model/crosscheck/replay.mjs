@@ -9,7 +9,7 @@ import { advance, canFix, initialState, visibleRecords } from "../../review.ts";
 
 const actions = [
   "send", "required", "unspecified", "reconsider", "confirm", "addCase", "pass", "violation", "toggle",
-  "fix", "review", "earlyMerge", "ask", "runTests", "compare", "repair", "rerun",
+  "fix", "compare", "repair", "rerun", "review", "earlyMerge", "ask", "runTests",
   "read", "merge", "hold", "restart",
 ];
 const cases = Number(process.env.PDD_CASES ?? 100);

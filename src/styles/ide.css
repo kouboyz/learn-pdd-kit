@@ -414,18 +414,10 @@
 }
 .ide-test-table .ide-different { background: #3d202a; }
 .ide-comparison .ide-different td:last-child { font-weight: 600; }
-.ide-change {
-  padding: 0 12px;
-  margin: 18px 0 6px;
-  border-left: 3px solid #ef8b89;
-}
-.ide-change.is-fixed { border-color: #61d498; }
 @media (width < 54rem) {
   .ide-file-pair { margin: 2px 0 6px; }
   .ide-comparison th, .ide-comparison td { padding-block: 7px; }
-  .ide-change { margin: 12px 0 0; }
 }
-.ide-change h2 { font-weight: 600; margin-bottom: 4px; }
 .ide-patch {
   padding: 16px 0;
   border-bottom: 1px solid var(--border);

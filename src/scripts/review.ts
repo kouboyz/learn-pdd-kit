@@ -70,7 +70,9 @@ function show(attribute: string, ...values: string[]) {
 
 function render(previous?: State) {
   const { state: next, status } = progress;
-  notice.textContent = progressMessages[status];
+  notice.textContent = progress.legacyRewound && status === "ready"
+    ? "演習がRust版に変わりました。選んだ条件とテスト範囲を引き継ぎ、モデル修正後の計画から再開します。"
+    : progressMessages[status];
   document.getElementById("saved")!.hidden = status !== "ready" || next.step === "request";
   document.getElementById("autosave")!.hidden = status !== "ready";
   if (next === previous) {

@@ -1,10 +1,10 @@
 ---
 import { Code } from "astro:components";
 import { matchingAssumption } from "../data/exercise";
-import { registeredValue, review, testPlans, testCommand, testFile } from "../data/mergeReview";
+import { registeredValue, testPlans, testCommand, testFile } from "../data/mergeReview";
 import IdeWorkspace from "./IdeWorkspace.astro";
 import TestPrompt from "./TestPrompt.astro";
-import { comparisonCommand } from "../data/comparison";
+import ReviewButton from "./ReviewButton.astro";
 import ReviewStep from "./ReviewStep.astro";
 ---
 
@@ -14,11 +14,11 @@ import ReviewStep from "./ReviewStep.astro";
       <div class="ide-path"><code>{testFile}</code><span class="ide-pass">新規ファイル</span></div>
       <div class="ide-test-code">
         {Object.entries(testPlans).map(([scope, plan]) => (
-          <div data-scope={scope} hidden><Code code={plan.code} lang="js" theme="github-dark" /></div>
+          <div data-scope={scope} hidden><Code code={plan.code} lang="rust" theme="github-dark" /></div>
         ))}
       </div>
     </Fragment>
-    <p>「{matchingAssumption}」という仮定をテストします。</p>
+    <p>「{matchingAssumption}」を確かめます。外部の照合を呼ぶ関数がcheckです。</p>
     {Object.entries(testPlans).map(([scope, plan]) => (
       <p data-scope={scope} hidden>{plan.expectations}</p>
     ))}
@@ -68,7 +68,7 @@ import ReviewStep from "./ReviewStep.astro";
           <summary class="min-h-11 cursor-pointer py-2.5 text-[#8ac5ff]"><code>{testFile}</code> を見直す</summary>
           <div class="ide-test-code">
             {Object.entries(testPlans).map(([scope, plan]) => (
-              <div data-scope={scope} hidden><Code code={plan.code} lang="js" theme="github-dark" /></div>
+              <div data-scope={scope} hidden><Code code={plan.code} lang="rust" theme="github-dark" /></div>
             ))}
           </div>
         </details>
@@ -77,7 +77,6 @@ import ReviewStep from "./ReviewStep.astro";
     {Object.entries(testPlans).map(([scope, plan]) => (
       <p data-scope={scope} hidden class:list={{ "ide-fail": scope === "case" }}>{plan.result}</p>
     ))}
-    <p>{review.compare}</p>
-    <TestPrompt action="compare" command={comparisonCommand}>差分テストを実行</TestPrompt>
+    <ReviewButton action="read">PRに戻って検証レポートを読む</ReviewButton>
   </IdeWorkspace>
 </ReviewStep>

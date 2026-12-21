@@ -11,19 +11,19 @@ SavedScope == path = <<"send", "unspecified">>
 \* Reload at each IDE checkpoint, then confirm the report and final choice.
 ResumeWith(choice, expected) ==
     LET predict == Submit(choice, TRUE)
-        code == predict.stored \o <<"pass", "toggle", "fix", "review", "ask">>
-        tests == Append(code, "runTests")
-        diff == Append(tests, "compare")
+        diff == predict.stored \o <<"pass", "toggle", "fix", "compare">>
         patch == Append(diff, "repair")
         fixed == Append(patch, "rerun")
-        report == Edit(Decode(fixed), fixed, fixed, "clean", "read", TRUE)
+        code == fixed \o <<"review", "ask">>
+        tests == Append(code, "runTests")
+        report == Edit(Decode(tests), tests, tests, "clean", "read", TRUE)
         result == Edit(Decode(report.stored), report.stored, report.stored, "clean", "hold", TRUE)
     IN /\ Decode(predict.stored).step = "predict"
-       /\ Decode(code).step = "testCode" /\ Decode(tests).step = "tests"
        /\ Decode(diff).step = "mismatch" /\ Decode(patch).step = "patch"
-       /\ Decode(fixed).step = "rechecked" /\ Decode(report.stored).step = "decide"
+       /\ Decode(fixed).step = "rechecked" /\ Decode(code).step = "testCode"
+       /\ Decode(tests).step = "tests" /\ Decode(report.stored).step = "decide"
        /\ Decode(result.stored).step = "reflection" /\ Decode(result.stored).decision = "hold"
-       /\ \A p \in {predict.stored, code, tests, diff, patch, fixed, report.stored, result.stored} :
+       /\ \A p \in {predict.stored, diff, patch, fixed, code, tests, report.stored, result.stored} :
               Decode(p).scope = expected
 
 RestoreExamples ==
@@ -49,28 +49,29 @@ TwoToggles ==
        /\ Decode(third.stored).condition = "unspecified"
 SpotRestored == Restored => TwoToggles
 
-TestCode == state.step = "testCode"
-MustShowResults ==
-    LET shown == Submit("runTests", TRUE)
-    IN /\ Decode(saved) = state
-       /\ ~Valid(Append(saved, "compare"))
-       /\ Submit("compare", TRUE) = Snapshot(state, path, saved, status)
-       /\ Decode(shown.stored) = [state EXCEPT !.step = "tests"]
-SpotTestCode == TestCode => MustShowResults
-
-Testing == state.step = "tests"
+ModelFixed == state.step = "records" /\ state.mode = "fixed"
 ComparisonOrder ==
     LET diff == Append(saved, "compare")
         patch == Append(diff, "repair")
         fixed == Append(patch, "rerun")
-    IN /\ Decode(diff) = [state EXCEPT !.step = "mismatch"]
-       /\ Decode(patch) = [state EXCEPT !.step = "patch"]
-       /\ Decode(fixed) = [state EXCEPT !.step = "rechecked"]
-       /\ \A p \in {saved, diff, patch} : ~Valid(Append(p, "read"))
-       /\ Decode(Append(fixed, "read")) = [state EXCEPT !.step = "decide"]
-SpotComparison == Testing => ComparisonOrder
+        expected == [state EXCEPT !.mode = "-", !.condition = "-"]
+    IN /\ Decode(diff) = [expected EXCEPT !.step = "mismatch"]
+       /\ Decode(patch) = [expected EXCEPT !.step = "patch"]
+       /\ Decode(fixed) = [expected EXCEPT !.step = "rechecked"]
+       /\ \A p \in {saved, diff, patch} : ~Valid(Append(p, "review"))
+       /\ Decode(Append(fixed, "review")) = [expected EXCEPT !.step = "review"]
+SpotComparison == ModelFixed => ComparisonOrder
 
-Awaiting == state.step = "rechecked" /\ state.earlyMerge = "direct"
+TestCode == state.step = "testCode"
+MustShowResults ==
+    LET shown == Submit("runTests", TRUE)
+    IN /\ Decode(saved) = state
+       /\ ~Valid(Append(saved, "read"))
+       /\ Submit("read", TRUE) = Snapshot(state, path, saved, status)
+       /\ Decode(shown.stored) = [state EXCEPT !.step = "tests"]
+SpotTestCode == TestCode => MustShowResults
+
+Awaiting == state.step = "tests" /\ state.earlyMerge = "direct"
 NoDecision ==
     LET failed == Submit("read", FALSE)
         retry == Edit(failed.screen, failed.actions, failed.stored, failed.access, "hold", TRUE)

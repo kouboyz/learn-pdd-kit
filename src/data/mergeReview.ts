@@ -1,33 +1,32 @@
 export const review = {
   simulation: "模擬PRです。GitHubへの投稿やマージは行いません。",
-  ask: "テストコードの作成を依頼する",
-  gap: "違うパスワードを「一致」と返したら、判定はその結果を信じてログインを許可しちゃうよ。モデル検査では照合の誤りを見つけられないんだ。",
-  compare: "次はモデルと実装に同じ照合結果を渡し、判定を比べます。これが差分テストです。",
+  ask: "計画した照合テストを依頼する",
+  gap: "違うパスワードを「一致」と返したら、判定はその結果を信じてログインを許可しちゃうよ。loginが受け取るのは照合後の結果だけなんだ。",
   question: "何が決め手ですか？ 選ぶ前に、自分の言葉で理由を一文にしてみましょう。",
 } as const;
 
-export const testFile = "match.test.js";
-export const testCommand = `node --test ${testFile}`;
+export const testFile = "tests/matching.rs";
+export const testCommand = "cargo test --test matching";
 export const registeredValue = "mugi42";
 export const matchingTests = [
-  { name: "登録した値と同じ", input: registeredValue, expected: true, actual: true },
-  { name: "末尾が1文字違う", input: "mugi43", expected: false, actual: false },
+  { name: "same", input: registeredValue, expected: true, actual: true },
+  { name: "last_digit", input: "mugi43", expected: false, actual: false },
 ] as const;
 export const extendedTests = [
   ...matchingTests,
-  { name: "先頭だけ大文字", input: "Mugi42", expected: false, actual: true },
+  { name: "capital", input: "Mugi42", expected: false, actual: true },
 ] as const;
 
 function renderTests(tests: typeof extendedTests | typeof matchingTests) {
-  return `import test from 'node:test'
-import assert from 'node:assert'
-import { match } from './auth.js'
-const saved = '${registeredValue}'
+  return `mod support;
+use support::check;
 
-${tests.map(({ name, input, expected }) => `test('${name}', () => {
-  const ok = match(saved, '${input}')
-  assert.strictEqual(ok, ${expected})
-})`).join("\n\n")}`;
+const SAVED: &str = "${registeredValue}";
+
+${tests.map(({ name, input, expected }) => `#[test]
+fn ${name}() {
+    assert!(${expected ? "" : "!"}check(SAVED, "${input}"));
+}`).join("\n\n")}`;
 }
 
 export const testPlans = {
@@ -46,8 +45,8 @@ export const testPlans = {
     suggestion: "照合結果が正しいかは未確認です。計画どおり、大文字の例も含めて3例をテストしますか？",
     request: "基本の2例に、先頭だけ大文字の「Mugi42」も加えてください。",
     expectations: "1文字でも違えば不一致です。先頭だけ大文字の例も加えました。",
-    result: "「Mugi42」を誤って一致と返しました。照合結果が正しいという仮定が崩れました。",
-    evidence: "登録値「mugi42」と「Mugi42」を同じとみなしました。",
+    result: "「Mugi42」も一致と判定されました。loginにはtrueが届くので、証明どおりに動いても誤って許可します。",
+    evidence: "「mugi42」と「Mugi42」が一致し、loginが誤って許可します。",
   },
 } as const;
 

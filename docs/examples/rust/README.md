@@ -9,7 +9,7 @@
 
 `==>` は「左が成り立つなら右も成り立つ」という約束です。関数はパスワード自体を受け取りません。検査できるのは照合後の真偽値から決める許可・拒否だけです。
 
-[入門演習で使う PDD Kit 0.0.13 の実行記録](replay-0.0.13.md)では、全員拒否に変えたときと修正後の結果を確認できます。
+入門演習の模擬 PR #12 は、[同じ関数](src/lib.rs#L9-L17)が全員を拒否するところから始まります。演習の差分はこのファイルから生成しています。[PDD Kit 0.0.13 の実行記録](replay-0.0.13.md)で修正前後を確認できます。外部照合の `tests/matching.rs` は模擬 PR にだけ登場します。
 
 ## Codex との対話記録
 
@@ -128,11 +128,12 @@ cargo test --locked
 git show :src/lib.rs > "$lab/original.rs"
 sed 's/^    matches$/    false/' "$lab/original.rs" > src/lib.rs
 git diff -- src/lib.rs
+cargo test --locked spot_mismatch
 pdd-kit tool verus trust --crate . || echo "trust exit $?"
 cargo test --locked || echo "test exit $?"
 ```
 
-差分は本体の 1 行だけです。期待する出力は以下の実測抜粋です。終了コードだけで判断せず、失敗した式とテスト名を確かめます。
+差分は本体の 1 行だけです。最初は不一致のテストだけを実行して、全員拒否でも通ることを確かめます。続けて、下の抜粋と見比べてください。終了コードだけで判断せず、失敗した式とテスト名を確かめます。
 
 ```text
 error: postcondition not satisfied

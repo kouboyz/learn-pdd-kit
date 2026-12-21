@@ -114,7 +114,7 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         <p data-scope="basic" hidden>照合は基本の2例をテスト。</p>
         <p data-scope="case" hidden>照合は「Mugi42」を含む3例をテスト。</p>
       </div>
-      <ReviewButton action="review">計画を確認して模擬PRに戻る</ReviewButton>
+      <ReviewButton action="compare">この計画でloginの証明を依頼する</ReviewButton>
     </div>
     <div data-mode="first compare" hidden>
       <div data-toggle="add" hidden class="space-y-3">
@@ -132,7 +132,7 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
       </div>
       <div data-fix hidden>
         <p class="mb-3">{checking.goal}</p>
-        <ReviewButton action="fix" command={checkCommand(configFiles.fixed)}>一致時だけ許可に直す</ReviewButton>
+        <ReviewButton action="fix" command={checkCommand(configFiles.fixed)}>モデルを一致時だけ許可に直す</ReviewButton>
         <div><ReviewButton action="toggle" command={checkCommand(configFiles.unspecified)} kind="link">ケース01の仕様に戻して比較</ReviewButton></div>
       </div>
       <details id="command-practice" class="mt-2 text-sm leading-6">

@@ -4,7 +4,7 @@
 \* synth: A missing field in any State variant is encoded as "-" in a fixed record.
 \* synth: Apply preserves ignored inputs as no-ops. Next enumerates only state changes.
 \* synth: earlyMerge encodes true as "early" and false as "direct".
-\* synth: Testing, comparison, repair and rerun reveal simulated results without executing the example code.
+\* synth: The reducer shows Rust proof records and simulated matching tests. It executes neither.
 EXTENDS Sequences                                                       \* synth: Expose sequence operations for the visible records.
 VARIABLE state                                                          \* src: export type State =
 Initial == [step |-> "request",                                         \* src: export const initialState: State = { step: "request" };
@@ -14,8 +14,8 @@ Initial == [step |-> "request",                                         \* src: 
 Actions ==                                                              \* src: export type Action =
   {"send", "required", "unspecified", "reconsider", "confirm",          \* src:   | "send" | Intent | "reconsider" | "confirm" | "addCase" | Prediction | "toggle" | "fix"
    "addCase", "pass", "violation", "toggle", "fix",                     \* src:   | "send" | Intent | "reconsider" | "confirm" | "addCase" | Prediction | "toggle" | "fix"
-   "review", "earlyMerge", "ask", "runTests",                           \* src:   | "review" | "earlyMerge" | "ask" | "runTests" | "compare" | "repair" | "rerun"
-   "compare", "repair", "rerun",                                        \* src:   | "review" | "earlyMerge" | "ask" | "runTests" | "compare" | "repair" | "rerun"
+   "compare", "repair", "rerun",                                        \* src:   | "compare" | "repair" | "rerun" | "review" | "earlyMerge" | "ask" | "runTests"
+   "review", "earlyMerge", "ask", "runTests",                           \* src:   | "compare" | "repair" | "rerun" | "review" | "earlyMerge" | "ask" | "runTests"
    "read", "merge", "hold", "restart"}                                  \* src:   | "read" | "merge" | "hold" | "restart";
 VisibleRecords(s) ==                                                    \* src: export function visibleRecords(state: State): RecordKey[] {
   IF s.step # "records" THEN <<>>                                       \* src:   if (state.step !== "records") return [];
@@ -49,12 +49,18 @@ Apply(s, a) ==                                                          \* src: 
             IN [s EXCEPT !.mode = "compare", !.condition = condition]   \* src:       return { ...state, mode: "compare", condition };
        ELSE IF a = "fix" /\ CanFix(s)                                   \* src:     if (action === "fix" && canFix(state)) {
        THEN [s EXCEPT !.mode = "fixed"]                                 \* src:       return { ...state, mode: "fixed" };
-       ELSE IF a = "review" /\ s.mode = "fixed"                         \* src:     if (action === "review" && state.mode === "fixed") {
-       THEN [Initial EXCEPT !.step = "review",                          \* src:       return { step: "review", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
-               !.initialIntent = s.initialIntent,                       \* src:       return { step: "review", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
-               !.scope = s.scope,                                       \* src:       return { step: "review", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
-               !.prediction = s.prediction]                             \* src:       return { step: "review", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
+       ELSE IF a = "compare" /\ s.mode = "fixed"                        \* src:     if (action === "compare" && state.mode === "fixed") {
+       THEN [Initial EXCEPT !.step = "mismatch",                        \* src:       return { step: "mismatch", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
+               !.initialIntent = s.initialIntent,                       \* src:       return { step: "mismatch", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
+               !.scope = s.scope,                                       \* src:       return { step: "mismatch", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
+               !.prediction = s.prediction]                             \* src:       return { step: "mismatch", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
        ELSE s                                                           \* src:   return state;
+  ELSE IF s.step = "mismatch" /\ a = "repair"                           \* src:   if (state.step === "mismatch" && action === "repair") {
+  THEN [s EXCEPT !.step = "patch"]                                      \* src:     return { ...state, step: "patch" };
+  ELSE IF s.step = "patch" /\ a = "rerun"                               \* src:   if (state.step === "patch" && action === "rerun") {
+  THEN [s EXCEPT !.step = "rechecked"]                                  \* src:     return { ...state, step: "rechecked" };
+  ELSE IF s.step = "rechecked" /\ a = "review"                          \* src:   if (state.step === "rechecked" && action === "review") {
+  THEN [s EXCEPT !.step = "review"]                                     \* src:     return { ...state, step: "review" };
   ELSE IF s.step = "review" /\ a = "earlyMerge"                         \* src:   if (state.step === "review" && action === "earlyMerge") {
   THEN [s EXCEPT !.step = "gap"]                                        \* src:     return { ...state, step: "gap" };
   ELSE IF s.step \in {"review", "gap"} /\ a = "ask"                     \* src:   if ((state.step === "review" || state.step === "gap") && action === "ask") {
@@ -62,13 +68,7 @@ Apply(s, a) ==                                                          \* src: 
           !.earlyMerge = IF s.step = "gap" THEN "early" ELSE "direct"]  \* src:     return { ...state, step: "testCode", earlyMerge: state.step === "gap" };
   ELSE IF s.step = "testCode" /\ a = "runTests"                         \* src:   if (state.step === "testCode" && action === "runTests") {
   THEN [s EXCEPT !.step = "tests"]                                      \* src:     return { ...state, step: "tests" };
-  ELSE IF s.step = "tests" /\ a = "compare"                             \* src:   if (state.step === "tests" && action === "compare") {
-  THEN [s EXCEPT !.step = "mismatch"]                                   \* src:     return { ...state, step: "mismatch" };
-  ELSE IF s.step = "mismatch" /\ a = "repair"                           \* src:   if (state.step === "mismatch" && action === "repair") {
-  THEN [s EXCEPT !.step = "patch"]                                      \* src:     return { ...state, step: "patch" };
-  ELSE IF s.step = "patch" /\ a = "rerun"                               \* src:   if (state.step === "patch" && action === "rerun") {
-  THEN [s EXCEPT !.step = "rechecked"]                                  \* src:     return { ...state, step: "rechecked" };
-  ELSE IF s.step = "rechecked" /\ a = "read"                            \* src:   if (state.step === "rechecked" && action === "read") {
+  ELSE IF s.step = "tests" /\ a = "read"                                \* src:   if (state.step === "tests" && action === "read") {
   THEN [s EXCEPT !.step = "decide"]                                     \* src:     return { ...state, step: "decide" };
   ELSE IF s.step = "decide" /\ a \in {"merge", "hold"}                  \* src:   if (state.step === "decide" && (action === "merge" || action === "hold")) {
   THEN [s EXCEPT !.step = "reflection", !.decision = a]                 \* src:     return { ...state, step: "reflection", decision: action };

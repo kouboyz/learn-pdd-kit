@@ -1,11 +1,11 @@
 export const introduction = {
-  goal: "この演習では、PDD Kitを使ってAIが書いたログイン判定が意図どおりに動くかを確かめます。",
+  goal: "テストは合格。でも、正しいパスワードで入れる？ AIが書いたRustのログイン判定をPDD Kitで確かめます。",
   steps: [
     { title: "何を守るか決める", description: "エージェントの質問に答え、ログインを許可する条件とテスト範囲を決めます。" },
-    { title: "モデルとコードを比べる", description: "モデルと違う判定を返すコードを直し、同じ条件を証明した例も読みます。" },
+    { title: "Rustの判定を直す", description: "モデルで見つけた条件の抜けを補い、同じ条件を満たすように関数を1行直します。" },
     { title: "マージするか判断する", description: "検証レポートを読み、変更を取り込むかどうかと、その理由を考えます。" },
   ],
-  scope: "モデル検査と教材のRust関数の証明は事前の記録です。対話、PRの修正とテストはブラウザでの模擬体験です。",
+  scope: "モデル検査、Rust関数の証明と単体テストは事前の実行記録です。対話、PRの編集、外部の照合テストは模擬体験です。",
 } as const;
 
 export const originalRequest = "パスワードが間違っていたら、ログインを拒否する";
@@ -13,7 +13,7 @@ export const rejectMismatch = "パスワードが誤っていれば拒否する"
 
 export const request = {
   introduction: "このPRについて、何を確認しましょうか？",
-  prompt: "PDD Kitで、このPRのログイン判定を検証する計画を立ててください。曖昧な点は私に質問し、守るべき条件と仮定を分けてください。",
+  prompt: "PDD Kitで、このPRのRust関数「login」を検証する計画を立ててください。曖昧な点は私に質問し、守るべき条件と仮定を分けてください。",
   reply: "パスワードが正しいときの動作は、元の依頼に書かれていません。",
 } as const;
 
@@ -49,8 +49,7 @@ export const planning = {
 } as const;
 export const reviewPlan = "登録値「mugi42」と「mugi43」で照合します。先頭だけ大文字の「Mugi42」も試しますか？";
 export const verificationMethods = [
-  "ログイン判定をモデルで検査する",
-  "照合処理をテストする",
-  "モデルと実装の判定を比べる",
-  "Rustの例で同じ条件を証明する",
+  "モデルで条件の抜けを探す",
+  "Verusで判定を証明する",
+  "外部の照合をテストする",
 ] as const;

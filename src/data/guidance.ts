@@ -16,7 +16,7 @@ type Guidance = {
 export const guidance = {
   request: {
     stage: "依頼",
-    prompt: "PDD Kitで、このPRのログイン判定を検証する計画を立ててください。",
+    prompt: "PDD Kitで、このPRのRust関数「login」を検証する計画を立ててください。",
     explanation: "手元のプロジェクトでエージェントに依頼すると、コードやテストを読み、判断に迷う点を質問します。あなたはまず、どの処理を調べたいか伝えます。",
     source: `${readme}#run-your-first-verification-task`,
   },
@@ -29,13 +29,13 @@ export const guidance = {
   spec: {
     stage: "仕様",
     prompt: "ログイン判定が守る条件、前提にする仮定、検証方法を計画にまとめてください。",
-    explanation: "実際の計画は plans/__plan__.md からたどれます。ここでは承認の流れを体験します。判定を単純化したモデルで仕様を検査し、その外にある照合処理を別にテストします。比べる入力を選び、何をどこまで確かめるか決めます。",
+    explanation: "実際の計画は plans/__plan__.md からたどれます。ここでは承認の流れを体験します。モデルで仕様を検査し、Verusという検証器でRust関数が仕様を満たすと証明します。照合処理は別にテストするので、入力例を選びます。",
     source: `${readme}#review-the-plan`,
   },
   predict: {
     stage: "モデル検査",
-    prompt: "判定をわざと変えたモデルで、今の仕様を試してください。",
-    explanation: "PDD Kitを使うエージェントは、モデルのコピーを一か所だけ変え、検査で誤りを見つけられるか試せます。ここでは、教材で用意した判定の検査結果を予想します。",
+    prompt: "PRと同じ判定をするモデルで、今の仕様を試してください。",
+    explanation: "PDD Kitを使うエージェントは、モデルのコピーを一か所だけ変え、検査で誤りを見つけられるか試せます。ここではPRにすでにある誤りを見つけられるか予想します。",
     source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
   },
   records: {
@@ -44,10 +44,28 @@ export const guidance = {
     explanation: "エージェントは TLA+ で書いたモデルを TLC で検査できます。ここでは事前の記録を読み、仕様と判定のどちらを見直すか考えます。実装の正しさはこの検査だけでは証明できません。",
     source: `${backends}#which-backend-proves-your-code`,
   },
+  mismatch: {
+    stage: "PR判断",
+    prompt: "計画の2条件をloginの事後条件に書き、証明に失敗した箇所を見せてください。",
+    explanation: "事後条件は関数が返す値についての約束です。Verusが指したのは14行目の約束です。一致の例で失敗することは単体テストで確認しました。",
+    source: `${readme}#start-the-proof`,
+  },
+  patch: {
+    stage: "PR判断",
+    prompt: "事後条件を変えずにloginを直し、同じ条件で証明をやり直してください。",
+    explanation: "エージェントが実装を直すたびに、守りたい条件が弱められていないか確認します。ここでは2条件をそのままにして、返す値を1行だけ変えます。",
+    source: `${readme}#start-the-proof`,
+  },
+  rechecked: {
+    stage: "PR判断",
+    prompt: "修正したloginについて、証明の範囲とテストした具体例を分けて報告してください。",
+    explanation: "本来のpdd-proveは計画のレビューを経て進めます。この演習では、草案の条件でVerusを直接動かした記録を読みます。表はモデルと単体テストの比較です。両者の対応は証明していません。",
+    source: `${readme}#read-the-report-with-your-agent`,
+  },
   review: {
     stage: "PR判断",
     prompt: "ログイン判定について、証明したこと、テストしたこと、仮定したことを分けてください。",
-    explanation: "エージェントの報告を読み、マージに必要な確認がそろったか判断します。ここまで確認したのはモデルです。照合の仮定とPRの判定コードはまだ確認していません。",
+    explanation: "エージェントの報告を読み、マージに必要な確認がそろったか判断します。loginの入力は照合後の真偽値です。照合が正しいと仮定できるか、計画に戻って確認します。",
     source: `${readme}#read-the-report-with-your-agent`,
   },
   gap: {
@@ -59,7 +77,7 @@ export const guidance = {
   testCode: {
     stage: "PR判断",
     prompt: "検証計画で正しいと仮定した照合処理について、一致と不一致のテストコードを書いてください。",
-    explanation: "計画で仮定を切り分けたので、モデルの外で何をテストするかが分かります。ここでは照合関数 match の戻り値を、assert.strictEqual で期待値と比べます。演習ではテストコードの作成と実行を再現しています。端末でコマンドを実行することはありません。",
+    explanation: "計画で仮定を切り分けたので、モデルの外で何をテストするかが分かります。ここではRustのassert!で照合結果が期待どおりかを調べます。!check は不一致を期待する書き方です。演習ではテストコードの作成と実行を再現しています。端末でコマンドを実行することはありません。",
     source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
   },
   tests: {
@@ -68,33 +86,15 @@ export const guidance = {
     explanation: "モデル検査では、照合後にログインを許可するかどうかを調べました。今回はその手前でパスワードを照合する処理を、計画した入力例で模擬テストします。",
     source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
   },
-  mismatch: {
-    stage: "PR判断",
-    prompt: "モデルと実装が違う結果を返した入力と、それぞれの判定を見せてください。",
-    explanation: "PDD KitのTLA+の差分テストでは、実装がどんな入力でどう動いたかを記録し、モデルでその動作を再現できるか調べます。ここでは2通りの比較を模擬表示します。",
-    source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
-  },
-  patch: {
-    stage: "PR判断",
-    prompt: "条件を変えずに判定を直し、教材のRust関数が両条件を満たすことも証明してください。",
-    explanation: "結果が食い違ったら、どちらが意図した動作かを確認します。ここではPRの判定を直し、同じ修正を加えたRust関数の証明記録を読みます。正式な手順では計画をレビューしてから証明を依頼します。",
-    source: `${readme}#what-does-pdd-kit-add-to-a-verifier`,
-  },
-  rechecked: {
-    stage: "PR判断",
-    prompt: "修正前と同じ入力で再検査し、直ったことと未確認の点を報告してください。",
-    explanation: "差分テストでは、比較した入力について結果の違いを探します。テストした範囲で差がなくても、実装の正しさを証明したことにはなりません。",
-    source: `${docs}/packages/core/docs/spec-quality.md#how-the-checks-work`,
-  },
   decide: {
     stage: "PR判断",
     prompt: "モデルで検査した条件、テストで確かめた例、残っている仮定を分けて報告してください。",
-    explanation: "検証レポートでは、どの範囲が証明され、何をテストし、何を正しいと仮定しているかを区別します。今回証明したのは教材のRust関数です。PRのJavaScriptは模擬テストで比較しました。",
+    explanation: "検証レポートでは、どの範囲が証明され、何をテストし、何を正しいと仮定しているかを区別します。今回の証明はPRのloginが守る2条件です。外部の照合は選んだ例だけを模擬テストしました。",
     source: `${readme}#read-the-report-with-your-agent`,
   },
   reflection: {
     stage: "振り返り",
-    prompt: "次の変更でもログイン判定のモデル検査をCIで繰り返せるようにしてください。",
+    prompt: "次の変更でもモデル検査とloginの証明をCIで繰り返せるようにしてください。",
     explanation: "エージェントは pdd-ship スキルで検証手順をCIに組み込めます。どの条件を毎回確かめたいか伝えましょう。この演習では提案までで、CIの設定は変わりません。",
     source: `${backends}#add-the-gate-to-ci`,
   },

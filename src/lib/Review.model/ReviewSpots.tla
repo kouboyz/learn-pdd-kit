@@ -12,19 +12,19 @@ ReportFor(choice, expected) ==
         first == Apply(predict, "pass")
         compared == Apply(first, "toggle")
         fixed == Apply(compared, "fix")
-        pr == Apply(fixed, "review")
-        code == Apply(pr, "ask")
-        examples == Apply(code, "runTests")
-        mismatch == Apply(examples, "compare")
+        mismatch == Apply(fixed, "compare")
         patch == Apply(mismatch, "repair")
         rerun == Apply(patch, "rerun")
-        report == Apply(rerun, "read")
+        pr == Apply(rerun, "review")
+        code == Apply(pr, "ask")
+        examples == Apply(code, "runTests")
+        report == Apply(examples, "read")
         result == Apply(report, "hold")
     IN  /\ predict.step = "predict" /\ Apply(predict, "reconsider").scope = "-"
-        /\ pr.step = "review" /\ code.step = "testCode" /\ examples.step = "tests"
         /\ mismatch.step = "mismatch" /\ patch.step = "patch" /\ rerun.step = "rechecked"
+        /\ pr.step = "review" /\ code.step = "testCode" /\ examples.step = "tests"
         /\ report.step = "decide" /\ result.step = "reflection"
-        /\ \A s \in {predict, first, compared, fixed, pr, code, examples, mismatch, patch, rerun, report, result} :
+        /\ \A s \in {predict, first, compared, fixed, mismatch, patch, rerun, pr, code, examples, report, result} :
                s.scope = expected
         /\ Apply(result, "restart") = Initial
 
@@ -54,29 +54,29 @@ AddedRequirement ==
 
 KeepBothConditions ==
     LET repaired == Apply(state, "fix")
+        mismatch == Apply(repaired, "compare")
+        patch == Apply(mismatch, "repair")
+        rerun == Apply(patch, "rerun")
     IN  /\ VisibleRecords(state) = <<"unspecified", "required">> /\ CanFix(state)
         /\ repaired.mode = "fixed" /\ repaired.initialIntent = "unspecified"
         /\ repaired.prediction = "violation"
         /\ VisibleRecords(repaired) = <<"unspecified", "required", "fixed">>
-        /\ Apply(repaired, "review").step = "review"
+        /\ mismatch.step = "mismatch" /\ Apply(mismatch, "rerun") = mismatch
+        /\ patch.step = "patch" /\ rerun.step = "rechecked"
+        /\ \A s \in {repaired, mismatch, patch} : Apply(s, "review") = s
+        /\ Apply(rerun, "review").step = "review"
 
 SpotAddedRequirement == AddedRequirement => KeepBothConditions
 
 FinishReview(route, choice) ==
     LET code == Apply(state, "ask")
         examples == Apply(code, "runTests")
-        mismatch == Apply(examples, "compare")
-        patch == Apply(mismatch, "repair")
-        rerun == Apply(patch, "rerun")
-        ready == Apply(rerun, "read")
+        ready == Apply(examples, "read")
         result == Apply(ready, choice)
     IN  /\ Apply(state, "runTests") = state
         /\ code.step = "testCode"
-        /\ examples.step = "tests" /\ Apply(examples, "repair") = examples
-        /\ mismatch.step = "mismatch" /\ Apply(mismatch, "rerun") = mismatch
-        /\ patch.step = "patch" /\ Apply(patch, "repair") = patch
-        /\ rerun.step = "rechecked" /\ Apply(rerun, choice) = rerun
-        /\ \A s \in {state, code, examples, mismatch, patch} :
+        /\ examples.step = "tests" /\ Apply(examples, choice) = examples
+        /\ \A s \in {state, code} :
                Apply(s, "read") = s /\ Apply(s, choice) = s
         /\ ready.step = "decide"
         /\ result.step = "reflection" /\ result.decision = choice

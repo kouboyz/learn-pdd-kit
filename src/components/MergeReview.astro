@@ -3,7 +3,6 @@ import { checks } from "../data/checks";
 import { assumptions, matchingAssumption } from "../data/exercise";
 import { decisions, review, testPlans } from "../data/mergeReview";
 import { pullRequest as pr } from "../data/pullRequest";
-import CompareLogin from "./CompareLogin.astro";
 import MatchingTests from "./MatchingTests.astro";
 import ReviewButton from "./ReviewButton.astro";
 import ReviewComment from "./ReviewComment.astro";
@@ -24,7 +23,7 @@ import ReviewStep from "./ReviewStep.astro";
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="10" /><path d="m7.5 12 3 3 6-6" />
         </svg>
-        {pr.tests}
+        login の証明に成功
       </span>
     </h2>
     <dl class="divide-y divide-line leading-7">
@@ -36,7 +35,11 @@ import ReviewStep from "./ReviewStep.astro";
         </dd>
       </div>
       <div class="grid px-4 py-1.5 sm:grid-cols-[10rem_1fr] sm:gap-1 sm:px-5 sm:py-3">
-        <dt class="font-semibold">検査で置いた仮定</dt>
+        <dt class="font-semibold">Rustの実装</dt>
+        <dd><code>src/lib.rs</code> の <code>login</code> は両条件を満たし、単体テストも2件合格。<span class="block text-sm text-muted">VerusとCargoの実行記録</span></dd>
+      </div>
+      <div class="grid px-4 py-1.5 sm:grid-cols-[10rem_1fr] sm:gap-1 sm:px-5 sm:py-3">
+        <dt class="font-semibold">検証で置いた仮定</dt>
         <dd>
           <ul class="list-disc pl-5 marker:text-muted">
             {assumptions.map((assumption) => <li class:list={[assumption === matchingAssumption && "font-semibold"]}>{assumption}</li>)}
@@ -52,7 +55,7 @@ import ReviewStep from "./ReviewStep.astro";
   </ReviewComment>
   <div>
     <div class="grid gap-3 sm:grid-cols-2">
-      <ReviewButton action="earlyMerge" kind="choice">既存のテストを信じてマージ</ReviewButton>
+      <ReviewButton action="earlyMerge" kind="choice">証明を信じてマージ</ReviewButton>
       <ReviewButton action="ask" kind="choice">{review.ask}</ReviewButton>
     </div>
     <p class="mt-2 text-sm leading-6 text-muted">{review.simulation}</p>
@@ -71,7 +74,6 @@ import ReviewStep from "./ReviewStep.astro";
 </ReviewStep>
 
 <MatchingTests />
-<CompareLogin />
 
 <ReviewStep step="decide" title="このPRをマージしますか？">
   <div class="overflow-hidden rounded-lg border border-line">

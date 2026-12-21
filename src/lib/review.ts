@@ -28,13 +28,13 @@ export type State =
   | { step: "spec"; initialIntent: Intent }
   | (Plan & { step: "predict" })
   | Records
-  | (Session & { step: "review" | "gap" })
-  | (Review & { step: "testCode" | "tests" | "mismatch" | "patch" | "rechecked" | "decide" })
+  | (Session & { step: "mismatch" | "patch" | "rechecked" | "review" | "gap" })
+  | (Review & { step: "testCode" | "tests" | "decide" })
   | (Review & { step: "reflection"; decision: "merge" | "hold" });
 
 export type Action =
   | "send" | Intent | "reconsider" | "confirm" | "addCase" | Prediction | "toggle" | "fix"
-  | "review" | "earlyMerge" | "ask" | "runTests" | "compare" | "repair" | "rerun"
+  | "compare" | "repair" | "rerun" | "review" | "earlyMerge" | "ask" | "runTests"
   | "read" | "merge" | "hold" | "restart";
 
 export const initialState: State = { step: "request" };
@@ -83,9 +83,18 @@ export function advance(state: State, action: Action): State {
     if (action === "fix" && canFix(state)) {
       return { ...state, mode: "fixed" };
     }
-    if (action === "review" && state.mode === "fixed") {
-      return { step: "review", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
+    if (action === "compare" && state.mode === "fixed") {
+      return { step: "mismatch", initialIntent: state.initialIntent, scope: state.scope, prediction: state.prediction };
     }
+  }
+  if (state.step === "mismatch" && action === "repair") {
+    return { ...state, step: "patch" };
+  }
+  if (state.step === "patch" && action === "rerun") {
+    return { ...state, step: "rechecked" };
+  }
+  if (state.step === "rechecked" && action === "review") {
+    return { ...state, step: "review" };
   }
   if (state.step === "review" && action === "earlyMerge") {
     return { ...state, step: "gap" };
@@ -96,16 +105,7 @@ export function advance(state: State, action: Action): State {
   if (state.step === "testCode" && action === "runTests") {
     return { ...state, step: "tests" };
   }
-  if (state.step === "tests" && action === "compare") {
-    return { ...state, step: "mismatch" };
-  }
-  if (state.step === "mismatch" && action === "repair") {
-    return { ...state, step: "patch" };
-  }
-  if (state.step === "patch" && action === "rerun") {
-    return { ...state, step: "rechecked" };
-  }
-  if (state.step === "rechecked" && action === "read") {
+  if (state.step === "tests" && action === "read") {
     return { ...state, step: "decide" };
   }
   if (state.step === "decide" && (action === "merge" || action === "hold")) {
