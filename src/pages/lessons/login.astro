@@ -1,0 +1,20 @@
+---
+import PullRequestSummary from "../../components/PullRequestSummary.astro";
+import Conversation from "../../components/Conversation.astro";
+import LearningPrompt from "../../components/LearningPrompt.astro";
+import Site from "../../layouts/Site.astro";
+---
+
+<Site title="ログイン判定のPRレビュー">
+  <a class="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent hover:underline" href={`${import.meta.env.BASE_URL}#lessons`}>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    教材一覧に戻る
+  </a>
+  <PullRequestSummary />
+  <Conversation />
+  <LearningPrompt />
+</Site>
+
+<script>
+  import "../../scripts/home";
+</script>

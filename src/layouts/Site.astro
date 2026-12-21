@@ -3,9 +3,12 @@ import "../styles/global.css";
 
 interface Props {
   title: string;
+  description?: string;
+  fullWidth?: boolean;
 }
 
-const logo = `${import.meta.env.BASE_URL}book.svg`;
+const base = import.meta.env.BASE_URL;
+const logo = `${base}book.svg`;
 ---
 
 <!doctype html>
@@ -15,42 +18,41 @@ const logo = `${import.meta.env.BASE_URL}book.svg`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="テストに合格したログイン機能の模擬PRをレビューしながら、GitHub NextのPDD Kitを学ぶ非公式の日本語教材です。"
+      content={Astro.props.description ?? "GitHub NextのPDD Kitを学ぶ非公式の日本語教材です。模擬PRでログイン判定をレビューし、手元のPCでモデルを検査します。"}
     />
     <link rel="icon" href={logo} type="image/svg+xml" />
     <title>Learn PDD Kit | {Astro.props.title}</title>
   </head>
   <body class="bg-white text-ink">
-    <header class="border-b border-line bg-subtle">
-      <div class="page-width flex min-h-16 flex-wrap items-center justify-between gap-x-4 max-[28rem]:pt-2.5">
-        <div class="flex items-center gap-2 text-lg font-semibold tracking-tight sm:gap-2.5 sm:text-xl">
+    <header class="border-b border-line bg-white">
+      <div class="page-width max-w-[68rem] flex min-h-15 items-center justify-between gap-x-2 sm:min-h-17">
+        <a href={base} class="inline-flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight sm:gap-2.5 sm:text-xl">
           <img src={logo} alt="" width="32" height="32" class="size-7 sm:size-8" />
           Learn PDD&nbsp;Kit
-        </div>
-        <nav aria-label="公式情報" class="flex flex-wrap gap-x-5 text-[13px] font-medium max-[28rem]:w-full sm:gap-x-6 sm:text-sm">
-          <a
-            class="inline-flex min-h-11 items-center hover:text-accent hover:underline"
-            href="https://github.com/githubnext/pdd-kit"
-          >
+        </a>
+        <nav aria-label="メイン" class="flex items-center gap-x-2 text-[13px] font-medium sm:gap-x-7 sm:text-sm">
+          <a class="inline-flex min-h-11 items-center hover:text-accent" href={`${base}#lessons`}>教材一覧</a>
+          <a class="hidden min-h-11 items-center hover:text-accent sm:inline-flex" href={`${base}#examples`}>検証サンプル</a>
+          <a class="hidden min-h-11 items-center gap-1.5 hover:text-accent md:inline-flex" href="https://githubnext.com/projects/pdd-kit/">
             PDD&nbsp;Kitとは
-          </a>
-          <a
-            class="inline-flex min-h-11 items-center gap-1.5 hover:text-accent hover:underline"
-            href="https://githubnext.com/projects/pdd-kit/"
-          >
-            GitHub Nextの解説
             <svg class="size-4 text-muted" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M14 4h6v6M20 4 10 14m9-1v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
             </svg>
           </a>
+          <a class="inline-flex size-11 items-center justify-center hover:text-accent sm:w-auto sm:gap-2" href="https://github.com/kouboyz/learn-pdd-kit" aria-label="Learn PDD Kit の GitHub リポジトリ">
+            <svg class="size-5 fill-current stroke-none" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 .7A11.6 11.6 0 0 0 8.32 23.3c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.46-2.3 1.2-3.12-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.8 0c2.21-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.82 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+            </svg>
+            <span class="hidden sm:inline">GitHub</span>
+          </a>
         </nav>
       </div>
     </header>
-    <main class="page-width">
+    <main class:list={[!Astro.props.fullWidth && "page-width"]}>
       <slot />
     </main>
-    <footer class="page-width mt-6 border-t border-line py-6 text-center text-[13px] leading-6 text-muted sm:mt-10">
-      <span class="inline-block">Learn PDD&nbsp;Kitは、GitHub NextのPDD&nbsp;Kitを</span><span class="inline-block">学ぶための非公式の日本語学習コンテンツです。</span>
+    <footer class="page-width max-w-[68rem] mt-6 border-t border-line py-6 text-center text-[13px] leading-6 text-muted sm:mt-10">
+      <span class="inline-block">Learn PDD&nbsp;Kitは、<a class="text-accent hover:underline" href="https://github.com/githubnext/pdd-kit">GitHub NextのPDD&nbsp;Kit</a>を</span><span class="inline-block">学ぶための非公式の日本語学習コンテンツです。</span>
       <div class="flex flex-wrap items-center justify-center gap-x-4">
         <a class="inline-flex min-h-11 items-center hover:underline" href="https://github.com/kouboyz/learn-pdd-kit#ライセンス">© 2026 kouboyz</a>
         <a class="inline-flex min-h-11 items-center text-accent hover:underline" href="https://github.com/kouboyz/learn-pdd-kit/blob/main/LICENSE">コード MIT</a>

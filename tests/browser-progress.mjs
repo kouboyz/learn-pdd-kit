@@ -3,6 +3,7 @@ import { after, before, test } from "node:test";
 import { preview } from "astro";
 import { chromium } from "playwright";
 import { progressKey } from "../src/lib/progress.ts";
+import { lessons } from "../src/data/lessons.ts";
 import { answers } from "../src/data/exercise.ts";
 import { checks, predictions } from "../src/data/checks.ts";
 import { decisions } from "../src/data/mergeReview.ts";
@@ -38,10 +39,25 @@ const button = (page, name) => page.locator(`[data-action="${name}"]:visible`);
 async function act(page, ...actions) {
   for (const action of actions) await button(page, action).click();
 }
+async function fitsViewport(page) {
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
+}
+async function openLoginIntro(page) {
+  assert.match(await page.locator("#start").innerText(), /始める/);
+  await page.locator("#start").click();
+  await page.waitForURL(home + "lessons/login/");
+  await page.getByRole("list", { name: "レビューの会話" }).waitFor();
+  assert.match(await page.locator("#start").innerText(), /検証を始める/);
+  await fitsViewport(page);
+}
+async function returnToCatalog(page) {
+  await page.getByRole("banner").getByRole("link", { name: "Learn PDD Kit", exact: true }).click();
+  await page.waitForURL(home);
+}
 async function screen(page, step) {
   await page.locator(`#${step}:visible`).waitFor();
   assert.equal(await page.locator("main section:visible").count(), 1);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await fitsViewport(page);
 }
 async function reset(page, accept) {
   page.once("dialog", (dialog) => accept ? dialog.accept() : dialog.dismiss());
@@ -52,6 +68,42 @@ async function capture(page, name) {
   await page.screenshot({ path: process.env.PROGRESS_SCREENSHOTS + "/" + name + ".png", fullPage: true });
 }
 
+test("each available lesson opens a built page and planned lessons have no link", async (t) => {
+  const page = await open(t);
+  await page.goto(home);
+  const cards = page.locator("#lessons .lesson-card");
+  assert.equal(await cards.count(), lessons.length);
+  for (const [i, lesson] of lessons.entries()) {
+    const card = cards.nth(i);
+    assert.equal(await card.getByRole("heading").innerText(), lesson.title);
+    if (!lesson.path) {
+      assert.equal(await card.evaluate((el) => el.matches("a") || Boolean(el.querySelector("a, button"))), false);
+      assert.match(await card.innerText(), /企画中/);
+      continue;
+    }
+    const url = home + lesson.path;
+    assert.equal(await card.evaluate((el) => el.href), url);
+    const response = await page.request.get(url);
+    assert.equal(response.status(), 200, url);
+    assert.match(await response.text(), /<h1\b/, url);
+  }
+  assert.equal(await value(page), null);
+});
+
+test("the catalog links directly to the hands-on lesson without starting a review", async (t) => {
+  const page = await open(t);
+  await page.goto(home);
+  for (const width of [320, 402]) {
+    await page.setViewportSize({ width, height: 874 });
+    await fitsViewport(page);
+  }
+  await page.locator('main a[href="/learn-pdd-kit/hands-on/"]').first().click();
+  await page.waitForURL(home + "hands-on/");
+  await page.locator("#agent:enabled").waitFor();
+  await returnToCatalog(page);
+  assert.equal(await value(page), null);
+});
+
 for (const [width, intent, prediction, route, decision] of [
   [1440, "required", "pass", "early", "hold"],
   [390, "unspecified", "violation", "direct", "merge"],
@@ -59,7 +111,11 @@ for (const [width, intent, prediction, route, decision] of [
   test(`resume, finish, revisit without writing and restart at ${width}px`, async (t) => {
     const page = await open(t, width);
     await page.goto(home);
-    assert.match(await page.locator("#start").innerText(), /検証を始める/);
+    assert.equal(await page.getByRole("list", { name: "レビューの会話" }).count(), 0);
+    assert.doesNotMatch(await page.locator("main").innerText(), /pet-store/);
+    await fitsViewport(page);
+    await openLoginIntro(page);
+    assert.equal(await value(page), null);
     assert.match(await page.locator("#introduction").innerText(), /AIエージェント.*仕様.*検証.*PC.*ハンズオン/s);
     assert.match(await page.locator("#duration").innerText(), /模擬.*約5分/);
     await page.locator("#start").click();
@@ -85,9 +141,13 @@ for (const [width, intent, prediction, route, decision] of [
     }
     await button(page, "fix").waitFor();
     const compared = await value(page);
-    await page.goto(home);
+    await page.goto(home + "lessons/login/");
     await page.locator("#start").filter({ hasText: "続きから" }).waitFor();
-    assert.match(await page.locator("main").innerText(), /モデル検査/);
+    assert.match(await page.locator("#saved-step").innerText(), /モデル検査/);
+    await returnToCatalog(page);
+    await page.locator("#start").filter({ hasText: "続きから" }).waitFor();
+    assert.match(await page.locator("#saved-step").innerText(), /モデル検査/);
+    await fitsViewport(page);
     await capture(page, width + "-resume");
     await reset(page, false);
     assert.equal(await value(page), compared);
@@ -126,6 +186,7 @@ for (const [width, intent, prediction, route, decision] of [
     const completed = await value(page);
     await page.goto(home);
     await page.locator("#start").filter({ hasText: "振り返る" }).waitFor();
+    await fitsViewport(page);
     await capture(page, width + "-completed");
     await page.locator("#start").click();
     await screen(page, "reflection");
@@ -151,7 +212,7 @@ for (const [width, intent, prediction, route, decision] of [
     await screen(page, "request");
     assert.deepEqual(JSON.parse(await value(page)).actions, []);
     await page.goto(home);
-    assert.match(await page.locator("#start").innerText(), /検証を始める/);
+    await openLoginIntro(page);
   });
 }
 
@@ -200,7 +261,9 @@ test("a malformed attempt cannot unlock a decision or overwrite other keys", asy
     }));
   }, progressKey);
   await page.reload();
-  assert.match(await page.locator("#start").innerText(), /検証を始める/);
+  assert.ok(await page.locator("#progress-status").innerText());
+  await openLoginIntro(page);
+  assert.ok(await page.locator("#progress-status").innerText());
   await page.locator("#start").click();
   await screen(page, "request");
   assert.ok(await page.locator("#progress-status").innerText());

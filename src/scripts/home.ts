@@ -5,6 +5,8 @@ import { progressKey, readProgress, updateProgress } from "../lib/progress";
 const start = document.querySelector<HTMLAnchorElement>("#start")!;
 const label = document.getElementById("start-label")!;
 const initialLabel = label.textContent;
+const initialUrl = start.href;
+const reviewUrl = start.dataset.reviewUrl ?? initialUrl;
 const restart = document.querySelector<HTMLButtonElement>("#restart")!;
 const notice = document.getElementById("progress-status")!;
 let progress = readProgress();
@@ -14,7 +16,10 @@ function render() {
   const started = step !== "request";
   const complete = step === "reflection";
   const stage = guidance[step].stage;
-  document.getElementById("introduction")!.hidden = started;
+  // A new visitor reads the conversation first. Saved reviews open at the saved step.
+  start.href = started ? reviewUrl : initialUrl;
+  const intro = document.getElementById("introduction");
+  if (intro) intro.hidden = started;
   document.getElementById("duration")!.hidden = started;
   document.getElementById("saved-progress")!.hidden = !started;
   document.getElementById("saved-step")!.textContent = complete
@@ -31,7 +36,7 @@ restart.addEventListener("click", async () => {
   const result = await updateProgress(progress, "restart");
   restart.disabled = false;
   if (result.status === "ready") {
-    window.location.assign(start.href);
+    window.location.assign(reviewUrl);
   } else {
     notice.textContent = progressMessages[result.status];
   }

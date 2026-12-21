@@ -1,16 +1,70 @@
 ---
-import PullRequestSummary from "../components/PullRequestSummary.astro";
-import Conversation from "../components/Conversation.astro";
-import LearningPrompt from "../components/LearningPrompt.astro";
 import Site from "../layouts/Site.astro";
+import LessonCard from "../components/LessonCard.astro";
+import { examples, lessons, loginReview } from "../data/lessons";
+import "../styles/catalog.css";
+
+const base = import.meta.env.BASE_URL;
 ---
 
-<Site title="ログイン判定のPRレビュー">
-  <PullRequestSummary />
-  <Conversation />
-  <LearningPrompt />
+<Site title="実例で学ぶ GitHub Next の PDD Kit" fullWidth
+  description="GitHub NextのPDD Kitを学ぶ非公式の日本語教材です。約5分のブラウザ演習から、手元でのモデル検査、RustやTypeScriptの検証例に進めます。">
+  <div class="catalog">
+    <section class="hero" aria-labelledby="welcome">
+      <div class="page-width max-w-[68rem]">
+        <div class="hero-copy">
+          <h1 id="welcome"><span>AIが書いたコードを</span><span>どう確かめる？</span></h1>
+          <p class="lead">GitHub Nextの<strong>PDD&nbsp;Kit</strong>で、<wbr />AIエージェントと仕様を決め、<wbr />検証結果をもとにPRをマージしてよいか判断します。</p>
+          <p id="saved-progress" hidden class="mt-4 text-sm font-semibold">
+            ログイン判定 <span aria-hidden="true">·</span> <span id="saved-step"></span>
+          </p>
+          <div class="actions">
+            <a id="start" href={base + loginReview.path} data-review-url={base + "review/"}>
+              <span id="start-label">入門演習を始める</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+            <span id="duration">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2.5"/>
+              </svg>
+              約5分・インストール不要
+            </span>
+            <button id="restart" type="button" hidden class="min-h-11 cursor-pointer text-sm text-accent hover:underline">最初からやり直す</button>
+          </div>
+          <p id="progress-status" role="status" class="mt-2 text-sm leading-6 text-[#7d4e00] empty:hidden"></p>
+        </div>
+        <img class="diagram" src={base + "verification.svg"} width="490" height="316" alt="" />
+      </div>
+    </section>
+    <div class="page-width max-w-[68rem]">
+      <section id="lessons" aria-labelledby="lesson-heading">
+        <h2 id="lesson-heading">教材一覧</h2>
+        <div class="lesson-grid">
+          {lessons.map(lesson => <LessonCard lesson={lesson} />)}
+        </div>
+      </section>
+      <section id="examples" aria-labelledby="example-heading">
+        <h2 id="example-heading">検証サンプル</h2>
+        <div class="sample-grid">
+          {examples.map(example => (
+            <a href={example.url}>
+              <svg class="text-muted" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+              </svg>
+              <div>
+                <h3>{example.title}</h3>
+                <p>{example.description}</p>
+              </div>
+              <svg class="ml-auto text-muted" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 4h6v6M20 4 10 14m9-1v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+              </svg>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
 </Site>
-
 <script>
   import "../scripts/home";
 </script>
