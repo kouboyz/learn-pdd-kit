@@ -17,10 +17,10 @@ Shared vocabulary for humans and agents.
 `s` は1回の操作の直前の情報。`Blank` は指定された段階以外に何も残っていない状態。`Value` は選択済みの値を要素1個の集合、未選択を空集合として扱う。
 
 **履歴**:
-`events` は今の試行で受理した操作の集合。`Record` が更新する。`Compared` は比較操作の有無、`AfterFix`、`AfterRequest`、`AfterRun` はそれぞれ修正後に PR へ戻ってから、テストコードの作成を依頼してから、模擬実行してからの段階の集合。
+`events` は今の試行で受理した操作の集合。`Record` が更新する。`Compared` は比較操作の有無、`AfterFix`、`AfterRequest`、`AfterRun` はそれぞれ修正後に PR へ戻ってから、テストコードの作成を依頼してから、照合テストを模擬実行してからの段階の集合。`AfterComparison`、`AfterRepair`、`AfterRerun` は差分テスト、実装の修正依頼、再検査をそれぞれ終えた段階の集合。
 
 **操作**:
-`Inputs` は入力候補の全17種類。`Move` は1操作の結果。`Forward` は現在の段階で受け付ける操作のうち、回答の選び直し以外のもの。
+`Inputs` は入力候補の全20種類。`Move` は1操作の結果。`Forward` は現在の段階で受け付ける操作のうち、回答の選び直し以外のもの。
 
 **比較と修正**:
 `InRecords` は記録を読む段階。`Selection` は比較中の条件や切り替え先が正しいこと。`Ready` は比較済みで、強い仕様が有効で、修正前であること。`Rows` は記録の列、`OffersFix` は修正できるかを表す。
@@ -50,15 +50,15 @@ _Avoid_: SPOT
 
 ## Flagged ambiguities
 
-- 「未指定」では一致時の許可と拒否の両方を認める。「確認」は模擬実行の後で2例をまとめて確認する1操作を指す。
+- 「未指定」では一致時の許可と拒否の両方を認める。「確認」は再検査の後で2例をまとめて確認する1操作を指す。
 - 「完了できる」は経路が存在するという意味。中断した人が必ず戻るとは仮定しない。
 
 ## Trusted Computing Base
 
 **実装からモデルへの翻訳** *(assumed)*:
-1人が初期状態から同期的に1操作ずつ送る。欠けた値は `-`、経路は文字列で表す。データの変換や記録の読み取りの正しさを仮定し、差分テストで照合する。 → [Review.tla](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/Review.tla#L1-L71)
+1人が初期状態から同期的に1操作ずつ送る。欠けた値は `-`、経路は文字列で表す。データの変換や記録の読み取りの正しさを仮定し、差分テストで照合する。 → [Review.tla](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/Review.tla#L1-L78)
 
 **画面との境界** *(assumed)*:
-画面が渡す操作名と2例の説明が教材どおりであると仮定する。操作の表示、本人の理解や外部サービスはモデルの外にある。 → [操作の受け渡し](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/scripts/review.ts#L115-L132)
+画面が渡す操作名と2例の説明が教材どおりであると仮定する。操作の表示、本人の理解や外部サービスはモデルの外にある。 → [操作の受け渡し](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/scripts/review.ts#L119-L136)
 
 </details>

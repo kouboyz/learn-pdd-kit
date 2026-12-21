@@ -30,7 +30,7 @@ flowchart LR
 
 # Entrypoints
 
-## 1. [`canFix`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/review.ts#L43-L45)
+## 1. [`canFix`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/review.ts#L44-L46)
 
 - **Description:** 両仕様の比較後、両条件が有効で未修正の場合だけ真を返す.
 
@@ -39,7 +39,7 @@ flowchart LR
 <details>
 <summary>Formal model</summary>
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L97-L98)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L106-L107)
 
 ```tla
 \* Repair is offered exactly when both specifications were compared and the stronger one is active.
@@ -62,7 +62,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L97-L98)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L106-L107)
 
 ```tla
 \* Repair is offered exactly when both specifications were compared and the stronger one is active.

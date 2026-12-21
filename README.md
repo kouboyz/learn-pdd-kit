@@ -28,7 +28,7 @@
 
 ## クイックスタート
 
-[ブラウザで入門演習を始める](https://kouboyz.github.io/learn-pdd-kit/lessons/login/) · [教材一覧を見る](https://kouboyz.github.io/learn-pdd-kit/)
+[ブラウザで入門演習を始める](https://kouboyz.github.io/learn-pdd-kit/lessons/login/intro/) · [教材一覧を見る](https://kouboyz.github.io/learn-pdd-kit/)
 
 最初の演習は約5分。形式手法の予備知識も、PDD Kit のインストールも要りません。
 
@@ -54,7 +54,7 @@ npm run dev
 
 [模擬 PR](https://kouboyz.github.io/learn-pdd-kit/lessons/login/) の依頼は「パスワードが間違っていたら、ログインを拒否する」です。正しいパスワードを入力したときの動作も、この一文で決まるでしょうか。
 
-エージェントとの模擬対話でログインの条件を決めたら、検査結果を予想してみてください。ブラウザで読めるのは、PDD Kit であらかじめモデルを検査した記録です。自分の予想と比べ、模擬テストの結果も見て、PR をマージするか保留するかを判断します。
+エージェントと検証計画を決め、PDD Kit であらかじめモデルを検査した記録を読みます。モデルと実装で判定が違ったら、修正を依頼して再検査します。検証レポートで確認した範囲と残る仮定を区別し、PR をマージするか判断します。対話、実装の修正、テストは模擬体験です。
 
 ### ハンズオンで同じ検査を試す
 

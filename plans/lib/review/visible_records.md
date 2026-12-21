@@ -32,7 +32,7 @@ flowchart LR
 
 # Entrypoints
 
-## 1. [`visibleRecords`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/review.ts#L36-L41)
+## 1. [`visibleRecords`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/review.ts#L37-L42)
 
 - **Description:** 現在の段階で参照できる検査記録のキーを教材の順で返す.
 
@@ -41,7 +41,7 @@ flowchart LR
 <details>
 <summary>Formal model</summary>
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L90-L95)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L99-L104)
 
 ```tla
 \* The record list grows from the original result to both specifications and then the repair.
@@ -68,7 +68,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/adb34c4ef78ca268d496f2b6014f932c45be265e/src/lib/Review.model/ReviewSpec.tla#L90-L95)
+[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L99-L104)
 
 ```tla
 \* The record list grows from the original result to both specifications and then the repair.
