@@ -1,21 +1,69 @@
 # 演習の状態遷移を検証する
 
-**最初の回答が「必ず許可する」なら、そのまま修正に進んでよいでしょうか。** 教材の狙いは、全員拒否の判定を固定して、仕様の違いだけで反例が見えるようになることを確かめることです。一度条件を外し、比較してから元に戻す必要があります。
+**Rust の `login` を証明できたら、すぐマージしてよいでしょうか。** 演習は、モデルの修正、同じ PR の判定関数の修正、外部照合の確認を別々の操作にしています。承認時に選んだ照合テストの範囲が最後の判断まで残ります。
 
 ```mermaid
 flowchart TD
-  A["必須と回答して予想"] --> B["条件を外して比較"] --> C["必須に戻す"]
-  D["未指定と回答して予想"] --> E["必須を加えて比較"]
+  A["回答し、照合の2例か3例を選んで計画を承認"] --> D["全員拒否の結果を予想"]
+  D -->|必須| B["条件を外して比較"] --> C["必須に戻す"]
+  D -->|未指定| E["必須を加えて比較"]
   C --> F["両条件のまま判定を修正"]
   E --> F
-  F --> G["模擬 PR"]
-  G -->|先にマージ| H["未確認の説明"] --> I["照合テストを依頼"]
+  F --> P["計画を更新し、login の証明を依頼"]
+  P --> N["一致時の条件で証明が失敗"] --> O["条件を保ち、返す値を修正"]
+  O --> J["証明と単体テストを再確認"] --> G["PR #12 に戻る"]
+  G -->|先にマージ| H["照合の仮定を指摘"] --> I["照合テストを依頼"]
   G -->|直接| I
-  I --> M["照合テストを模擬実行"] --> N["モデルと実装を比較"]
-  N --> O["実装の修正を依頼"] --> J["再検査の結果を確認"] --> K["マージまたは保留"] --> L["検証レポート"]
+  I --> M["計画した照合テストをシミュレーション"] --> K["検証レポートでマージか保留を判断"] --> L["振り返り"]
 ```
 
-どちらの回答からでも両条件を満たすモデルを確認した後に、実装の差を見つけ、修正を依頼して再検査します。
+## Rust の判定を修正する演習の検査（2026年12月22日）
+
+[実装例](../examples/rust/src/lib.rs#L9-L17)から[画面の差分](../../src/data/loginCode.ts)を生成します。[Verus と単体テストの再実行記録](../examples/rust/replay-0.0.13.md)はこの関数が対象です。判定を直した後に、照合が誤って一致を返すと誰を許可するか考えます。
+
+| 場面 | 画面例 |
+| --- | --- |
+| AI が書いたテストが通った PR のレビューを引き受ける | [導入・PC](screenshots/rust-login/1440-intro.png) · [導入・スマホ](screenshots/rust-login/390-intro.png) |
+| テストが確かめた範囲を読み、検証を始める | [PR #12](screenshots/rust-login/390-pr.png) · [検証計画](screenshots/rust-login/1440-plan.png) |
+| 失敗した条件を保ち、返す値だけを修正 | [証明失敗](screenshots/rust-login/390-mismatch.png) · [Rust の差分](screenshots/rust-login/1440-patch.png) · [再検証](screenshots/rust-login/390-rechecked.png) |
+| 外部の照合を試し、レポートを読む | [照合テスト](screenshots/rust-login/390-extra.png) · [PC](screenshots/rust-login/1440-report.png) · [スマホ](screenshots/rust-login/390-report-extra.png) |
+
+[計画](../../plans/lib/review/advance.md)と[調査記録](../../research/lib/review/advance.md)に基づいて `npm run test:model -- --quality` を実行しました。
+
+- `MCReview` と `ReviewSpots` は各160状態、生成358、深さ17、未探索0で `PASS`。回答、テストの範囲、予想、依頼経路、最終判断の32通りで完了を確認しました。
+- 160状態 × 21操作と生成100列の計3,460列を TypeScript で再生し、不一致と実行エラーは0件でした。故障注入と具体例の反転で16件の反例も確認しました。
+- 最初の変異検査で、照合テストの依頼前にテストコードを表示できてしまう変更を見逃しました。依頼の履歴を保ったまま画面だけ進める拒否例を追加しました。再検査は `SPEC QUALITY PASS`。判定できた変異は仕様79件、モデル58件を全件検出し、判定不能は順に26件、28件です。
+- 入口の文言変更後、単体72件、ビルド後26件、Chromium 28件が成功。PC（1440px）とスマホ（320〜430pxの7種類）で表示を確認しました。通常の経路は14〜16操作です。約5分は目安で、学習者の所要時間は未計測です。
+- [演習用の外部照合テスト](../../src/data/mergeReview.ts)は一時フォルダーで、大文字小文字を無視する代役を使って `rustc --test` でも確認しました。基本2件が成功し、追加した `capital` だけ失敗しました。実際の外部サービスは呼んでいません。
+
+`ec88339` に出典を固定し、演習3件と進捗2件の計画が `pdd-kit tool plan check` に合格しました。演習と[進捗](progress.md)の有限モデルを検査しています。TypeScript 実装の形式証明、ログインモデルと Rust の対応の証明、実サービスの検証は含みません。計画は必要なレビューと人による確認を終えるまで `draft` のままです。
+
+<details>
+<summary>旧版の検査結果（JavaScript の模擬 PR）</summary>
+
+## テスト範囲を選ぶ演習の検査（2026年12月22日）
+
+**判定を直しても、照合の失敗は消えません。** 基本の2例では表に出ない誤りを、先頭だけ大文字の入力で検出する模擬例です。PR の JavaScript をモデルと比べる模擬テストと、[教材の Rust 関数を Verus で直接検証した記録](../examples/rust/replay-0.0.13.md)を区別しています。
+
+| 場面 | 画面例 |
+| --- | --- |
+| テストの範囲を選び、検証計画を承認 | [PC](screenshots/login-ide/1440-plan.png) · [モバイル](screenshots/login-ide/390-plan.png) |
+| 照合の失敗、修正前の差分、修正後の判定 | [照合テスト](screenshots/login-ide/390-extra.png) · [修正前](screenshots/login-ide/1440-mismatch.png) · [再検査](screenshots/login-ide/390-rechecked-extra.png) |
+| 同じ失敗を検証レポートで確認 | [PC](screenshots/login-ide/1440-report.png) · [モバイル](screenshots/login-ide/390-report-extra.png) |
+
+`2d6d949` での検査を `npm run test:model -- --quality` で再現できます。[計画](../../plans/lib/review/advance.md)と[調査記録](../../research/lib/review/advance.md)に検査した性質と例をまとめています。
+
+- `MCReview` と `ReviewSpots` は各184状態、生成406、深さ17、未探索0で `PASS`。回答・照合の範囲・予想・テストの依頼経路・最終判断の32通りで完了経路を確認しました。
+- TypeScript での184状態 × 21操作と追加100列の計3,964列を再生し、不一致と実行エラーは0件でした。
+- 一時コピーへの故障注入と具体例の反転で16件の反例を確認しました。計画段階の `SPEC QUALITY PASS`。判定可能な変異は仕様80件、モデル58件を全件検出し、判定不能な25件と28件は集計から除きました。
+- 単体64件、ビルド後25件、Chromium 26件が成功。両方のテスト範囲でモバイル幅320〜430pxの7種類を確認しました。通常は依頼から最終判断まで14〜16操作です。約5分は目安で、実際の学習時間は未計測です。
+
+演習と[進捗保存](progress.md)の5計画は `plan check` に合格しました。異なるモデル系統の承認と人による確認を終えていないため、計画は `draft` です。有限モデルの検査と操作列の再生によって TypeScript の正しさを形式証明したわけではありません。
+
+</details>
+
+<details>
+<summary>以前の検査結果（2026年12月20〜21日）</summary>
 
 **2026年12月21日の再検査（差分テスト追加後）**　[この変更](https://github.com/kouboyz/learn-pdd-kit/commit/fe349e7cc3997740195f936fcd3db229fa8847e3)で `npm run test:model -- --quality` を実行しました。
 
@@ -83,6 +131,8 @@ flowchart TD
 - 全担当が GPT 系です。[公式のレビュー条件](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-kit-manual/SKILL.md#choose-review-models)は、著者とも互いとも異なる2系統による同一回の承認です。**この要件と人による意図の確認は未達**。`ready to prove`、承認、[`pdd-prove`](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-prove/SKILL.md) の反証工程、`proved` の記録には進んでいません。
 - 操作の入力は1人分です。`read` は2例をまとめて確認する1操作で、閲読や理解は判定できません。`reconsider` は関数では振り返りでも有効ですが、画面にはそのボタンがありません。無限に比較する利用者の完了も保証しません。
 - モデル検査はこの有限モデルに対する結果です。実装の再生は翻訳の誤りを見つけるテストで、TypeScript の全実行に対する証明ではありません。DOM、永続化、壊れた復元値、複数タブ、実際の照合処理は未検証です。
+
+</details>
 
 ## 手元で再現する
 

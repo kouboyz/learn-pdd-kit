@@ -1,22 +1,49 @@
 # 進捗を保存し、判断を振り返る
 
-**同じ「必ず許可する」でも、初めて結果を見た人と、条件を外して戻した人とでは、次にできることが違います。** 前者はもう一方の仕様を比較する必要があります。後者は判定を修正できます。途中でタブを閉じても、その違いと最初の回答を保つことが今回の目標です。
+**Rust の修正案を読んでいる途中で閉じたら、次は何を確認するのでしょうか。** 版4では修正案をもう一度開き、再検査の結果を確認してから PR に戻ります。照合テストの範囲や最初の回答も引き継ぎます。
 
-[仕様と不変条件](progress-spec.md) · [検証計画](../../plans/lib/progress/__plan__.md) · [設計と照合方法](../../research/lib/progress/__research__.md) · [TLA+ モデル](../../src/lib/Progress.model/) · [実行出力の抜粋](progress-results.txt)
+[仕様と不変条件](progress-spec.md) · [検証計画](../../plans/lib/progress/__plan__.md) · [設計と照合方法](../../research/lib/progress/__research__.md) · [TLA+ モデル](../../src/lib/Progress.model/)
 
-```text
-依頼 → 検証計画を承認 → 予想とモデル検査 → 照合テスト → 差分テスト → 実装修正 → 再検査 → 判断
-        └──────── 受理した操作をブラウザに保存 ─────────┘
-トップ → 途中なら同じ場面から再開
-       → 完了後は回答・予想・検査結果・経路・判断を読む
-       → やり直しを確認して保存できたら、空の試行に戻る
-```
+## 同じ Rust 関数を検証する演習の保存と復元（2026年12月22日）
 
-記録は同じオリジンの `localStorage` に1件です。進捗をサーバーに送りません。画面の「検査結果」は教材の事前記録で、照合テストは模擬例です。以下の TLC の結果は**進捗を扱うアプリの有限モデル**を開発時に検査したものです。
+[演習](review.md)では、モデルを修正した後に Rust 関数の証明を依頼します。証明失敗、修正案、再検査結果を順に読み、PR に戻って外部照合を試します。モデル検査と Rust の証明は事前の記録、照合テストはシミュレーションです。ブラウザには[受理した操作列](progress-spec.md#何を復元してよいか)を保存します。
+
+**版1〜3で完了した人は当時の判断を振り返れます。** 今回の Rust の証明記録は加えません。旧版でモデル修正より後に中断した人は、修正済みのモデルから Rust の証明依頼に進みます。版3の比較を今回の証明依頼とみなすと、新しい検査結果を確認せずに先へ進めてしまうためです。
+
+### 検査結果
+
+`npm run test:progress -- --quality` で、進捗を扱う有限モデルを検査し、版4の操作列で TypeScript と照合しました。
+
+| 検査 | 結果 |
+| --- | --- |
+| [MCProgress](../../src/lib/Progress.model/MCProgress.cfg) | 固有27,681状態、生成1,219,886、深さ34、未探索0。`PASS` |
+| [ProgressSpots](../../src/lib/Progress.model/ProgressSpots.tla) | 7例。固有160状態、生成3,361、深さ17、未探索0。`PASS` |
+| [一時モデルの故障注入](../../src/lib/Progress.model/negative.mjs) | 故障19件と具体例の期待値を反転した7件で、想定した条件の反例を検出 |
+| [実装との照合](../../research/lib/progress/update_progress.md#proof-strategy) | 6,880列と固定シード `phase4b` で生成した100列の計6,980列。不一致・実行エラー各0件。`progress.ts` の行カバレッジ約80.4% |
+| 計画段階の品質検査 | `SPEC QUALITY PASS`。判定可能な変異は仕様54件、モデル52件をすべて検出。判定不能は順に12件、18件 |
+
+例えば、モデル修正後すぐに PR に戻れるよう復元処理を変えると、`RejectInvalid` が違反を検出しました。3例で承認した記録を2例に置き換えると、`RoundTrip` が違反を検出しました。
+
+### 検査の境界
+
+- TLC は版4の操作列を扱います。[進捗の単体テスト](../../tests/progress.test.mjs)は版1〜3の復元を含む26件が成功しました。壊れた JSON の拒否は実装側で確かめ、空の試行から新しい依頼を保存して再読み込みする操作をモデルと照合しました。
+- 保存直前の照合と書き込みを1手と仮定し、別タブからのやり直しを扱います。ロックなしで同時に書き込む場合や端末間の同期は対象外です。
+- [2件の検証計画](../../plans/lib/progress/__plan__.md)は `draft` です。人による意図確認と異なるモデル系統による承認は未完了です。TypeScript や画面の形式証明は行っていません。
+
+<details>
+<summary>以前の検査結果（2026年12月20〜22日、版3まで）</summary>
+
+## テスト範囲の保存と復元（2026年12月22日）
+
+当時の演習では保存形式を版3のままにしました。`confirm` は基本の2例、`addCase` は大文字を含む3例を復元します。旧版の完了記録に当時の演習にない比較や証明結果は加えません。
+
+- `npm run test:progress -- --quality` で `MCProgress` は固有36,225状態、生成1,596,086、深さ34。 `ProgressSpots` は固有184状態、生成3,865、深さ17。どちらも未探索0で `PASS`。
+- TypeScript での184状態 × 21操作 × 保存成否、境界183列、生成100列の計8,011列を再生し、不一致・実行エラーは0件でした。旧版の変換は[単体](../../tests/progress.test.mjs)と[ブラウザ](../../tests/browser-progress.mjs)で別に検査しました。
+- 復元時に3例を2例に変える故障を含め、一時コピーの故障と具体例の反転で26件の反例を確認しました。計画段階の `SPEC QUALITY PASS`。判定可能な変異は仕様54件、モデル52件をすべて検出し、判定不能は各12件、18件でした。
 
 ## 差分テスト追加後の再検査（2026年12月21日）
 
-[版3の記録](progress-spec.md)ではモデルとの比較、修正依頼、再検査の各段階で再開できます。[この変更](https://github.com/kouboyz/learn-pdd-kit/commit/fe349e7cc3997740195f936fcd3db229fa8847e3)で `npm run test:progress` を実行しました。
+当時の版3の記録ではモデルとの比較、修正依頼、再検査の各段階で再開できます。[この変更](https://github.com/kouboyz/learn-pdd-kit/commit/fe349e7cc3997740195f936fcd3db229fa8847e3)で `npm run test:progress` を実行しました。
 
 - TLC で `MCProgress` は固有10,027状態、生成422,232、深さ34。`ProgressSpots` は固有94状態、生成1,881、深さ17。どちらも未探索0、違反なし。
 - TypeScript とモデルの照合は94状態 × 20操作 × 保存の成否、境界93列、生成100列の計3,953列で不一致0件。
@@ -44,6 +71,8 @@
 [保存に失敗した画面](screenshots/390-warning.png)では未保存と伝えます。次の有効な操作で試行全体の保存を再試行します。最終判断の書き込みが失敗した場合は、復習を続けても再保存しません。ページを離れると未保存分が失われます。
 
 ## 2026年12月20日の検査結果
+
+[この時点の実行出力の抜粋](progress-results.txt)
 
 | 検査 | 実測 |
 | --- | --- |
@@ -84,6 +113,8 @@
 - Chromium の画面幅とタッチ操作を使った確認です。スマートフォン実機、他のブラウザ、実際にページが履歴キャッシュから復元された場合の動作は未確認です。
 - **2計画とも `draft` です。** 独立に作業した担当も全員 GPT 系です。[PDD Kit 0.0.13 の条件](https://github.com/githubnext/pdd-kit/blob/0.0.13/apps/skills/core/pdd-kit-manual/SKILL.md#choose-review-models)である、著者とも互いとも異なる2系統による同一回の承認と、人による計画の意図確認は未達です。`ready to prove`、`approved`、`pdd-prove`、`proved` には進んでいません。TypeScript や DOM の形式証明は行っていません。
 
+</details>
+
 ## 再現手順
 
 [開発用ツールの初回導入](review.md#初回の導入)に従い、[PDD Kit 0.0.13](https://github.com/githubnext/pdd-kit/releases/tag/0.0.13) と TLA+ ツールを用意します。macOS の arm64 環境、Node.js 24.21.0、npm 11.19.0、TLC 2.19、tla2tools.jar 1.7.4、Temurin 21.0.13.1+2、Playwright 1.66.1 で実行しました。
@@ -108,4 +139,4 @@ npm run test:built
 npm run test:browser
 ```
 
-[検査スクリプト](../../tests/progress-model.sh)の `--quality` を外すと、自動変異と品質判定を省略できます。冒頭の `Reports` がログと JSON の出力先です。通常の2設定は終了0と `PASS` と未探索0が必要です。故障注入では `ERROR` や `UNCHECKED` を反例として扱いません。照合の件数、エラー、不一致は JSON でも検査します。撮影を再現する場合はビルド後に `PROGRESS_SCREENSHOTS=docs/verification/screenshots npm run test:browser` を実行します。
+[検査スクリプト](../../tests/progress-model.sh)の `--quality` を外すと、自動変異と品質判定を省略できます。冒頭の `Reports` がログと JSON の出力先です。通常の2設定は終了0と `PASS` と未探索0が必要です。故障注入では `ERROR` や `UNCHECKED` を反例として扱いません。照合の件数、エラー、不一致は JSON でも検査します。撮影を再現する場合はビルド後に `PROGRESS_SCREENSHOTS="$(mktemp -d)" npm run test:browser` を実行します。

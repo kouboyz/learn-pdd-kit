@@ -1,8 +1,9 @@
 ---
 import { answers, intentQuestion, matchingAssumption, originalRequest, planning, request } from "../data/exercise";
-import { review, testFile } from "../data/mergeReview";
+import { testPlans, testFile } from "../data/mergeReview";
 import { predictions } from "../data/checks";
 import { pullRequest as pr } from "../data/pullRequest";
+import LoginCode from "./LoginCode.astro";
 import "../styles/ide.css";
 
 interface Props {
@@ -21,7 +22,7 @@ const documentTitle = {
   testCode: testFile,
   tests: "ターミナル",
   mismatch: "ターミナル",
-  patch: "login.js",
+  patch: "lib.rs",
   rechecked: "ターミナル",
 }[step];
 const documentIcon = isPr
@@ -48,7 +49,7 @@ const panels = [
       </svg>
       <code>{pr.head}</code>
     </span>
-    <span class="ide-simulation">模擬IDE</span>
+    <span class="ide-pr-number">PR #{pr.number}</span>
   </div>
 
   <div class="ide-switch" role="group" aria-label="表示するペイン">
@@ -76,6 +77,7 @@ const panels = [
             <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>
             {pr.tests}
           </p>
+          <LoginCode />
           <div class="ide-comments">
             {pr.comments.map(({ user, body }) => (
               <div><strong>{user}</strong><p>{body}</p></div>
@@ -101,7 +103,9 @@ const panels = [
               <span>演習3の仮定 · <code>plans/login.md</code></span>
               <p>{matchingAssumption}</p>
             </div>
-            <p class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{review.request}</p>
+            {Object.entries(testPlans).map(([scope, plan]) => (
+              <p data-scope={scope} hidden class="ide-sent mt-4"><span class="sr-only">あなたの依頼</span>{plan.request}</p>
+            ))}
             <div class="ide-activity">
               <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24">
                 <path d="m4 12 5 5L20 6" />
@@ -146,7 +150,7 @@ const panels = [
             <path d="M10 3q1 9 9 10-8 1-9 9-1-8-9-9Q9 12 10 3Zm9-2v7m-3.5-3.5h7" />
           </svg>
           エージェント
-          <span>模擬対話</span>
+          <span>対話例</span>
         </div>
         {(step === "intent" || step === "spec") && (
           <div class="ide-skill">

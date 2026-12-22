@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { checks, counterexample } from "../src/data/checks.ts";
-import { matchingTests, registeredValue, testCode } from "../src/data/mergeReview.ts";
+import { registeredValue, testPlans } from "../src/data/mergeReview.ts";
 import { advance, initialState, visibleRecords } from "../src/lib/review.ts";
 
 test("the learner must send the request before answering", () => {
@@ -69,6 +69,7 @@ for (const intent of ["required", "unspecified"]) {
         assert.equal(advance(early, "fix"), early);
       }
       for (const early of [spec, predict, first, weak, strong]) {
+        assert.equal(advance(early, "compare"), early);
         assert.equal(advance(early, "review"), early);
       }
       assert.deepEqual(visibleRecords(fixed), ["unspecified", "required", "fixed"]);
@@ -88,75 +89,104 @@ for (const intent of ["required", "unspecified"]) {
   }
 }
 
-test("the simulated matching tests cover both true and false", () => {
+test("the added matching test alone exposes a case-insensitive comparison", () => {
   assert.equal(registeredValue, "mugi42");
-  assert.deepEqual(matchingTests.map(({ input, expected, actual }) => [input, expected, actual]), [
+  const basic = [
     ["mugi42", true, true],
     ["mugi43", false, false],
-  ]);
-  for (const { name, input, expected } of matchingTests) {
-    assert.ok(testCode.includes(`test('${name}'`));
-    assert.ok(testCode.includes(`match(saved, '${input}')\n  assert.strictEqual(ok, ${expected})`));
+  ];
+  for (const [{ examples, code }, results] of [
+    [testPlans.basic, basic],
+    [testPlans.case, [...basic, ["Mugi42", false, true]]],
+  ]) {
+    assert.deepEqual(examples.map(({ input, expected, actual }) => [input, expected, actual]), results);
+    assert.ok(code.includes(`const SAVED: &str = "${registeredValue}";`));
+    assert.equal(code.match(/#\[test\]/g)?.length, examples.length);
+    for (const { input, expected } of examples) {
+      assert.ok(code.includes(`assert!(${expected ? "" : "!"}check(SAVED, "${input}"));`));
+    }
   }
 });
 
-for (const initialIntent of ["required", "unspecified"]) {
-  for (const prediction of ["pass", "violation"]) {
-    for (const earlyMerge of [true, false]) {
-      for (const decision of ["merge", "hold"]) {
-        const path = earlyMerge ? "early merge" : "direct request";
-        test(`${initialIntent}, ${prediction}, ${path}: compare, repair and recheck before ${decision}`, () => {
-          const first = ["send", initialIntent, "confirm", prediction].reduce(advance, initialState);
-          const compared = advance(first, "toggle");
-          const strong = initialIntent === "required" ? advance(compared, "toggle") : compared;
-          const fixed = advance(strong, "fix");
-          const review = advance(fixed, "review");
-          const request = earlyMerge ? advance(review, "earlyMerge") : review;
-          const code = advance(request, "ask");
-          const tests = advance(code, "runTests");
-          const mismatch = advance(tests, "compare");
-          const patch = advance(mismatch, "repair");
-          const rechecked = advance(patch, "rerun");
-          const decide = advance(rechecked, "read");
-          const end = advance(decide, decision);
-          assert.equal(advance(fixed, "ask"), fixed);
-          assert.equal(review.step, "review");
-          assert.equal(request.step, earlyMerge ? "gap" : "review");
-          assert.equal(advance(request, "runTests"), request);
-          assert.equal(advance(request, "read"), request);
-          assert.deepEqual(code, { step: "testCode", initialIntent, prediction, earlyMerge });
-          assert.equal(advance(code, "read"), code);
-          assert.equal(advance(code, "ask"), code);
-          assert.deepEqual(tests, { step: "tests", initialIntent, prediction, earlyMerge });
-          assert.equal(advance(tests, "runTests"), tests);
-          assert.deepEqual(mismatch, { step: "mismatch", initialIntent, prediction, earlyMerge });
-          assert.deepEqual(patch, { step: "patch", initialIntent, prediction, earlyMerge });
-          assert.deepEqual(rechecked, { step: "rechecked", initialIntent, prediction, earlyMerge });
-          assert.equal(advance(tests, "repair"), tests);
-          assert.equal(advance(mismatch, "rerun"), mismatch);
-          assert.equal(advance(patch, "repair"), patch);
-          for (const before of [tests, mismatch, patch]) {
-            assert.equal(advance(before, "read"), before);
-          }
-          assert.equal(decide.step, "decide");
-          assert.deepEqual(end, { step: "reflection", initialIntent, prediction, earlyMerge, decision });
-          const reset = advance(end, "restart");
-          assert.deepEqual(reset, { step: "request" });
-          const otherIntent = initialIntent === "required" ? "unspecified" : "required";
-          assert.deepEqual(advance(advance(reset, "send"), otherIntent), {
-            step: "spec",
-            initialIntent: otherIntent,
+function checkReviewPath({ initialIntent, choice, scope, prediction, earlyMerge, decision }) {
+  const spec = ["send", initialIntent].reduce(advance, initialState);
+  const predict = advance(spec, choice);
+  const first = advance(predict, prediction);
+  const compared = advance(first, "toggle");
+  const strong = initialIntent === "required" ? advance(compared, "toggle") : compared;
+  const fixed = advance(strong, "fix");
+  const mismatch = advance(fixed, "compare");
+  const patch = advance(mismatch, "repair");
+  const rechecked = advance(patch, "rerun");
+  const review = advance(rechecked, "review");
+  const request = earlyMerge ? advance(review, "earlyMerge") : review;
+  const code = advance(request, "ask");
+  const tests = advance(code, "runTests");
+  const decide = advance(tests, "read");
+  const end = advance(decide, decision);
+
+  const session = { initialIntent, scope, prediction };
+  const attempt = { ...session, earlyMerge };
+  assert.deepEqual(predict, { step: "predict", initialIntent, scope });
+  assert.deepEqual(mismatch, { step: "mismatch", ...session });
+  assert.deepEqual(patch, { step: "patch", ...session });
+  assert.deepEqual(rechecked, { step: "rechecked", ...session });
+  assert.deepEqual(review, { step: "review", ...session });
+  assert.deepEqual(request, { step: earlyMerge ? "gap" : "review", ...session });
+  assert.deepEqual(code, { step: "testCode", ...attempt });
+  assert.deepEqual(tests, { step: "tests", ...attempt });
+  assert.deepEqual(decide, { step: "decide", ...attempt });
+  assert.deepEqual(end, { step: "reflection", ...attempt, decision });
+
+  for (const before of [fixed, mismatch, patch]) {
+    assert.equal(advance(before, "review"), before);
+  }
+  for (const before of [fixed, mismatch, patch, rechecked]) {
+    assert.equal(advance(before, "ask"), before);
+    assert.equal(advance(before, "earlyMerge"), before);
+  }
+  assert.equal(advance(request, "runTests"), request);
+  assert.equal(advance(code, "ask"), code);
+  assert.equal(advance(tests, "runTests"), tests);
+  assert.equal(advance(tests, "compare"), tests);
+  assert.equal(advance(tests, "repair"), tests);
+  assert.equal(advance(mismatch, "rerun"), mismatch);
+  assert.equal(advance(patch, "repair"), patch);
+  for (const before of [fixed, mismatch, patch, rechecked, review, request, code]) {
+    assert.equal(advance(before, "read"), before);
+  }
+  const later = [mismatch, patch, rechecked, review, request, code, tests];
+  for (const before of [fixed, ...later]) {
+    assert.equal(advance(before, "restart"), before);
+    assert.equal(advance(before, "merge"), before);
+    assert.equal(advance(before, "hold"), before);
+  }
+  for (const state of [...later, decide, end]) assert.equal(advance(state, "fix"), state);
+  for (const state of [predict, first, compared, strong, fixed, ...later, decide, end]) {
+    assert.equal(state.scope, scope);
+    assert.equal(advance(state, "addCase"), state);
+    assert.equal(advance(state, "confirm"), state);
+    assert.deepEqual(advance(state, "reconsider"), { step: "intent" });
+  }
+  const reset = advance(end, "restart");
+  assert.deepEqual(reset, { step: "request" });
+  const otherIntent = initialIntent === "required" ? "unspecified" : "required";
+  assert.deepEqual(advance(advance(reset, "send"), otherIntent), {
+    step: "spec",
+    initialIntent: otherIntent,
+  });
+}
+
+for (const [choice, scope] of [["confirm", "basic"], ["addCase", "case"]]) {
+  for (const initialIntent of ["required", "unspecified"]) {
+    for (const prediction of ["pass", "violation"]) {
+      for (const earlyMerge of [true, false]) {
+        for (const decision of ["merge", "hold"]) {
+          const path = earlyMerge ? "early merge" : "direct request";
+          test(`${initialIntent}, ${scope}, ${prediction}, ${path}: recheck the Rust proof then test matching before ${decision}`, () => {
+            checkReviewPath({ initialIntent, choice, scope, prediction, earlyMerge, decision });
           });
-          for (const before of [fixed, review, request, code, tests, mismatch, patch, rechecked]) {
-            assert.equal(advance(before, "restart"), before);
-            assert.equal(advance(before, "merge"), before);
-            assert.equal(advance(before, "hold"), before);
-          }
-          for (const state of [review, request, code, tests, mismatch, patch, rechecked, decide, end]) {
-            assert.deepEqual(advance(state, "reconsider"), { step: "intent" });
-            assert.equal(advance(state, "fix"), state);
-          }
-        });
+        }
       }
     }
   }

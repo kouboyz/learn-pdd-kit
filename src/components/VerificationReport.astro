@@ -1,0 +1,64 @@
+---
+import { testPlans } from "../data/mergeReview";
+import { reflection } from "../data/reflection";
+---
+
+<dl class="evidence divide-y divide-line">
+  <div data-report="current" hidden>
+    <dt>検証計画</dt>
+    <dd>
+      <code>plans/login.md</code> · 照合テスト{Object.entries(testPlans).map(([scope, plan]) => (
+        <span data-scope={scope} hidden>{plan.examples.length}例</span>
+      ))}
+      {Object.entries(reflection.plan).map(([intent, summary]) => <p data-intent={intent} hidden>{summary}</p>)}
+    </dd>
+  </div>
+  <div>
+    <dt>モデル検査<span class="bg-[#dafbe1] text-[#116329]">TLCの記録</span></dt>
+    <dd>{reflection.model}</dd>
+  </div>
+  <div data-report="current" hidden>
+    <dt>形式証明<span class="bg-[#dafbe1] text-[#116329]">Verusの記録</span></dt>
+    <dd>{reflection.proof}</dd>
+  </div>
+  <div data-report="current" hidden>
+    <dt>単体テスト<span class="bg-[#dafbe1] text-[#116329]">Cargoの記録</span></dt>
+    <dd>{reflection.unitTests}</dd>
+  </div>
+  <div>
+    <dt>検査で置いた仮定</dt>
+    <dd>{reflection.trust}</dd>
+  </div>
+  <div>
+    <dt>照合テスト<span class="bg-[#ddf4ff] text-[#0550ae]">シミュレーション</span></dt>
+    <dd>
+      <p data-scope="basic" hidden>{testPlans.basic.evidence}</p>
+      <p data-scope="case" hidden><strong class="mr-2 text-[#b62324]">3例中1例が失敗</strong>{testPlans.case.evidence}</p>
+    </dd>
+  </div>
+  <div>
+    <dt>対象外・未確認</dt>
+    <dd>{reflection.limit}</dd>
+  </div>
+</dl>
+
+<style>
+  .evidence > div:not([hidden]) {
+    display: grid;
+    gap: 3px 12px;
+    padding: 10px 16px;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  dt { font-weight: 600; }
+  dt span {
+    white-space: nowrap;
+    margin-left: 8px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  @media (width >= 40rem) {
+    .evidence > div:not([hidden]) { grid-template-columns: 13rem 1fr; padding: 12px 20px; font-size: 16px; }
+  }
+</style>

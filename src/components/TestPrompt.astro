@@ -1,7 +1,7 @@
 ---
 interface Props {
   command: string;
-  action: "runTests" | "compare" | "rerun";
+  action: "runTests" | "rerun";
 }
 
 const { command, action } = Astro.props;
@@ -15,7 +15,7 @@ const id = `${action}-command`;
   </label>
   <div class="ide-shell">
     <span aria-hidden="true" class="ide-pass">$</span>
-    <input id={id} value={command} aria-label="テスト実行コマンド"
+    <input id={id} value={command} aria-label={action === "rerun" ? "証明コマンド" : "テスト実行コマンド"}
       spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
   </div>
   <p role="alert" hidden class="ide-fail text-sm">コマンドを確認してください。<code>{command}</code></p>

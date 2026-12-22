@@ -23,13 +23,13 @@ NoResponse == INSTANCE ReviewSpec WITH s <- state, events <- history,
     Move <- Ignore, Inputs <- Actions, Rows <- VisibleRecords, OffersFix <- CanFix
 
 RejectWrongEvidence ==
-    /\ \A a \in history \cap {"required", "unspecified", "pass", "violation"} :
+    /\ \A a \in history \cap {"required", "unspecified", "pass", "violation", "confirm", "addCase"} :
            ~Intent(state, Without(a))!KeepChoices
-    /\ \A a \in history \cap {"fix", "review", "toggle"} :
+    /\ \A a \in history \cap {"fix", "compare", "repair", "rerun", "toggle"} :
            ~Intent(state, Without(a))!RepairOrder
-    /\ \A a \in history \cap {"earlyMerge", "ask", "runTests", "compare", "repair", "rerun", "read", "merge", "hold"} :
+    /\ \A a \in history \cap {"review", "earlyMerge", "ask", "runTests", "read", "merge", "hold"} :
            ~Intent(state, Without(a))!DecisionOrder
-    /\ ("confirm" \in history => ~Intent(state, Without("confirm"))!StageActions)
+    /\ \A a \in history \cap {"confirm", "addCase"} : ~Intent(state, Without(a))!StageActions
     /\ (state.step \in {"request", "intent"} =>
            ~Intent([state EXCEPT !.prediction = "pass"], history)!CleanStart)
     /\ (state.mode = "first" =>
@@ -41,17 +41,24 @@ RejectWrongEvidence ==
 \* must also fail even when the corresponding history is left intact.
 RejectWrongState ==
     /\ (state.step = "spec" =>
-           ~Intent([state EXCEPT !.step = "intent"], history)!KeepChoices)
+           /\ ~Intent([state EXCEPT !.step = "intent"], history)!KeepChoices
+           /\ ~Intent([state EXCEPT !.scope = "unknown"], history)!KeepChoices)
+    /\ (state.scope # "-" =>
+           ~Intent([state EXCEPT !.scope = "-"], history)!KeepChoices)
     /\ (state.step = "records" =>
            ~Intent([state EXCEPT !.step = "predict"], history)!KeepChoices)
+    /\ (state.step = "mismatch" =>
+           ~Intent([state EXCEPT !.step = "patch"], history)!RepairOrder)
+    /\ (state.step = "patch" =>
+           ~Intent([state EXCEPT !.step = "rechecked"], history)!RepairOrder)
+    /\ (state.step = "rechecked" =>
+           ~Intent([state EXCEPT !.step = "review"], history)!DecisionOrder)
+    /\ (state.step = "review" =>
+           ~Intent([state EXCEPT !.step = "testCode"], history)!DecisionOrder)
     /\ (state.step = "testCode" =>
            ~Intent([state EXCEPT !.step = "tests"], history)!DecisionOrder)
     /\ (state.step = "tests" =>
-           ~Intent([state EXCEPT !.step = "mismatch"], history)!DecisionOrder)
-    /\ (state.step = "mismatch" =>
-           ~Intent([state EXCEPT !.step = "patch"], history)!DecisionOrder)
-    /\ (state.step = "patch" =>
-           ~Intent([state EXCEPT !.step = "rechecked"], history)!DecisionOrder)
+           ~Intent([state EXCEPT !.step = "decide"], history)!DecisionOrder)
     /\ (state.step = "reflection" =>
            ~Intent([state EXCEPT !.step = "decide"], history)!DecisionOrder)
     /\ (state.step # "records" =>

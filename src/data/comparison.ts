@@ -1,24 +1,16 @@
-export const comparisonCommand = "node --test login.test.js";
-
-// Both screens use the same inputs and the same reference model.
+// Juxtapose the model's decisions with the Rust unit tests, not a refinement proof.
 export const comparisonCases = [
   { matches: false, model: false, before: false, after: false },
   { matches: true, model: true, before: false, after: true },
 ] as const;
 
 export const comparison = {
-  plan: "同じ照合結果をモデルと実装に渡し、ログインの判定を比べる",
-  prompt: "ケース03のモデルと、このPRの判定コードを比べてください。",
-  error: "パスワードが一致したとき、モデルはログインを許可しますが、実装は拒否しています。",
-  cause: "演習4で直したのはモデルです。PRの判定コードはまだ全員を拒否しています。",
-  repair: "モデルは変えずに、パスワードが一致したときだけ許可するように実装を直してください。",
-  change: "照合結果にかかわらず拒否していた箇所を直しました。同じ2通りの入力でもう一度比べましょう。",
-  result: "修正後は、正しいパスワードなら許可し、間違っていれば拒否します。",
-  limit: "2通りの判定が一致しても、実装全体の正しさは証明できません。",
-  patch: [
-    { type: "context", code: "function allowLogin(matches) {" },
-    { type: "remove", code: "  return false" },
-    { type: "add", code: "  return matches" },
-    { type: "context", code: "}" },
-  ],
+  plan: "不一致なら拒否。一致なら許可。",
+  prompt: "この2条件をsrc/lib.rsのloginに書き、証明してください。",
+  error: "一致なら許可する条件に違反。login(true) が false を返します。",
+  cause: "最初のテストは不一致の1件だけでした。一致の例で試すと、loginはtrue（一致）を受け取ってもfalse（拒否）を返しました。",
+  repair: "2つの条件は変えず、loginの実装だけ直してください。",
+  change: "照合結果をそのまま返すように直しました。同じ条件で証明をやり直し、単体テストも確認しましょう。",
+  result: "loginが両方の条件を満たすと証明できました。では、正しいパスワードの人だけが入れると言えるでしょうか？",
+  notation: "ensuresは戻り値allowedが守る条件です。! は否定、==> は「左なら右」を表します。",
 } as const;

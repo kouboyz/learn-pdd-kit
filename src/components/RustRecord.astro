@@ -1,0 +1,30 @@
+---
+import { rustProof } from "../data/rustProof";
+
+interface Props {
+  repaired: boolean;
+}
+const { repaired } = Astro.props;
+---
+
+<div class="ide-terminal">
+  <div class="ide-path">
+    <span>{rustProof.source}</span><span>{repaired ? "修正後" : "修正前"}</span>
+  </div>
+  <div class="ide-output">
+    <code><span class="ide-pass">$</span> {rustProof.command}</code>
+    {repaired ? (
+      <>
+        <p class="ide-pass mt-2 font-semibold">✔ login の証明に成功</p>
+        <code>$ pdd-kit tool verus report<br />{rustProof.successOutput}</code>
+      </>
+    ) : (
+      <>
+        <p class="ide-fail mt-2 font-semibold">✕ login の証明に失敗</p>
+        <code>{rustProof.failureOutput}<br />→ src/lib.rs:14:9</code>
+        <pre class="ide-fail"><code>14 | matches ==&gt; allowed,</code></pre>
+        <pre><code>16 |     false</code></pre>
+      </>
+    )}
+  </div>
+</div>

@@ -27,7 +27,7 @@ const icons = [
             <circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/>
             <path d="M6 8v8m12 0V8a3 3 0 0 0-3-3h-3m3-3-3 3 3 3"/>
           </svg>
-          <strong>{pr.repository}</strong> <span class="text-muted">/ 模擬PR #{pr.number}</span>
+          <strong>{pr.repository}</strong> <span class="text-muted">/ PR #{pr.number}</span>
           <code class="ml-auto text-[13px] text-muted">{pr.head}</code>
         </div>
         <ol role="list" class="space-y-4 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-6">
@@ -48,7 +48,7 @@ const icons = [
     <p class="text-sm leading-relaxed text-muted">{introduction.scope}</p>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <a id="start" href={`${import.meta.env.BASE_URL}lessons/login/`} class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-black/15 bg-success px-6 font-semibold text-white shadow-xs hover:bg-[#166d30] max-sm:w-full">
-        模擬PRを開く
+        レビューを引き受ける
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       </a>
       <LoginSource />

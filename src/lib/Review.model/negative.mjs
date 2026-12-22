@@ -38,28 +38,30 @@ function check(module, invariant, file, before, after) {
 
 check("MCReview", "KeepChoices", "Review.tla",
   "!.condition = condition]", "!.condition = condition, !.initialIntent = condition]");
+check("MCReview", "KeepChoices", "Review.tla",
+  '!.step = "rechecked"]', '!.step = "rechecked", !.scope = "basic"]');
 check("MCReview", "StageActions", "Review.tla",
   'a = "fix" /\\ CanFix(s)', 'a = "fix" /\\ s.condition = "required"');
 check("MCReview", "DecisionOrder", "Review.tla",
   '!.step = "testCode",', '!.step = "tests",');
 check("MCReview", "DecisionOrder", "Review.tla",
   '!.step = "tests"]', '!.step = "decide"]');
-check("MCReview", "DecisionOrder", "Review.tla",
-  '!.step = "mismatch"]', '!.step = "patch"]');
-check("MCReview", "DecisionOrder", "Review.tla",
+check("MCReview", "RepairOrder", "Review.tla",
+  '!.step = "mismatch",', '!.step = "patch",');
+check("MCReview", "RepairOrder", "Review.tla",
   '!.step = "patch"]', '!.step = "rechecked"]');
 check("MCReview", "DecisionOrder", "Review.tla",
-  '!.step = "rechecked"]', '!.step = "decide"]');
+  '!.step = "rechecked"]', '!.step = "review"]');
 check("MCReview", "CleanStart", "Review.tla",
   "THEN Initial ", "THEN [Initial EXCEPT !.initialIntent = s.initialIntent] ");
 check("ReviewSpots", "CanFinish", "Review.tla",
   's.step = "decide"',
   's.step = "decide" /\\ ~(s.initialIntent = "required" /\\ s.prediction = "violation"' +
-  ' /\\ s.earlyMerge = "direct" /\\ a = "hold")');
+  ' /\\ s.scope = "case" /\\ s.earlyMerge = "direct" /\\ a = "hold")');
 
 // Negate the expected result, keeping each example's guard intact.
 const spots = [...files.get("ReviewSpots.tla").matchAll(/^(Spot\w+) == \w+ => \w+$/gm)];
-assert.equal(spots.length, 5);
+assert.equal(spots.length, 6);
 for (const [line, name] of spots) {
   check("ReviewSpots", name, "ReviewSpots.tla", line, line.replace("=> ", "=> ~"));
 }

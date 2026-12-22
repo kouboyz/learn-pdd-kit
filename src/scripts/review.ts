@@ -70,7 +70,9 @@ function show(attribute: string, ...values: string[]) {
 
 function render(previous?: State) {
   const { state: next, status } = progress;
-  notice.textContent = progressMessages[status];
+  notice.textContent = progress.legacyRewound && status === "ready"
+    ? "演習がRust版に変わりました。選んだ条件とテスト範囲を引き継ぎ、モデル修正後の計画から再開します。"
+    : progressMessages[status];
   document.getElementById("saved")!.hidden = status !== "ready" || next.step === "request";
   document.getElementById("autosave")!.hidden = status !== "ready";
   if (next === previous) {
@@ -80,6 +82,7 @@ function render(previous?: State) {
   document.getElementById(previous?.step ?? "request")!.hidden = true;
   document.querySelectorAll("main details[open]").forEach((detail) => detail.removeAttribute("open"));
   show("intent", "initialIntent" in next ? next.initialIntent : "");
+  show("scope", "scope" in next ? next.scope : "");
   show("report", progress.legacyCompleted ? "legacy" : "current");
   show("prediction", "prediction" in next ? next.prediction : "");
   show("decision", next.step === "reflection" ? next.decision : "");

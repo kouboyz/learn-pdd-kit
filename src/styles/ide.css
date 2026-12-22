@@ -38,8 +38,8 @@
 }
 .ide-project { font-weight: 600; }
 .ide-project svg { color: var(--blue); }
-.ide-branch, .ide-simulation, .ide-muted, .ide-note { color: var(--secondary); }
-.ide-simulation { margin-left: auto; font-size: 12px; }
+.ide-branch, .ide-pr-number, .ide-muted, .ide-note { color: var(--secondary); }
+.ide-pr-number { margin-left: auto; font-size: 12px; }
 .ide-panel-title, .ide-switch button {
   min-height: 44px;
   font-size: 14px;
@@ -311,8 +311,10 @@
 @media (width < 54rem) {
   .ide-workspace { line-height: 1.55; }
   .ide-response > :not([hidden]) ~ * { margin-top: 8px; }
-  .ide-markdown { line-height: 1.55; padding: 9px 0 12px; }
-  .ide-markdown h3 { margin-top: 8px; }
+  .ide-markdown { line-height: 1.5; padding: 7px 0 10px; }
+  .ide-markdown > * { padding-block: 0; }
+  .ide-markdown > *::before { line-height: 21px; }
+  .ide-markdown h3 { margin-top: 6px; }
   .ide-code {
     display: flex;
     flex-wrap: wrap;
@@ -410,15 +412,12 @@
   text-align: center;
   padding-block: 10px;
 }
-.ide-comparison .ide-different { background: #3d202a; }
+.ide-test-table .ide-different { background: #3d202a; }
 .ide-comparison .ide-different td:last-child { font-weight: 600; }
-.ide-change {
-  padding: 0 12px;
-  margin: 18px 0 6px;
-  border-left: 3px solid #ef8b89;
+@media (width < 54rem) {
+  .ide-file-pair { margin: 2px 0 6px; }
+  .ide-comparison th, .ide-comparison td { padding-block: 7px; }
 }
-.ide-change.is-fixed { border-color: #61d498; }
-.ide-change h2 { font-weight: 600; margin-bottom: 4px; }
 .ide-patch {
   padding: 16px 0;
   border-bottom: 1px solid var(--border);

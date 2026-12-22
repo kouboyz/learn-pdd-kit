@@ -7,8 +7,8 @@ import { basename, join } from "node:path";
 import { progressKey, readProgress, updateProgress } from "../../progress.ts";
 
 const inputs = [
-  "send", "required", "unspecified", "reconsider", "confirm", "pass", "violation", "toggle",
-  "fix", "review", "earlyMerge", "ask", "runTests", "compare", "repair", "rerun", "read",
+  "send", "required", "unspecified", "reconsider", "confirm", "addCase", "pass", "violation", "toggle",
+  "fix", "compare", "repair", "rerun", "review", "earlyMerge", "ask", "runTests", "read",
   "merge", "hold", "restart",
 ];
 const cases = Number(process.env.PDD_CASES ?? 100);
@@ -22,7 +22,8 @@ function pick(options) {
 
 const trials = [];
 const samples = new Map();
-const snapshot = (actions) => JSON.stringify({ version: 3, revision: "0".repeat(32), actions });
+const truncated = '{"version":4,';
+const snapshot = (actions) => JSON.stringify({ version: 4, revision: "0".repeat(32), actions });
 function from(raw) {
   return readProgress(() => ({ getItem: () => raw }));
 }
@@ -30,9 +31,10 @@ function from(raw) {
 function observe(progress, raw, access) {
   const { state, actions, status } = progress;
   const restored = from(raw);
-  assert.equal(restored.status, "ready");
+  assert.equal(restored.status, raw === truncated ? "invalid" : "ready");
   if (access !== "denied" && access !== "stale") assert.equal(progress.raw, raw);
-  assert.ok(["ready", "unsaved", "resetFailed", "unavailable", "conflict"].includes(status));
+  if (raw === truncated) assert.equal(status, "invalid");
+  else assert.ok(["ready", "unsaved", "resetFailed", "unavailable", "conflict"].includes(status));
   const sample = { state, actions, access, stored: restored.actions, restored: restored.state };
   const key = JSON.stringify(sample);
   if (!samples.has(key)) samples.set(key, { ...sample, id: samples.size + 1 });
@@ -40,8 +42,7 @@ function observe(progress, raw, access) {
 }
 
 // Each event also probes the decoder with the uncompressed, unfiltered input.
-function trial(start) {
-  let raw = snapshot(start);
+function trial(raw) {
   let current = from(raw);
   let access = "clean";
   const trace = [];
@@ -87,18 +88,18 @@ function trial(start) {
 const reachable = new Map([["[]", { actions: [], forward: [] }]]);
 for (const { actions, forward } of reachable.values()) {
   for (const input of inputs) {
-    const next = await trial(actions)(input, true);
+    const next = await trial(snapshot(actions))(input, true);
     const key = JSON.stringify(next.actions);
     if (!reachable.has(key)) reachable.set(key, { actions: next.actions, forward: [] });
     if (key !== JSON.stringify(actions) && input !== "reconsider") forward.push(input);
-    await trial(actions)(input, false);
+    await trial(snapshot(actions))(input, false);
   }
 }
-assert.equal(reachable.size, 94);
+assert.equal(reachable.size, 160);
 console.log(reachable.size + " restored paths x " + inputs.length + " inputs x 2 write outcomes");
 for (const { actions, forward } of reachable.values()) {
   if (!actions.length) continue;
-  const step = trial(actions);
+  const step = trial(snapshot(actions));
   await step("denied");
   await step("send");
   await step("reload");
@@ -106,10 +107,15 @@ for (const { actions, forward } of reachable.values()) {
   assert.equal((await step(forward[0])).status, "conflict");
   await step("reload");
 }
+// The parser rejects a truncated record. Replay the empty attempt it returns,
+// then check that a successful write and reload replace the broken record.
+const recover = trial(truncated);
+await recover("send");
+await recover("reload");
 const edges = trials.length;
 for (let i = 0; i < cases; i++) {
   let current = pick([...reachable.values()]);
-  const step = trial(current.actions);
+  const step = trial(snapshot(current.actions));
   for (let j = 0; j < 16; j++) {
     const options = pick([0, 1, 2, 3]) ? current.forward : inputs;
     const next = await step(pick(options), pick([true, true, false]));
@@ -119,7 +125,7 @@ for (let i = 0; i < cases; i++) {
 
 const tuple = (values) => "<<" + values.join(", ") + ">>";
 const literal = (x) => typeof x === "boolean" ? (x ? "TRUE" : "FALSE") : JSON.stringify(x);
-const fields = ["step", "initialIntent", "prediction", "mode", "condition", "earlyMerge", "decision"];
+const fields = ["step", "initialIntent", "scope", "prediction", "mode", "condition", "earlyMerge", "decision"];
 function screen(state) {
   const record = fields.map((field) => {
     let value = state[field] ?? "-";
@@ -139,6 +145,7 @@ function replay(dir) {
     ", stored |-> " + tuple(stored.map(literal)) + ", access |-> " + literal(access) + "]");
   writeFileSync(join(dir, "Observed.tla"), [
     "---- MODULE Observed ----",
+    "Inputs == {" + inputs.map(literal).join(", ") + "}",
     "Longest == " + Math.max(...rows.map(({ actions }) => actions.length)),
     "Samples == " + tuple(observed),
     "Restored == " + tuple(rows.map(({ restored }) => screen(restored))),

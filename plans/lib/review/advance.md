@@ -8,7 +8,7 @@ Status: draft
 
 # Summary
 
-- **What it does:** 計画を承認し、仕様の比較と照合テストを経てモデルと実装を比べる。実装の修正を依頼して再検査し、判断を振り返れる。
+- **What it does:** モデルと Rust の判定を順に修正し、外部照合の模擬テストを踏まえてマージを判断できる。
 - **Entrypoints:**
   - `advance`: 現在の状態と操作から次の状態を返し、今できない操作では状態を保つ.
 
@@ -16,28 +16,31 @@ Status: draft
 
 ```mermaid
 flowchart TD
-  A["回答と予想"] --> B["両仕様を比較して修正"] --> C["PR に戻る"]
-  C -->|直接| D["テストコードの作成を依頼"]
-  C -->|先にマージ| E["未確認の説明"] --> D
-  D --> I["照合テストを模擬実行"] --> J["モデルと実装の差を発見"]
-  J --> K["実装の修正を依頼"] --> F["再検査の結果を確認"] --> G["最終判断"] --> H["検証レポート"]
+  A["回答と計画承認・予想"] --> B["両仕様を比べてモデルを修正"]
+  B --> C["Rust の証明失敗を確認"] --> D["判定を修正して再検査"] --> E["PR に戻る"]
+  E -->|直接| F["照合テストを依頼"]
+  E -->|先にマージを試す| G["未確認の仮定に気づく"] --> F
+  F --> H["照合の2例か3例を模擬実行"] --> I["結果を確認して判断"] --> J["振り返り"]
 ```
 
-**Caption:** 最初にマージを選んでも、照合の確認に戻る。振り返りでやり直すと、最初の依頼に戻る。
+**Caption:** Rust の判定を修正してから PR に戻る。どちらの経路でも照合テストの結果を読んでから判断する。
 
-対象は単一の演習で初期状態から到達できる状態。入力は Action の20種類。外部への送信や保存は含めない。TLC はモデルを検査し、実装との対応はテストで調べる。
+対象は単一の演習で初期状態から到達できる状態。入力は [Action の21種類](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/review.ts#L35-L38)。外部への送信や保存は含めない。TLC はモデルを検査し、実装との対応はテストで調べる。
 
 ## Decisions
 
 - **教材からの解釈**　比較した記録が必要な理由は、同じ判定でも条件を足すと反例が現れると学ぶため。修正時は強い条件を保つ。
-- **模擬 IDE での操作**　同じ PR の依頼、回答、計画の草案、検査の記録を順にたどる。資料とチャットの切り替えは演習を進めず、回答や予想を上書きしない。再開時はその段階で読む資料や会話を開く。修正後の記録を読んでから PR の判断へ戻る。
-- **Answer:** 導入で目的を説明し、演習 3 で検証計画を承認する。演習 5 では照合テストに続いてモデルと実装の差に気づき、エージェントに修正を依頼して再検査する。演習 6 で検証レポートと自分の判断を振り返る。[設計方針](../../../docs/vision.md#入門演習でひとつの-pr-をレビューする)
-- **検査の範囲**　作成依頼、照合テスト、差分テスト、実装の修正依頼、再検査、結果確認を別の操作として扱う。導入とレポートの閲覧は試行を変えない。入力文字列、テストコードの実行、照合の正しさは進行モデルの外にある。
+- **模擬 IDE での操作**　同じ PR の依頼、回答、計画の草案、検査の記録を順にたどる。資料とチャットの切り替えは演習を進めず、回答や予想を上書きしない。再開時はその段階で読む資料や会話を開く。Rust の再検査の記録を読んでから PR に戻る。
+- **Answer:** 導入で目的を説明し、演習 3 で検証計画を承認する。検証レポートで自分の判断を振り返る。[設計方針](../../../docs/vision.md#入門演習でひとつの-pr-をレビューする)
+- **計画の承認**　照合テストは基本の2例か、大文字違いを加えた3例を選ぶ。予想から振り返りまで範囲を保ち、回答を選び直すか最初からやり直すと消す。
+- **判定の検証**　モデル修正後に、同じ PR の Rust 関数 `login` の証明を依頼する。一致でも拒否する誤りを見つけて修正を依頼し、再検査後に PR に戻る。依頼は模擬で、Verus の失敗・成功は[事前の記録](../../../docs/examples/rust/replay-0.0.13.md)を読む。
+- **外部照合の確認**　判定の証明は照合結果の正しさを保証しない。そこで照合テストを依頼し、計画した例を模擬実行する。大文字違いを加えた場合は誤って一致と判定する例が見つかる。結果を確認した後はどちらの判断も選べる。
+- **検査の範囲**　演習のモデルは、操作の順序と選択内容を扱う。入力文字列、記録の内容、外部照合、実際のツール実行は対象外。導入とレポートの閲覧は試行を変えない。
 - **確認待ち**　異なるモデル系統によるレビューは未完了。
 
 # Entrypoints
 
-## 1. [`advance`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/review.ts#L48-L110)
+## 1. [`advance`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/review.ts#L53-L115)
 
 - **Description:** 現在の状態と操作から次の状態を返し、今できない操作では状態を保つ.
 
@@ -46,38 +49,41 @@ flowchart TD
 <details>
 <summary>Formal model</summary>
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L27-L32)
+[`ReviewSpec.tla:27-35`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L27-L35)
 
 ```tla
-\* The first answer and prediction stay with the attempt through reflection.
+\* The first answer, planned test scope and prediction stay with the attempt through reflection.
 KeepChoices ==
     /\ Value(s.initialIntent) = (events \cap Answers)
+    /\ (s.scope = "case") <=> "addCase" \in events
+    /\ (s.scope = "basic") <=> "confirm" \in events
+    /\ (s.scope = "-") <=> s.step \in {"request", "intent", "spec"}
     /\ Value(s.prediction) = (events \cap Forecasts)
     /\ (s.step \in {"records"} \cup AfterFix) <=> s.prediction \in Forecasts
     /\ (s.step \in {"spec", "predict", "records"} \cup AfterFix) <=> s.initialIntent \in Answers
 ```
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L44-L49)
+[`ReviewSpec.tla:47-54`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L47-L54)
 
 ```tla
-\* Repair follows comparison with both conditions active and precedes PR review.
+\* Compare both specifications and fix the model before checking, repairing and rechecking the Rust function.
 RepairOrder ==
     /\ (s.mode = "fixed" \/ s.step \in AfterFix) <=> "fix" \in events
-    /\ (s.step \in AfterFix) <=> "review" \in events
+    /\ (s.step \in AfterFix) <=> "compare" \in events
+    /\ (s.step \in AfterRepair) <=> "repair" \in events
+    /\ (s.step \in AfterRerun) <=> "rerun" \in events
     /\ ("fix" \in events => Compared)
     /\ IF InRecords THEN Selection ELSE s.mode = "-" /\ s.condition = "-"
 ```
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L51-L63)
+[`ReviewSpec.tla:56-66`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L56-L66)
 
 ```tla
-\* Both routes require running the tests, comparing the implementation with the model, requesting a repair and confirming the rerun before the final choice.
+\* Both routes return to the PR after the recheck and require the matching tests and report before the final choice.
 DecisionOrder ==
+    /\ (s.step \in AfterReview) <=> "review" \in events
     /\ (s.step \in AfterRequest) <=> "ask" \in events
     /\ (s.step \in AfterRun) <=> "runTests" \in events
-    /\ (s.step \in AfterComparison) <=> "compare" \in events
-    /\ (s.step \in AfterRepair) <=> "repair" \in events
-    /\ (s.step \in AfterRerun) <=> "rerun" \in events
     /\ (s.step \in {"decide", "reflection"}) <=> "read" \in events
     /\ (s.step = "reflection") <=> (s.decision \in Choices)
     /\ Value(s.decision) = (events \cap Choices)
@@ -86,7 +92,7 @@ DecisionOrder ==
     /\ (s.step = "gap") <=> ("earlyMerge" \in events /\ "ask" \notin events)
 ```
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L65-L70)
+[`ReviewSpec.tla:68-73`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L68-L73)
 
 ```tla
 \* Restart clears the attempt at reflection and reconsider returns to the question.
@@ -97,7 +103,7 @@ CleanStart ==
     IN Move(s, "restart") = restart /\ Move(s, "reconsider") = reconsider /\ clean
 ```
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L91-L97)
+[`ReviewSpec.tla:94-100`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L94-L100)
 
 ```tla
 \* Only the actions available at this stage change the attempt.
@@ -106,18 +112,18 @@ StageActions ==
         back == IF s.initialIntent \in Answers THEN {"reconsider"} ELSE {}
     IN  /\ enabled = Forward \cup back
         /\ Forward # {}
-        /\ (s.step \in {"predict", "records"} \cup AfterFix) <=> "confirm" \in events
+        /\ (s.step \in {"predict", "records"} \cup AfterFix) <=> (events \cap {"confirm", "addCase"} # {})
 ```
 
-[`ReviewClients.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewClients.tla#L21-L26)
+[`ReviewClients.tla:23-28`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewClients.tla#L23-L28)
 
 ```tla
-\* Each answer and prediction permits both routes and both final decisions without a reset.
+\* With either test scope, every learner can finish on either route and start over.
 CanFinish ==
     state = Initial =>
-        \A i \in {"required", "unspecified"}, p \in {"pass", "violation"},
-           route \in {"early", "direct"}, d \in {"merge", "hold"} :
-            Complete(i, p, route, d)
+        \A i \in {"required", "unspecified"}, choice \in {"confirm", "addCase"},
+           p \in {"pass", "violation"}, route \in {"early", "direct"}, d \in {"merge", "hold"} :
+            Complete(i, choice, p, route, d)
 ```
 
 </details>
@@ -125,29 +131,48 @@ CanFinish ==
 ### Invariants
 
 <details>
-<summary>The first answer and prediction stay with the attempt through reflection.</summary>
+<summary>The first answer, planned test scope and prediction stay with the attempt through reflection.</summary>
 
 ```mermaid
 flowchart LR
-  n00["必須・合格予想"] --> n01["条件を外す"] --> n02["比較中は未指定、回答は必須のまま"]
+  n00["必須・3例・合格予想"] --> n01["条件を外す"] --> n02["比較中は未指定、回答は必須のまま"]
 ```
 
-**Caption:** 比較中の条件を変えても、回答と予想はその試行の選択を示す。
+**Caption:** 比較中の条件を変えても、最初の回答、照合テストの範囲、予想は振り返りまで残る。
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L27-L32)
+[`ReviewSpec.tla:27-35`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L27-L35)
 
 ```tla
-\* The first answer and prediction stay with the attempt through reflection.
+\* The first answer, planned test scope and prediction stay with the attempt through reflection.
 KeepChoices ==
     /\ Value(s.initialIntent) = (events \cap Answers)
+    /\ (s.scope = "case") <=> "addCase" \in events
+    /\ (s.scope = "basic") <=> "confirm" \in events
+    /\ (s.scope = "-") <=> s.step \in {"request", "intent", "spec"}
     /\ Value(s.prediction) = (events \cap Forecasts)
     /\ (s.step \in {"records"} \cup AfterFix) <=> s.prediction \in Forecasts
     /\ (s.step \in {"spec", "predict", "records"} \cup AfterFix) <=> s.initialIntent \in Answers
 ```
 
 **Tests**
+
+<details>
+<summary>Scenario: 承認した照合テストの範囲を振り返りまで保つ</summary>
+
+```gherkin
+@test @checked @SpotTestScope
+Scenario: 承認した照合テストの範囲を振り返りまで保つ
+  Given 一致時の許可を未指定とし、照合テストの範囲はまだ選んでいない
+  When 2例と3例の各計画で合格を予想し、両仕様を比較してモデルを修正する
+  And Rust の証明依頼、修正依頼、再検査を経て PR に戻る
+  And 照合テストを直接依頼し、模擬実行の結果を確認して保留する
+  Then 予想から振り返りまで各段階の範囲はそれぞれ basic と case のまま残る
+  And 予想前に回答を選び直す場合も振り返りからやり直す場合も範囲は未選択に戻る
+```
+
+</details>
 
 <details>
 <summary>Scenario: 最初の回答は比較の基準になる</summary>
@@ -165,24 +190,26 @@ Scenario: 最初の回答は比較の基準になる
 </details>
 
 <details>
-<summary>Repair follows comparison with both conditions active and precedes PR review.</summary>
+<summary>Compare both specifications and fix the model before checking, repairing and rechecking the Rust function.</summary>
 
 ```mermaid
 flowchart LR
-  n00["未指定"] --> n01["条件を追加"] --> n02["比較"] --> n03["両条件で修正"] --> n04["PR"]
+  n00["仕様を比較"] --> n01["モデル修正"] --> n02["Rust の証明失敗"] --> n03["修正案"] --> n04["再検査"] --> n05["PR"]
 ```
 
-**Caption:** 両仕様を比較し、強い条件を保って判定を修正した後に PR に戻る。
+**Caption:** 強い仕様を保ってモデルを直す。同じ条件で Rust の判定を検証し、修正案を再検査してから PR に戻る。
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L44-L49)
+[`ReviewSpec.tla:47-54`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L47-L54)
 
 ```tla
-\* Repair follows comparison with both conditions active and precedes PR review.
+\* Compare both specifications and fix the model before checking, repairing and rechecking the Rust function.
 RepairOrder ==
     /\ (s.mode = "fixed" \/ s.step \in AfterFix) <=> "fix" \in events
-    /\ (s.step \in AfterFix) <=> "review" \in events
+    /\ (s.step \in AfterFix) <=> "compare" \in events
+    /\ (s.step \in AfterRepair) <=> "repair" \in events
+    /\ (s.step \in AfterRerun) <=> "rerun" \in events
     /\ ("fix" \in events => Compared)
     /\ IF InRecords THEN Selection ELSE s.mode = "-" /\ s.condition = "-"
 ```
@@ -190,14 +217,15 @@ RepairOrder ==
 **Tests**
 
 <details>
-<summary>Scenario: 未指定から強い仕様に切り替えて修正する</summary>
+<summary>Scenario: モデルの修正から Rust の再検査までは PR に戻れない</summary>
 
 ```gherkin
 @test @checked @SpotAddedRequirement
-Scenario: 未指定から強い仕様に切り替えて修正する
+Scenario: モデルの修正から Rust の再検査までは PR に戻れない
   Given 未指定を選び違反を予想してから条件を加えた
-  When 修正して PR に戻る
-  Then 修正時の記録は3件になり、最初の回答と予想が残り、PR に戻れる
+  When モデルを修正し、Rust の証明依頼、修正依頼、再検査の各段階で PR への復帰を試す
+  Then モデル修正時の記録は3件になり、最初の回答と予想が残る
+  And 修正依頼を飛ばして再検査はできず、再検査後だけ PR に戻れる
 ```
 
 </details>
@@ -205,27 +233,25 @@ Scenario: 未指定から強い仕様に切り替えて修正する
 </details>
 
 <details>
-<summary>Both routes require running the tests, comparing the implementation with the model, requesting a repair and confirming the rerun before the final choice.</summary>
+<summary>Both routes return to the PR after the recheck and require the matching tests and report before the final choice.</summary>
 
 ```mermaid
 flowchart LR
-  n00["直接依頼 または 先にマージしてから依頼"] --> n03["照合と差分テスト"] --> n04["実装の修正依頼"] --> n01["再検査して確認"] --> n02["マージか保留"]
+  n00["再検査後の PR"] --> n01["直接依頼 または 先にマージを試してから依頼"] --> n02["照合を模擬実行"] --> n03["結果を確認"] --> n04["マージか保留"]
 ```
 
-**Caption:** どちらの経路でも最終判断の前に照合と比較、修正依頼、再検査と結果確認が必要で、振り返りで経路と判断を区別できる。
+**Caption:** どちらの経路でも照合テストを依頼し、模擬実行の結果を確認してから判断する。振り返りでは経路と判断を区別できる。
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L51-L63)
+[`ReviewSpec.tla:56-66`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L56-L66)
 
 ```tla
-\* Both routes require running the tests, comparing the implementation with the model, requesting a repair and confirming the rerun before the final choice.
+\* Both routes return to the PR after the recheck and require the matching tests and report before the final choice.
 DecisionOrder ==
+    /\ (s.step \in AfterReview) <=> "review" \in events
     /\ (s.step \in AfterRequest) <=> "ask" \in events
     /\ (s.step \in AfterRun) <=> "runTests" \in events
-    /\ (s.step \in AfterComparison) <=> "compare" \in events
-    /\ (s.step \in AfterRepair) <=> "repair" \in events
-    /\ (s.step \in AfterRerun) <=> "rerun" \in events
     /\ (s.step \in {"decide", "reflection"}) <=> "read" \in events
     /\ (s.step = "reflection") <=> (s.decision \in Choices)
     /\ Value(s.decision) = (events \cap Choices)
@@ -237,13 +263,13 @@ DecisionOrder ==
 **Tests**
 
 <details>
-<summary>Scenario: 先にマージしても照合の依頼に戻れる</summary>
+<summary>Scenario: 先にマージを試しても照合を依頼できる</summary>
 
 ```gherkin
 @test @checked @SpotEarlyAttempt
-Scenario: 先にマージしても照合の依頼に戻れる
+Scenario: 先にマージを試しても照合を依頼できる
   Given 必須を選び合格を予想し、PR で先にマージを試した
-  When 未確認のまま判断を試し、照合と比較を行い、修正を依頼し再検査した結果を確認して保留する
+  When 照合の確認前に判断を試し、テストを依頼して模擬実行の結果を確認後に保留する
   Then 早すぎる判断は拒否され、先にマージを試した経路と最終的な保留が残る
 ```
 
@@ -255,8 +281,8 @@ Scenario: 先にマージしても照合の依頼に戻れる
 ```gherkin
 @test @checked @SpotDirectRequest
 Scenario: 直接依頼して確認する
-  Given 未指定を選び違反を予想し、修正して PR に戻った
-  When テストコードを依頼し、照合、比較、修正依頼、再検査、結果確認の前後でマージを試す
+  Given 未指定を選び違反を予想し、Rust の再検査後に PR に戻った
+  When 照合テストを直接依頼し、模擬実行と結果確認の前後でマージを試す
   Then 確認後だけマージでき、直接依頼した経路が残る
 ```
 
@@ -273,11 +299,11 @@ flowchart LR
   n10["回答後"] --> n11["選び直し"] --> n12["質問"]
 ```
 
-**Caption:** 戻り先は異なり、どちらも前回の判断や予想を消す。
+**Caption:** 戻り先は異なり、どちらも前回の回答、テスト範囲、予想、経路、判断を消す。
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L65-L70)
+[`ReviewSpec.tla:68-73`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L68-L73)
 
 ```tla
 \* Restart clears the attempt at reflection and reconsider returns to the question.
@@ -311,7 +337,7 @@ Scenario: 保留した試行を消す
 Scenario: 回答を選び直す
   Given 未指定から比較に進んだ
   When reconsider を送る
-  Then 回答も予想もない質問に戻る
+  Then 回答、テスト範囲、予想を消して質問に戻る
 ```
 
 </details>
@@ -331,7 +357,7 @@ flowchart LR
 
 **Formal model**
 
-[`ReviewSpec.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewSpec.tla#L91-L97)
+[`ReviewSpec.tla:94-100`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewSpec.tla#L94-L100)
 
 ```tla
 \* Only the actions available at this stage change the attempt.
@@ -340,7 +366,7 @@ StageActions ==
         back == IF s.initialIntent \in Answers THEN {"reconsider"} ELSE {}
     IN  /\ enabled = Forward \cup back
         /\ Forward # {}
-        /\ (s.step \in {"predict", "records"} \cup AfterFix) <=> "confirm" \in events
+        /\ (s.step \in {"predict", "records"} \cup AfterFix) <=> (events \cap {"confirm", "addCase"} # {})
 ```
 
 **Tests**
@@ -374,26 +400,26 @@ Scenario: 比較前の修正を実装と照合する
 </details>
 
 <details>
-<summary>Each answer and prediction permits both routes and both final decisions without a reset.</summary>
+<summary>With either test scope, every learner can finish on either route and start over.</summary>
 
 ```mermaid
 flowchart LR
-  n00["回答2択 × 予想2択 × 依頼経路2通り × 判断2択"] --> n01["振り返り"]
+  n00["回答・テスト範囲・予想・依頼経路・判断が各2択"] --> n01["振り返り"] --> n02["最初の依頼"]
 ```
 
-**Caption:** 16通りの完了経路がある。操作を続けるかどうかは学習者が決める。
+**Caption:** 32通りの組み合わせで完了してやり直せる。操作を続けるかどうかは学習者が決める。
 
 **Formal model**
 
-[`ReviewClients.tla`](https://github.com/kouboyz/learn-pdd-kit/blob/fe349e7cc3997740195f936fcd3db229fa8847e3/src/lib/Review.model/ReviewClients.tla#L21-L26)
+[`ReviewClients.tla:23-28`](https://github.com/kouboyz/learn-pdd-kit/blob/ec88339e86d6df3c9774f9a37a925b7b74cad870/src/lib/Review.model/ReviewClients.tla#L23-L28)
 
 ```tla
-\* Each answer and prediction permits both routes and both final decisions without a reset.
+\* With either test scope, every learner can finish on either route and start over.
 CanFinish ==
     state = Initial =>
-        \A i \in {"required", "unspecified"}, p \in {"pass", "violation"},
-           route \in {"early", "direct"}, d \in {"merge", "hold"} :
-            Complete(i, p, route, d)
+        \A i \in {"required", "unspecified"}, choice \in {"confirm", "addCase"},
+           p \in {"pass", "violation"}, route \in {"early", "direct"}, d \in {"merge", "hold"} :
+            Complete(i, choice, p, route, d)
 ```
 
 **Tests**
@@ -404,9 +430,11 @@ CanFinish ==
 ```gherkin
 @test @checked @CanFinish
 Scenario: 必須から直接依頼して保留できる
-  Given 依頼から必須を選び違反を予想する
-  When 条件を外して戻し、修正して PR で直接依頼し、照合と比較の後に修正を依頼し、再検査の結果を確認して保留する
-  Then 必須、違反予想、直接依頼、保留を記録した振り返りに着く
+  Given 必須を選び、大文字違いを含む3例で計画を承認して違反を予想する
+  When 条件を外して戻し、モデル修正、Rust の証明依頼、修正依頼、再検査を経て PR に戻る
+  And 照合テストを直接依頼し、模擬実行して結果を確認し、保留する
+  Then 必須、3例、違反予想、直接依頼、保留を記録した振り返りに着く
+  And やり直すと最初の依頼に戻る
 ```
 
 </details>

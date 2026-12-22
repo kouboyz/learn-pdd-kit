@@ -32,6 +32,8 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         </ul>
       </div>
     </Fragment>
+    <p class="ide-note" data-scope="basic" hidden>承認した計画 · 照合テストは基本の2例</p>
+    <p class="ide-note" data-scope="case" hidden>承認した計画 · 照合テストは大文字を含む3例</p>
     <p>{predictionContext}</p>
     <p class="ide-question">正しいパスワードでも拒否する判定は、今回の仕様を満たすでしょうか？</p>
     <div class="ide-replies">
@@ -102,19 +104,25 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         </p>
       </div>
     </Fragment>
-    <div data-mode="first compare" hidden>
-      <p data-record="unspecified" hidden class="mb-2">{checking.gap}</p>
-    </div>
     <div data-mode="fixed" hidden class="space-y-3">
       <p>{checking.fix}</p>
-      <ReviewButton action="review">模擬PRに戻る</ReviewButton>
+      <div class="ide-reference">
+        <span>更新した計画 · <code>plans/login.md</code></span>
+        <p>「違えば拒否」は維持</p>
+        <p data-intent="unspecified" class="ide-pass" hidden>＋「正しければ許可」を追加</p>
+        <p data-intent="required" class="ide-pass" hidden>「正しければ許可」を維持</p>
+        <p data-scope="basic" hidden>照合は基本の2例をテスト。</p>
+        <p data-scope="case" hidden>照合は「Mugi42」を含む3例をテスト。</p>
+      </div>
+      <ReviewButton action="compare">この計画でloginの証明を依頼する</ReviewButton>
     </div>
     <div data-mode="first compare" hidden>
       <div data-toggle="add" hidden class="space-y-3">
+        <p>{checking.gap}</p>
         <p data-mode="first" hidden>{checking.add}</p>
         <p data-mode="compare" hidden>{checking.restore}</p>
         <ReviewButton action="toggle" command={checkCommand(configFiles.required)}>
-          <span data-mode="first" hidden>ケース02と比べる</span>
+          <span data-mode="first" hidden>条件を加えてケース02と比べる</span>
           <span data-mode="compare" hidden>ケース02の条件に戻す</span>
         </ReviewButton>
       </div>
@@ -124,12 +132,12 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
       </div>
       <div data-fix hidden>
         <p class="mb-3">{checking.goal}</p>
-        <ReviewButton action="fix" command={checkCommand(configFiles.fixed)}>一致時だけ許可に直す</ReviewButton>
+        <ReviewButton action="fix" command={checkCommand(configFiles.fixed)}>モデルを一致時だけ許可に直す</ReviewButton>
         <div><ReviewButton action="toggle" command={checkCommand(configFiles.unspecified)} kind="link">ケース01の仕様に戻して比較</ReviewButton></div>
       </div>
       <details id="command-practice" class="mt-2 text-sm leading-6">
         <summary class="min-h-11 cursor-pointer py-2.5 font-medium text-[#8cc5ff]">コマンド入力を試す（任意）</summary>
-        <p>コマンドを入力するか、入力例を選んでください。模擬操作のため、実行も送信もしません。</p>
+        <p>コマンドを入力するか、入力例を選んでください。対応する検査記録が開きます。コマンドの実行や外部への送信はありません。</p>
         <div class="my-2 space-y-2">
           {recordKeys.map((key) => (
             <button type="button" data-example={checkCommand(configFiles[key])} hidden
@@ -142,7 +150,7 @@ const recordKeys = Object.keys(checks) as (keyof typeof checks)[];
         <form class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-[#0d1117] p-2 text-white" autocomplete="off">
           <label class="flex min-w-0 grow items-center gap-2 pl-1 font-mono">
             <span aria-hidden="true" class="text-[#7ee787]">$</span>
-            <span class="sr-only">検査コマンド（模擬）</span>
+            <span class="sr-only">検査記録を開くコマンド</span>
             <input class="min-h-11 w-full min-w-0 text-base placeholder:text-[#b1bac4]" placeholder="コマンドを入力" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
           </label>
           <button type="submit" class="min-h-11 cursor-pointer rounded-md border border-[#59636e] px-3 hover:bg-[#212830]">記録を開く</button>

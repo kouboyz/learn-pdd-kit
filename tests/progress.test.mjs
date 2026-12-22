@@ -3,9 +3,11 @@ import test from "node:test";
 import { progressKey, readProgress, updateProgress } from "../src/lib/progress.ts";
 
 const first = ["send", "required", "confirm", "pass"];
-const review = [...first, "toggle", "toggle", "fix", "review"];
-const complete = [...review, "earlyMerge", "ask", "runTests", "compare", "repair", "rerun", "read", "hold"];
-const saved = (actions, fields) => JSON.stringify({ version: 3, revision: "a".repeat(32), actions, ...fields });
+const fixed = [...first, "toggle", "toggle", "fix"];
+const review = [...fixed, "compare", "repair", "rerun", "review"];
+const complete = [...review, "earlyMerge", "ask", "runTests", "read", "hold"];
+const legacyReview = [...fixed, "review"];
+const saved = (actions, fields) => JSON.stringify({ version: 4, revision: "a".repeat(32), actions, ...fields });
 
 function storage(raw = null) {
   const store = {
@@ -34,20 +36,32 @@ function storage(raw = null) {
 
 test("invalid data is rejected as a whole and replaced only on a valid action", async () => {
   for (const raw of [
-    "", "{", "null", "[]", "{}", saved(first, { version: 4 }), saved(first, { version: "1" }),
+    "", "{", "null", "[]", "{}", saved(first, { version: 5 }), saved(first, { version: "1" }),
     saved(first, { revision: undefined }), saved(first, { revision: "G".repeat(32) }),
     saved(first, { revision: "b".repeat(33) }), saved(first, { step: "reflection" }),
     saved(null), saved("send"), saved([["send"]]), saved(["send", "unknown"]),
     saved(["send", "send"]), saved(["send", "required", "reconsider"]),
+    saved(["send", "required", "confirm", "addCase"]),
+    saved(["send", "required", "addCase", "confirm"]),
+    saved(["send", "required", "addCase", "addCase"]),
     saved([...first, "fix"]), saved([...first, "toggle", "fix"]),
     saved([...first, "toggle", "toggle", "toggle"]), saved(Array(1000).fill("send")),
-    saved([...review, "ask", "runTests"], { version: 1 }),
-    saved([...review, "ask", "merge"], { version: 1 }),
+    saved([...legacyReview, "ask", "runTests"], { version: 1 }),
+    saved([...legacyReview, "ask", "merge"], { version: 1 }),
     saved([...review, "ask", "read"]),
-    saved([...review, "ask", "runTests", "read"]),
-    saved([...review, "ask", "read"], { version: 2 }),
+    saved([...review, "ask", "runTests", "compare"]),
+    saved(legacyReview),
+    saved([...legacyReview, "ask", "read"], { version: 2 }),
+    saved([...legacyReview, "ask", "runTests", "read"], { version: 3 }),
+    saved([...legacyReview, "ask", "runTests", "compare", "rerun"], { version: 3 }),
+    ...[1, 2, 3].flatMap((version) => [
+      saved([...fixed, "compare"], { version }),
+      saved([...legacyReview, "earlyMerge", "earlyMerge"], { version }),
+      saved([...legacyReview, "ask", "unknown"], { version }),
+      saved([...legacyReview, "ask", 1], { version }),
+    ]),
     ...[1, 2].flatMap((version) => {
-      const tests = [...review, "ask", ...(version === 1 ? [] : ["runTests"])];
+      const tests = [...legacyReview, "ask", ...(version === 1 ? [] : ["runTests"])];
       return [["compare"], ["read", "rerun"], ["read", "merge", "hold"], ["hold"]]
         .map((tail) => saved([...tests, ...tail], { version }));
     }),
@@ -66,82 +80,160 @@ test("invalid data is rejected as a whole and replaced only on a valid action", 
   }
 });
 
-test("version 3 resumes the comparison, repair and recheck separately on both routes", async () => {
+for (const [choice, scope] of [["confirm", "basic"], ["addCase", "case"]]) {
+  test(`version 4 preserves the ${scope} plan through reloads until reset`, async () => {
+    const { read, act, store } = storage();
+    const path = complete.with(2, choice);
+    for (const [index, action] of path.entries()) {
+      await act(read(), action);
+      const restored = read();
+      assert.equal(restored.status, "ready");
+      assert.deepEqual(restored.actions, path.slice(0, index + 1));
+      assert.equal(restored.state.scope, index < 2 ? undefined : scope);
+    }
+    const completed = read();
+    assert.equal(completed.state.step, "reflection");
+    assert.equal(completed.legacyCompleted, undefined);
+    assert.equal(await act(completed, "reconsider"), completed);
+    assert.equal(store.writes, path.length);
+    await act(completed, "restart");
+    assert.deepEqual(read().state, { step: "request" });
+    assert.deepEqual(read().actions, []);
+
+    for (const action of path.slice(0, -1)) await act(read(), action);
+    await act(read(), "reconsider");
+    assert.deepEqual(read().state, { step: "intent" });
+    assert.deepEqual(read().actions, ["send"]);
+  });
+}
+
+test("version 4 resumes the proof and each later checkpoint on both routes", async () => {
   for (const route of [[], ["earlyMerge"]]) {
-    const actions = [...review, ...route];
+    const actions = [...fixed];
     const { read, act, store } = storage(saved(actions));
     for (const [action, step] of [
-      ["ask", "testCode"], ["runTests", "tests"], ["compare", "mismatch"],
-      ["repair", "patch"], ["rerun", "rechecked"], ["read", "decide"], ["hold", "reflection"],
+      ["compare", "mismatch"], ["repair", "patch"], ["rerun", "rechecked"], ["review", "review"],
+      ...route.map((action) => [action, "gap"]),
+      ["ask", "testCode"], ["runTests", "tests"], ["read", "decide"], ["hold", "reflection"],
     ]) {
       const before = read();
       if (action !== "read") assert.equal(await act(before, "read"), before);
       await act(before, action);
       actions.push(action);
-      assert.equal(JSON.parse(store.raw).version, 3);
+      assert.equal(JSON.parse(store.raw).version, 4);
       const progress = read();
       assert.equal(progress.state.step, step);
       assert.deepEqual(progress.actions, actions);
       assert.equal(progress.legacyCompleted, undefined);
+      assert.equal(progress.legacyRewound, undefined);
     }
   }
 });
 
-for (const version of [1, 2]) {
-  test(`version ${version} resumes before comparison without adding new results`, async () => {
-    const ask = [...review, "ask"];
-    const tested = version === 1 ? ask : [...ask, "runTests"];
-    assert.equal(storage(saved(ask, { version })).read().state.step, version === 1 ? "tests" : "testCode");
-    for (const actions of [tested, [...tested, "read"]]) {
+for (const [version, checks] of [
+  [1, ["ask", "read"]],
+  [2, ["ask", "runTests", "read"]],
+  [3, ["ask", "runTests", "compare", "repair", "rerun", "read"]],
+]) {
+  test(`version ${version} keeps each shared checkpoint through the model fix`, () => {
+    for (let length = 0; length <= fixed.length; length++) {
+      const actions = fixed.slice(0, length);
       const raw = saved(actions, { version });
-      const { read, act, store } = storage(raw);
+      const { read, store } = storage(raw);
       const progress = read();
-      assert.equal(progress.state.step, "tests");
-      assert.deepEqual(progress.actions, [...ask, "runTests"]);
+      assert.equal(progress.status, "ready");
+      assert.deepEqual(progress.state, storage(saved(actions)).read().state);
+      assert.deepEqual(progress.actions, actions);
+      assert.equal(progress.legacyRewound, undefined);
       assert.equal(progress.raw, raw);
-      assert.equal(await act(progress, "read"), progress);
       assert.equal(store.writes, 0);
-      store.full = true;
-      const failed = await act(progress, "compare");
-      assert.equal(failed.status, "unsaved");
-      assert.equal(store.raw, raw);
-      store.full = false;
-      await act(failed, "repair");
-      assert.equal(JSON.parse(store.raw).version, 3);
-      assert.deepEqual(read().actions, [...ask, "runTests", "compare", "repair"]);
     }
   });
 
-  test(`version ${version} retains completed decisions without inventing a recheck`, async () => {
-    for (const route of [[], ["earlyMerge"]]) {
-      for (const decision of ["hold", "merge"]) {
-        const ask = [...review, ...route, "ask"];
-        const old = [...ask, ...(version === 1 ? [] : ["runTests"]), "read", decision];
-        const raw = saved(old, { version });
-        const { read, act, store } = storage(raw);
-        const progress = read();
-        assert.equal(progress.status, "ready");
-        assert.equal(progress.legacyCompleted, true);
-        assert.equal(progress.state.step, "reflection");
-        assert.equal(progress.state.earlyMerge, route.length > 0);
-        assert.equal(progress.state.decision, decision);
-        assert.deepEqual(progress.actions, [...ask, "runTests", "read", decision]);
-        assert.equal(await act(progress, "compare"), progress);
-        assert.equal(store.writes, 0);
-        store.full = true;
-        const failed = await act(progress, "restart");
-        assert.equal(failed.status, "resetFailed");
-        assert.equal(failed.legacyCompleted, true);
-        assert.equal(store.raw, raw);
-        store.full = false;
-        const reset = await act(failed, "restart");
-        assert.equal(reset.legacyCompleted, undefined);
-        assert.equal(JSON.parse(store.raw).version, 3);
-        assert.deepEqual(read().actions, []);
+  for (const [choice, scope] of [["confirm", "basic"], ["addCase", "case"]]) {
+    const plan = fixed.with(2, choice);
+    test(`version ${version} resumes an unfinished ${scope} review before the Rust proof`, async () => {
+      for (const route of [[], ["earlyMerge"]]) {
+        const previous = [...plan, "review", ...route, ...checks];
+        for (let length = plan.length + 1; length <= previous.length; length++) {
+          const raw = saved(previous.slice(0, length), { version });
+          const { read, act, store } = storage(raw);
+          const progress = read();
+          assert.equal(progress.status, "ready");
+          assert.equal(progress.legacyRewound, true);
+          assert.equal(progress.legacyCompleted, undefined);
+          assert.deepEqual(progress.state, {
+            step: "records", initialIntent: "required", scope, prediction: "pass", mode: "fixed", condition: "required",
+          });
+          assert.deepEqual(progress.actions, plan);
+          assert.equal(progress.raw, raw);
+          assert.equal(await act(progress, "review"), progress);
+          assert.equal(store.writes, 0);
+          store.full = true;
+          const failed = await act(progress, "compare");
+          assert.equal(failed.status, "unsaved");
+          assert.equal(failed.legacyRewound, undefined);
+          assert.equal(store.raw, raw);
+          store.full = false;
+          await act(failed, "repair");
+          assert.equal(JSON.parse(store.raw).version, 4);
+          assert.deepEqual(read().actions, [...plan, "compare", "repair"]);
+          assert.equal(read().state.scope, scope);
+          assert.equal(read().state.step, "patch");
+        }
       }
-    }
-  });
+    });
+
+    test(`version ${version} keeps the original ${scope} decision and history read-only`, async () => {
+      for (const route of [[], ["earlyMerge"]]) {
+        for (const decision of ["hold", "merge"]) {
+          const old = [...plan, "review", ...route, ...checks, decision];
+          const raw = saved(old, { version });
+          const { read, act, store } = storage(raw);
+          const progress = read();
+          assert.equal(progress.status, "ready");
+          assert.equal(progress.legacyCompleted, true);
+          assert.equal(progress.legacyRewound, undefined);
+          assert.deepEqual(progress.state, {
+            step: "reflection", initialIntent: "required", scope, prediction: "pass", earlyMerge: route.length > 0, decision,
+          });
+          assert.deepEqual(progress.actions, old);
+          for (const action of ["reconsider", "addCase", "confirm", "compare", "merge"]) {
+            assert.equal(await act(progress, action), progress);
+          }
+          assert.equal(store.writes, 0);
+          store.full = true;
+          const failed = await act(progress, "restart");
+          assert.equal(failed.status, "resetFailed");
+          assert.equal(failed.legacyCompleted, true);
+          assert.equal(store.raw, raw);
+          store.full = false;
+          const reset = await act(failed, "restart");
+          assert.equal(reset.legacyCompleted, undefined);
+          assert.deepEqual(read().state, { step: "request" });
+          assert.equal(JSON.parse(store.raw).version, 4);
+          assert.deepEqual(read().actions, []);
+          assert.equal(storage(saved([...old, "hold"], { version })).read().status, "invalid");
+        }
+      }
+    });
+  }
 }
+
+test("the first proof request replaces the old suffix and invalidates a second reader", async () => {
+  const old = [...legacyReview, "earlyMerge", "ask", "runTests", "compare", "repair", "rerun"];
+  const { read, act, store } = storage(saved(old, { version: 3 }));
+  const stale = read();
+  const requested = await act(read(), "compare");
+  assert.equal(requested.legacyRewound, undefined);
+  assert.equal(requested.state.step, "mismatch");
+  assert.equal("earlyMerge" in requested.state, false);
+  assert.equal(JSON.parse(store.raw).version, 4);
+  assert.deepEqual(read().actions, [...fixed, "compare"]);
+  assert.equal((await act(stale, "reconsider")).status, "conflict");
+  assert.equal(store.writes, 1);
+  assert.deepEqual(read(), requested);
+});
 
 test("unreadable storage stays untouched even if access returns during the lesson", async () => {
   function denied() { throw new DOMException("Denied", "SecurityError"); }

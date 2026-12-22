@@ -1,13 +1,21 @@
 ---
+import { Code } from "astro:components";
+import { originalLogin } from "../data/loginCode";
 import { pullRequest as pr } from "../data/pullRequest";
 import ReviewComment from "./ReviewComment.astro";
 ---
 
 <ol aria-label="レビューの会話" role="list" class="mt-5 sm:mt-7">
-  {pr.comments.map(({ user, time, body }) => (
+  {pr.comments.map(({ user, time, body }, index) => (
     <li class="pb-3 sm:pb-5">
       <ReviewComment user={user} context={time}>
         <p>{body}</p>
+        {index === 0 && (
+          <div class="overflow-hidden rounded-md border border-line text-xs sm:text-sm">
+            <p class="border-b border-line bg-subtle px-3 py-1.5 font-mono text-muted">src/lib.rs</p>
+            <Code code={originalLogin} lang="rust" theme="github-light" class="p-2 sm:p-3" />
+          </div>
+        )}
       </ReviewComment>
     </li>
   ))}
